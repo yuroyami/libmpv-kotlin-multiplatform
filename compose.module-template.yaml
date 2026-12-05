@@ -6,7 +6,7 @@ settings:
   kotlin:
     compilerPlugins:
       - id: androidx.compose.compiler.plugins.kotlin
-        dependency: org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21
+        dependency: org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0
         options:
           generateFunctionKeyMetaAnnotations: "true"
           sourceInformation: "true"

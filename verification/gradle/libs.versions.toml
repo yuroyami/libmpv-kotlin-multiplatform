@@ -2,7 +2,7 @@
 # in the repository root. The androidx test versions are the ones the Gradle build used before the
 # move, because they still run on API 21.
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 agp = "9.5.2"
 androidxTestCore = "1.7.0"
 androidxTestRunner = "1.7.0"
