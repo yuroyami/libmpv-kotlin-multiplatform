@@ -49,7 +49,7 @@ dependencies:
   - io.github.yuroyami:libmpv-kmp-compose:0.4.0
 ```
 
-In a Kotlin Multiplatform module, `libmpv-kmp` goes in the common dependencies (`commonMain`, or `dependencies:` in a toolchain module). The view, Compose and canvas artifacts are Android only, so they go in the Android dependencies (`androidMain`, or `dependencies@android:`).
+In a Kotlin Multiplatform module, `libmpv-kmp` goes in the common dependencies (`commonMain`, or `dependencies:` in a toolchain module). The view and Compose artifacts are Android only, so they go in the Android dependencies (`androidMain`, or `dependencies@android:`). The canvas artifact builds for Android, the desktop JVM, macOS and iOS, so it can go in the common dependencies.
 
 Versions 0.3.0 and older are not on Maven Central. They stay in the old repository at `https://yuroyami.github.io/maven`.
 
@@ -102,10 +102,10 @@ MpvPlayer(Modifier.fillMaxSize()) { view -> view.playFile(url) }
 
 ### Compose canvas (experimental)
 
-`MpvCanvas` draws the video as a plain Compose image. You can rotate, blur, clip or capture it like any other drawing. It costs one extra GPU pass per frame, plus a CPU copy on API 26 to 28.
+`MpvCanvas` draws the video as a plain Compose image. You can rotate, blur, clip or capture it like any other drawing. On Android it costs one extra GPU pass per frame, plus a CPU copy on API 26 to 28. On the desktop JVM, macOS and iOS, mpv's software renderer draws each frame on the CPU, which is much slower.
 
 ```kotlin
-val mpv = rememberMpv(MpvOptions.forCanvas())   // rememberMpv comes from libmpv-kmp-compose
+val mpv = rememberMpv(MpvOptions.forCanvas())   // Android: rememberMpv comes from libmpv-kmp-compose
 val renderer = rememberMpvRenderer(mpv)
 LaunchedEffect(mpv) { mpv.command(MpvCommands.loadFile(url)) }
 MpvCanvas(renderer, Modifier.fillMaxSize().graphicsLayer { rotationZ = 15f })

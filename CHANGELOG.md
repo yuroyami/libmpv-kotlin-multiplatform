@@ -46,6 +46,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The sample no longer ships `cacert.pem`.
 - `MpvNative.create` sets the C numeric locale before every `mpv_create`, not only once at `initAndroid`. mpv returns no core under any other numeric locale, and an app can change the locale at any time.
 - `MpvRenderContext` is new on every platform. It binds mpv's render API (`mpv/render.h`) with the software renderer and draws each frame into a KiteCanvas `PixelBuffer` that the app owns. The frame format follows the buffer layout, and the result is marked opaque. Creating the context sets `vo=libmpv`, and closing it sets `vo=null` before the context is freed, so the core keeps its video track. `MpvNative` has the matching low-level `render*` functions. (#150)
+- `libmpv-kmp-canvas` now also builds for the desktop JVM, macOS and iOS. There, `MpvRenderer` draws pixel frames of `MpvRenderContext` into a KiteCanvas `LiveImage`, at the size of the video, and `MpvCanvas` scales the frame to fit with black bars. `libmpv-kmp-canvas` brings `kitecanvas-pixels-compose` 0.1.0 on those platforms. On Android the GPU path and its API stay as they were. `MpvRendererStats` and `MpvRendererException` move to common code with the same names. (#151)
+- `libmpv-kmp-canvas` now uses JetBrains Compose Multiplatform 1.13.0 instead of androidx Compose 1.9.0. On Android this brings androidx Compose 1.13.0 into the app. `components-resources` is not part of it.
 
 ## [0.3.0] - 2026-09-26
 

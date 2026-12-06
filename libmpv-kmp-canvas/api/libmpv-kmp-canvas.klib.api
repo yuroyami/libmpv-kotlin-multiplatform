@@ -1,0 +1,65 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:libmpv-kmp-canvas>
+final class io.github.yuroyami.libmpv.canvas/MpvRenderer : kotlin/AutoCloseable { // io.github.yuroyami.libmpv.canvas/MpvRenderer|null[0]
+    constructor <init>(io.github.yuroyami.libmpv/Mpv) // io.github.yuroyami.libmpv.canvas/MpvRenderer.<init>|<init>(io.github.yuroyami.libmpv.Mpv){}[0]
+
+    final val frameNumber // io.github.yuroyami.libmpv.canvas/MpvRenderer.frameNumber|{}frameNumber[0]
+        final fun <get-frameNumber>(): androidx.compose.runtime/State<kotlin/Long> // io.github.yuroyami.libmpv.canvas/MpvRenderer.frameNumber.<get-frameNumber>|<get-frameNumber>(){}[0]
+    final val mpv // io.github.yuroyami.libmpv.canvas/MpvRenderer.mpv|{}mpv[0]
+        final fun <get-mpv>(): io.github.yuroyami.libmpv/Mpv // io.github.yuroyami.libmpv.canvas/MpvRenderer.mpv.<get-mpv>|<get-mpv>(){}[0]
+    final val stats // io.github.yuroyami.libmpv.canvas/MpvRenderer.stats|{}stats[0]
+        final fun <get-stats>(): kotlinx.coroutines.flow/StateFlow<io.github.yuroyami.libmpv.canvas/MpvRendererStats> // io.github.yuroyami.libmpv.canvas/MpvRenderer.stats.<get-stats>|<get-stats>(){}[0]
+
+    final fun close() // io.github.yuroyami.libmpv.canvas/MpvRenderer.close|close(){}[0]
+    final fun currentFrame(): androidx.compose.ui.graphics/ImageBitmap? // io.github.yuroyami.libmpv.canvas/MpvRenderer.currentFrame|currentFrame(){}[0]
+    final fun requestSize(kotlin/Int, kotlin/Int) // io.github.yuroyami.libmpv.canvas/MpvRenderer.requestSize|requestSize(kotlin.Int;kotlin.Int){}[0]
+}
+
+final class io.github.yuroyami.libmpv.canvas/MpvRendererException : kotlin/RuntimeException { // io.github.yuroyami.libmpv.canvas/MpvRendererException|null[0]
+    constructor <init>(kotlin/String) // io.github.yuroyami.libmpv.canvas/MpvRendererException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class io.github.yuroyami.libmpv.canvas/MpvRendererStats { // io.github.yuroyami.libmpv.canvas/MpvRendererStats|null[0]
+    constructor <init>(kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/String? = ...) // io.github.yuroyami.libmpv.canvas/MpvRendererStats.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.String?){}[0]
+
+    final val failure // io.github.yuroyami.libmpv.canvas/MpvRendererStats.failure|{}failure[0]
+        final fun <get-failure>(): kotlin/String? // io.github.yuroyami.libmpv.canvas/MpvRendererStats.failure.<get-failure>|<get-failure>(){}[0]
+    final val framesRendered // io.github.yuroyami.libmpv.canvas/MpvRendererStats.framesRendered|{}framesRendered[0]
+        final fun <get-framesRendered>(): kotlin/Long // io.github.yuroyami.libmpv.canvas/MpvRendererStats.framesRendered.<get-framesRendered>|<get-framesRendered>(){}[0]
+    final val framesSkipped // io.github.yuroyami.libmpv.canvas/MpvRendererStats.framesSkipped|{}framesSkipped[0]
+        final fun <get-framesSkipped>(): kotlin/Long // io.github.yuroyami.libmpv.canvas/MpvRendererStats.framesSkipped.<get-framesSkipped>|<get-framesSkipped>(){}[0]
+    final val height // io.github.yuroyami.libmpv.canvas/MpvRendererStats.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // io.github.yuroyami.libmpv.canvas/MpvRendererStats.height.<get-height>|<get-height>(){}[0]
+    final val readback // io.github.yuroyami.libmpv.canvas/MpvRendererStats.readback|{}readback[0]
+        final fun <get-readback>(): kotlin/Boolean // io.github.yuroyami.libmpv.canvas/MpvRendererStats.readback.<get-readback>|<get-readback>(){}[0]
+    final val width // io.github.yuroyami.libmpv.canvas/MpvRendererStats.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // io.github.yuroyami.libmpv.canvas/MpvRendererStats.width.<get-width>|<get-width>(){}[0]
+
+    final fun component1(): kotlin/Long // io.github.yuroyami.libmpv.canvas/MpvRendererStats.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // io.github.yuroyami.libmpv.canvas/MpvRendererStats.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // io.github.yuroyami.libmpv.canvas/MpvRendererStats.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // io.github.yuroyami.libmpv.canvas/MpvRendererStats.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // io.github.yuroyami.libmpv.canvas/MpvRendererStats.component5|component5(){}[0]
+    final fun component6(): kotlin/String? // io.github.yuroyami.libmpv.canvas/MpvRendererStats.component6|component6(){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/String? = ...): io.github.yuroyami.libmpv.canvas/MpvRendererStats // io.github.yuroyami.libmpv.canvas/MpvRendererStats.copy|copy(kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.libmpv.canvas/MpvRendererStats.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.libmpv.canvas/MpvRendererStats.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.libmpv.canvas/MpvRendererStats.toString|toString(){}[0]
+}
+
+final val io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRenderer$stableprop // io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRenderer$stableprop|#static{}io_github_yuroyami_libmpv_canvas_MpvRenderer$stableprop[0]
+final val io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererException$stableprop // io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererException$stableprop|#static{}io_github_yuroyami_libmpv_canvas_MpvRendererException$stableprop[0]
+final val io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererStats$stableprop // io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererStats$stableprop|#static{}io_github_yuroyami_libmpv_canvas_MpvRendererStats$stableprop[0]
+
+final fun io.github.yuroyami.libmpv.canvas/MpvCanvas(io.github.yuroyami.libmpv.canvas/MpvRenderer, androidx.compose.ui/Modifier?, androidx.compose.ui.graphics/FilterQuality, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.yuroyami.libmpv.canvas/MpvCanvas|MpvCanvas(io.github.yuroyami.libmpv.canvas.MpvRenderer;androidx.compose.ui.Modifier?;androidx.compose.ui.graphics.FilterQuality;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.yuroyami.libmpv.canvas/MpvCanvas(io.github.yuroyami.libmpv.canvas/MpvRenderer, androidx.compose.ui/Modifier?, androidx.compose.ui.graphics/FilterQuality?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.yuroyami.libmpv.canvas/MpvCanvas|MpvCanvas(io.github.yuroyami.libmpv.canvas.MpvRenderer;androidx.compose.ui.Modifier?;androidx.compose.ui.graphics.FilterQuality?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRenderer$stableprop_getter(): kotlin/Int // io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRenderer$stableprop_getter|io_github_yuroyami_libmpv_canvas_MpvRenderer$stableprop_getter(){}[0]
+final fun io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererException$stableprop_getter(): kotlin/Int // io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererException$stableprop_getter|io_github_yuroyami_libmpv_canvas_MpvRendererException$stableprop_getter(){}[0]
+final fun io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererStats$stableprop_getter(): kotlin/Int // io.github.yuroyami.libmpv.canvas/io_github_yuroyami_libmpv_canvas_MpvRendererStats$stableprop_getter|io_github_yuroyami_libmpv_canvas_MpvRendererStats$stableprop_getter(){}[0]
+final fun io.github.yuroyami.libmpv.canvas/rememberMpvRenderer(io.github.yuroyami.libmpv/Mpv, androidx.compose.runtime/Composer?, kotlin/Int): io.github.yuroyami.libmpv.canvas/MpvRenderer // io.github.yuroyami.libmpv.canvas/rememberMpvRenderer|rememberMpvRenderer(io.github.yuroyami.libmpv.Mpv;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

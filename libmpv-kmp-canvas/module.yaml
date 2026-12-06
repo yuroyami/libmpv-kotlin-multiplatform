@@ -1,8 +1,14 @@
-# mpv drawn as a plain Compose image through the render API. libmpv_kmp_render.so rides
+# mpv drawn as a plain Compose image through the render API. On Android, libmpv_kmp_render.so rides
 # libmpv-kmp-canvas-android-natives and links libmpv.so at load time, so use the same version as libmpv-kmp.
+# The other platforms draw pixel frames of mpv's software renderer into a KiteCanvas LiveImage.
 product:
   type: kmp/lib
-  platforms: [ android ]
+  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
+
+# Source folders that the default hierarchy does not have.
+aliases:
+  # The platforms that draw pixel frames. Android draws with the GPU.
+  - pixels: [ jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //libmpv-kmp.module-template.yaml
@@ -10,20 +16,39 @@ apply:
   - //library.module-template.yaml
   - //compose.module-template.yaml
 
+# Compose Multiplatform, not androidx Compose, so the common code builds for every platform. These
+# artifacts do not bring components-resources (see compose.module-template.yaml).
 dependencies:
-  - //libmpv-kmp-view: exported
-  - $libs.compose.runtime
-  - $libs.compose.ui
-  - $libs.compose.foundation
+  - //libmpv-kmp: exported
+  - $libs.compose.mp.runtime
+  - $libs.compose.mp.ui
+  - $libs.compose.mp.foundation
 
 # The Android libraries ship in a plain jar, which AGP unpacks into the APK's lib/ folder.
 dependencies@android:
+  - //libmpv-kmp-view: exported
   - //libmpv-kmp-canvas-android-natives
+
+dependencies@pixels:
+  - $libs.kitecanvas.pixels.compose
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
 
+# The scene test renders a composition with Skia. A module file has no host condition, so every desktop
+# runtime is listed, and Skiko loads the one of the host.
+test-dependencies@jvm:
+  - $libs.skiko.awt.runtime.macos.arm64
+  - $libs.skiko.awt.runtime.linux.x64
+  - $libs.skiko.awt.runtime.linux.arm64
+  - $libs.skiko.awt.runtime.windows.x64
+
 settings:
+  kotlin:
+    # MpvRenderer is an expect class: the GPU renderer on Android, the pixel renderer elsewhere.
+    freeCompilerArgs: [ -Xexpect-actual-classes ]
+    optIns:
+      - io.github.yuroyami.kitecanvas.pixels.ExperimentalKiteCanvasApi
   android:
     namespace: io.github.yuroyami.libmpv.canvas
     # AHardwareBuffer and libnativewindow start at API 26.
@@ -31,7 +56,45 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp-canvas
-      description: "libmpv-kotlin-multiplatform's experimental Compose canvas: mpv drawn through its render API into bitmaps Compose can transform, blur or capture. Use the same version as libmpv-kmp."
+      description: "libmpv-kotlin-multiplatform's experimental Compose canvas: mpv drawn as a Compose image that Compose can transform, blur or capture. Android draws through the GPU, the desktop JVM, macOS and iOS through mpv's software renderer. Use the same version as libmpv-kmp."
+
+# -Xexport-kdoc keeps the KDoc in the native klibs.
+settings@native:
+  kotlin:
+    freeCompilerArgs: [ -Xexport-kdoc ]
+
+# The klib is named "io.github.yuroyami:libmpv-kmp-canvas", as a Gradle build would name it. Set per platform: on
+# @native, it would also rename the klibs of shared native code, which must keep their own names.
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-canvas, -Xshort-module-name=libmpv-kmp-canvas ]
+
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-canvas, -Xshort-module-name=libmpv-kmp-canvas ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-canvas, -Xshort-module-name=libmpv-kmp-canvas ]
+
+# Tests compile into their own klib, which needs a different name.
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_canvas_test, -Xshort-module-name=libmpv_kmp_canvas_test ]
+
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_canvas_test, -Xshort-module-name=libmpv_kmp_canvas_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_canvas_test, -Xshort-module-name=libmpv_kmp_canvas_test ]
 
 plugins:
+  abi-check:
+    enabled: true
+    # The `// Targets:` header of api/<module>.klib.api.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, macosArm64 ]
   android-abi-check: enabled

@@ -18,26 +18,15 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-public data class MpvRendererStats(
-    val framesRendered: Long = 0, val framesSkipped: Long = 0, val width: Int = 0, val height: Int = 0,
-    /** True on API 26 to 28, where every frame is copied to a bitmap on the CPU. */
-    val readback: Boolean = false,
-    /** Why the renderer stopped, such as a buffer it could not allocate; null while it runs. */
-    val failure: String? = null,
-)
-
-/**
- * Renders an [Mpv] into bitmaps Compose can draw. One per core; [close] before, or let, `mpv.close()`
- * run it. Create it after `mpv.initialize()`; a closed core is refused.
- */
+/** The GPU renderer: OpenGL ES into hardware buffers that Compose draws as bitmaps. */
 @OptIn(InternalLibmpvKmpApi::class)
-public class MpvRenderer(public val mpv: Mpv) : AutoCloseable {
+public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) : AutoCloseable {
     private val readback = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
     private val ring = FrameRing(SLOTS)
     private val frameNumberState = mutableLongStateOf(0L)
-    public val frameNumber: State<Long> get() = frameNumberState
+    public actual val frameNumber: State<Long> get() = frameNumberState
     private val statsFlow = MutableStateFlow(MpvRendererStats(readback = readback))
-    public val stats: StateFlow<MpvRendererStats> get() = statsFlow
+    public actual val stats: StateFlow<MpvRendererStats> get() = statsFlow
     private val requested = AtomicReference<Pair<Int, Int>?>(null)
     private val running = AtomicBoolean(true)
     private val closed = AtomicBoolean(false)
@@ -67,23 +56,18 @@ public class MpvRenderer(public val mpv: Mpv) : AutoCloseable {
         mpv.setString("vo", "libmpv")
     }
 
-    /** Asks for frames of this size. The current frame is drawn again at the new size, also while paused. */
-    public fun requestSize(width: Int, height: Int) {
+    public actual fun requestSize(width: Int, height: Int) {
         requested.set(width to height)
         wake()
     }
 
-    /**
-     * The newest published frame; marks it as the one on screen so the renderer draws elsewhere. Each
-     * call counts as one UI frame of the ring, so call it from one [MpvCanvas] only.
-     */
-    public fun currentFrame(): ImageBitmap? {
+    /** The newest published frame; marks it as the one on screen so the renderer draws elsewhere. */
+    public actual fun currentFrame(): ImageBitmap? {
         val slot = ring.takeForDisplay() ?: return null
         return bitmaps[slot]
     }
 
-    /** Stops the render thread and frees the render context. Every call returns only once that is done. */
-    override fun close() {
+    actual override fun close() {
         if (closed.compareAndSet(false, true)) {
             // Unhook from the core, so it stops holding a closed renderer and its buffers.
             beforeClose?.dispose()

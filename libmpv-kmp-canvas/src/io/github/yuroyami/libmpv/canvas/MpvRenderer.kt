@@ -1,0 +1,60 @@
+package io.github.yuroyami.libmpv.canvas
+
+import androidx.compose.runtime.State
+import androidx.compose.ui.graphics.ImageBitmap
+import io.github.yuroyami.libmpv.Mpv
+import kotlinx.coroutines.flow.StateFlow
+
+/** What an [MpvRenderer] has done so far. */
+public data class MpvRendererStats(
+    /** Frames that the renderer published for the canvas. */
+    val framesRendered: Long = 0,
+    /** Frames that it took from mpv without publishing them, because nothing would draw them. */
+    val framesSkipped: Long = 0,
+    /** The width of the frames in pixels: the canvas size on Android, the video size elsewhere. */
+    val width: Int = 0,
+    /** The height of the frames in pixels. */
+    val height: Int = 0,
+    /** True when every frame passes through CPU memory: on Android API 26 to 28, and on every platform outside Android. */
+    val readback: Boolean = false,
+    /** Why the renderer stopped, such as a buffer it could not allocate; null while it runs. */
+    val failure: String? = null,
+)
+
+/**
+ * Renders an [Mpv] into images Compose can draw, on a thread of its own, and only after mpv reports a new frame.
+ * One per core; [close] before, or let, `mpv.close()` run it. Create it after `mpv.initialize()`; a closed core is
+ * refused with [IllegalStateException].
+ *
+ * Android renders with OpenGL into hardware buffers at the size that [requestSize] asks for. The desktop JVM,
+ * macOS and iOS render pixel frames with mpv's software renderer at the size of the video, into a KiteCanvas
+ * `LiveImage`. Hardware decoding reaches that path through mpv's copy modes, for example `hwdec=videotoolbox-copy`.
+ */
+public expect class MpvRenderer(mpv: Mpv) : AutoCloseable {
+    /** The core that this renderer draws. */
+    public val mpv: Mpv
+
+    /** Grows by one for each published frame. [MpvCanvas] reads it, so it draws again for each frame. */
+    public val frameNumber: State<Long>
+
+    /** The counters of this renderer, updated after each frame. */
+    public val stats: StateFlow<MpvRendererStats>
+
+    /**
+     * Asks for frames of this size. On Android the current frame is drawn again at the new size, also while paused.
+     * Elsewhere frames keep the size of the video, and the canvas scales them, so the call changes nothing.
+     */
+    public fun requestSize(width: Int, height: Int)
+
+    /**
+     * The newest published frame, or null before the first one. Each call counts as one UI frame, so call it from
+     * one [MpvCanvas] only, inside its draw.
+     */
+    public fun currentFrame(): ImageBitmap?
+
+    /** Stops the render thread and frees the render context. Every call returns only once that is done. */
+    override fun close()
+}
+
+/** A step of the renderer that failed, such as a render context that mpv refused. */
+public class MpvRendererException(message: String) : RuntimeException(message)

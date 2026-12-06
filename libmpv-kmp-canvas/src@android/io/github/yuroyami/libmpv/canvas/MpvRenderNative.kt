@@ -16,5 +16,3 @@ internal object MpvRenderNative {
     external fun destroy(handle: Long)
     const val UPDATE_FRAME = 1
 }
-
-public class MpvRendererException(message: String) : RuntimeException(message)
