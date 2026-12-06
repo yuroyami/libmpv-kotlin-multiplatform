@@ -18,15 +18,15 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-/** The GPU renderer: OpenGL ES into hardware buffers that Compose draws as bitmaps. */
+/** The GPU path: OpenGL ES into hardware buffers that Compose draws as bitmaps. Throws [MpvRendererException] when it cannot start. */
 @OptIn(InternalLibmpvKmpApi::class)
-public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) : AutoCloseable {
+internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
     private val readback = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
     private val ring = FrameRing(SLOTS)
     private val frameNumberState = mutableLongStateOf(0L)
-    public actual val frameNumber: State<Long> get() = frameNumberState
+    override val frameNumber: State<Long> get() = frameNumberState
     private val statsFlow = MutableStateFlow(MpvRendererStats(readback = readback))
-    public actual val stats: StateFlow<MpvRendererStats> get() = statsFlow
+    override val stats: StateFlow<MpvRendererStats> get() = statsFlow
     private val requested = AtomicReference<Pair<Int, Int>?>(null)
     private val running = AtomicBoolean(true)
     private val closed = AtomicBoolean(false)
@@ -56,18 +56,18 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
         mpv.setString("vo", "libmpv")
     }
 
-    public actual fun requestSize(width: Int, height: Int) {
+    override fun requestSize(width: Int, height: Int) {
         requested.set(width to height)
         wake()
     }
 
     /** The newest published frame; marks it as the one on screen so the renderer draws elsewhere. */
-    public actual fun currentFrame(): ImageBitmap? {
+    override fun currentFrame(): ImageBitmap? {
         val slot = ring.takeForDisplay() ?: return null
         return bitmaps[slot]
     }
 
-    actual override fun close() {
+    override fun close() {
         if (closed.compareAndSet(false, true)) {
             // Unhook from the core, so it stops holding a closed renderer and its buffers.
             beforeClose?.dispose()
@@ -90,6 +90,12 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
             // Inside the core's call gate, so the core cannot be destroyed while the context is made.
             mpv.withNativeHandle { core ->
                 val created = MpvRenderNative.create(core, readback)
+                try {
+                    probeBuffers(created)
+                } catch (t: Throwable) {
+                    MpvRenderNative.destroy(created)
+                    throw t
+                }
                 synchronized(handleLock) { handle = created }
                 try {
                     beforeClose = mpv.onBeforeClose { close() }
@@ -136,6 +142,21 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
         }
     }
 
+    /** Makes the slots once at a small size, so a device whose hardware buffers fail is found before the first frame. */
+    private fun probeBuffers(native: Long) {
+        MpvRenderNative.resize(native, PROBE_SIZE, PROBE_SIZE)
+        try {
+            if (!readback) {
+                val buffer = MpvRenderNative.slotBuffer(native, 0) ?: throw MpvRendererException("no hardware buffer for a slot")
+                val bitmap = buffer.use { Bitmap.wrapHardwareBuffer(it, ColorSpace.get(ColorSpace.Named.SRGB)) }
+                    ?: throw MpvRendererException("wrapHardwareBuffer refused a slot")
+                bitmap.recycle()
+            }
+        } finally {
+            MpvRenderNative.resize(native, 0, 0)
+        }
+    }
+
     /** Applies the size the canvas asked for. True when the slots changed and there is something to draw into. */
     private fun applyRequestedSize(): Boolean {
         val (w, h) = requested.getAndSet(null) ?: return false
@@ -173,5 +194,8 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
         androidBitmaps[slot]?.copyPixelsFromBuffer(buffer)
     }
 
-    private companion object { const val SLOTS = 4 }
+    private companion object {
+        const val SLOTS = 4
+        const val PROBE_SIZE = 16
+    }
 }

@@ -15,7 +15,10 @@ public data class MpvRendererStats(
     val width: Int = 0,
     /** The height of the frames in pixels. */
     val height: Int = 0,
-    /** True when every frame passes through CPU memory: on Android API 26 to 28, and on every platform outside Android. */
+    /**
+     * True when every frame passes through CPU memory: on Android API 26 to 28, on Android when the GPU path could not
+     * start, and on every platform outside Android.
+     */
     val readback: Boolean = false,
     /** Why the renderer stopped, such as a buffer it could not allocate; null while it runs. */
     val failure: String? = null,
@@ -29,6 +32,8 @@ public data class MpvRendererStats(
  * Android renders with OpenGL into hardware buffers at the size that [requestSize] asks for. The desktop JVM,
  * macOS and iOS render pixel frames with mpv's software renderer at the size of the video, into a KiteCanvas
  * `LiveImage`. Hardware decoding reaches that path through mpv's copy modes, for example `hwdec=videotoolbox-copy`.
+ * On Android, when EGL or the hardware buffers fail at the start, the renderer takes the pixel path too, and
+ * [MpvRendererStats.readback] is true.
  */
 public expect class MpvRenderer(mpv: Mpv) : AutoCloseable {
     /** The core that this renderer draws. */

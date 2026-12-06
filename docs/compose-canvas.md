@@ -20,7 +20,7 @@ On Android the canvas needs API 26, because the render library draws into hardwa
 
 ## Platforms
 
-- **Android**: frames come from mpv's `gpu` renderer through OpenGL ES, at the size of the canvas. The rest of this page describes that path.
+- **Android**: frames come from mpv's `gpu` renderer through OpenGL ES, at the size of the canvas. The rest of this page describes that path. When that path cannot start, because EGL or the hardware buffers fail, the renderer takes the pixel path below instead, and `MpvRendererStats.readback` is true.
 - **Desktop JVM, macOS and iOS**: frames come from mpv's software renderer, through `MpvRenderContext` of `libmpv-kmp`. Each frame is drawn on the CPU at the size of the video, written into a KiteCanvas `LiveImage`, and scaled by the canvas to fit. Black bars fill the space that the video does not cover. The section [The pixel path](#the-pixel-path) has its cost.
 
 ## How a frame gets there
@@ -98,7 +98,7 @@ what the renderer and mpv report, one line a second.
 
 ## The pixel path
 
-Outside Android, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame, renders it into a BGRA byte array, and writes the array into a `LiveImage`. `MpvCanvas` draws the image of the last frame.
+Outside Android, and on Android when the GPU path cannot start, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame, renders it into a BGRA byte array, and writes the array into a `LiveImage`. `MpvCanvas` draws the image of the last frame.
 
 Every step runs on the CPU. On a MacBook Air M2, on the desktop JVM, one frame of a 1920x1080 4:2:0 file costs:
 

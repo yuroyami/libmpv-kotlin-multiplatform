@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.yuroyami.libmpv.HwdecMode
 import io.github.yuroyami.libmpv.KeepOpenMode
@@ -216,6 +217,38 @@ class MpvRendererTest {
             }
         } finally {
             first.close()
+            mpv.close()
+        }
+    }
+
+    /** When the GPU path cannot start, the renderer draws pixel frames of the software renderer instead. */
+    @Test
+    fun aGpuThatCannotStartFallsBackToPixelFrames(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val mpv = Mpv.create(context)
+        MpvOptions.forCanvas().copy(ao = "null", hwdec = HwdecMode.No, keepOpen = KeepOpenMode.Yes).applyTo(mpv)
+        mpv.initialize().getOrThrow()
+        val renderer = MpvRenderer(mpv) { throw MpvRendererException("the test refuses the GPU path") }
+        try {
+            assertTrue(renderer.stats.value.readback, "the fallback passes every frame through CPU memory")
+            assertEquals("libmpv", mpv.getString("vo"))
+            renderer.requestSize(320, 240)
+            mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
+            // A frame before the video is ready can be black, so wait for a coloured centre.
+            val centre = withTimeoutOrNull(30_000) {
+                var coloured: Int? = null
+                while (coloured == null) {
+                    renderer.stats.value.failure?.let { fail("the fallback stopped: $it") }
+                    val bitmap = renderer.currentFrame()?.asAndroidBitmap()
+                    coloured = bitmap?.getPixel(bitmap.width / 2, bitmap.height / 2)?.takeIf { it and 0xffffff != 0 }
+                    if (coloured == null) delay(20)
+                }
+                coloured
+            } ?: fail("no coloured pixel frame, stats ${renderer.stats.value}")
+            assertTrue(centre and 0xffffff != 0)
+            assertTrue(renderer.stats.value.framesRendered > 0)
+        } finally {
+            renderer.close()
             mpv.close()
         }
     }

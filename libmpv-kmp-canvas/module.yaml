@@ -1,6 +1,7 @@
 # mpv drawn as a plain Compose image through the render API. On Android, libmpv_kmp_render.so rides
 # libmpv-kmp-canvas-android-natives and links libmpv.so at load time, so use the same version as libmpv-kmp.
-# The other platforms draw pixel frames of mpv's software renderer into a KiteCanvas LiveImage.
+# The other platforms draw pixel frames of mpv's software renderer into a KiteCanvas LiveImage, and so does
+# Android when its GPU path cannot start.
 product:
   type: kmp/lib
   platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
@@ -23,14 +24,13 @@ dependencies:
   - $libs.compose.mp.runtime
   - $libs.compose.mp.ui
   - $libs.compose.mp.foundation
+  # Pixel frames: every platform outside Android, and Android when its GPU path cannot start.
+  - $libs.kitecanvas.pixels.compose
 
 # The Android libraries ship in a plain jar, which AGP unpacks into the APK's lib/ folder.
 dependencies@android:
   - //libmpv-kmp-view: exported
   - //libmpv-kmp-canvas-android-natives
-
-dependencies@pixels:
-  - $libs.kitecanvas.pixels.compose
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
