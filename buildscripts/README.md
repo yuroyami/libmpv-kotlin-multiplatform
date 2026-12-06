@@ -3,7 +3,7 @@
 The scripts that cross-compile mpv and its dependencies for Android. `docs/building-natives.md`
 explains how to run them. The short version:
 
-    export ANDROID_NDK_HOME=/path/to/ndk/29.0.14206865
+    export ANDROID_NDK_HOME=/path/to/ndk/30.0.16248370
     ./download-deps.sh
     ./buildall.sh --arch arm64
 

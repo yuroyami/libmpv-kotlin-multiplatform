@@ -10,7 +10,7 @@ Prebuilt [mpv](https://mpv.io) for Android. One dependency gives you libmpv, FFm
 
 ## What you get
 
-- mpv 0.41.0 and FFmpeg 9.0.1, built for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`, aligned to 16 KB pages.
+- mpv 0.42.0 and FFmpeg 9.1, built for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`, aligned to 16 KB pages.
 - Subtitles through libass with the system fonts, AV1 through dav1d, DASH through libxml2, https through Mbed TLS with certificate checks on, scripts through Lua 5.2, and hardware decoding through MediaCodec.
 - A Kotlin API with a type for every property, command and event. Errors come back as values, and events arrive as flows.
 - Three ways to show the video: an Android View that also works in XML layouts, Compose surfaces, and an experimental Compose canvas.
@@ -181,23 +181,23 @@ The Android build is GPL. The static trees for the other platforms are LGPL buil
 
 | Library | Version | License |
 |---|---|---|
-| mpv | 0.41.0 | GPL-2.0-or-later on Android, LGPL-2.1-or-later in the trees |
-| FFmpeg | 9.0.1, with `--enable-version3`, and with `--enable-gpl` on Android only | GPL-3.0-or-later on Android, LGPL-3.0-or-later in the trees |
+| mpv | 0.42.0 | GPL-2.0-or-later on Android, LGPL-2.1-or-later in the trees |
+| FFmpeg | 9.1, with `--enable-version3`, and with `--enable-gpl` on Android only | GPL-3.0-or-later on Android, LGPL-3.0-or-later in the trees |
 | libass | 0.17.5 | ISC |
-| libplacebo | 7.360.1 | LGPL-2.1-or-later |
-| dav1d | 1.5.4 | BSD-2-Clause |
-| Mbed TLS | 3.6.7 | Apache-2.0 |
-| HarfBuzz | 14.4.0 | MIT |
-| FreeType | 2.14.3 | FTL |
-| FriBidi | 1.0.16 | LGPL-2.1-or-later |
-| libunibreak | 7.0 | zlib |
+| libplacebo | 7.387.0 | LGPL-2.1-or-later |
+| dav1d | 1.5.5 | BSD-2-Clause |
+| Mbed TLS | 3.6.8 | Apache-2.0 |
+| HarfBuzz | 15.2.0 | MIT |
+| FreeType | 2.15.0 | FTL |
+| FriBidi | 1.0.18 | LGPL-2.1-or-later |
+| libunibreak | 8.0.1 | zlib |
 | Lua | 5.2.4 | MIT |
 | libxml2 | 2.15.4 | MIT |
-| fontconfig | 2.18.3, Android and Linux only | MIT |
+| fontconfig | 2.18.4, Android and Linux only | MIT |
 | alsa-lib | 1.2.16.1, Linux trees only | LGPL-2.1-or-later |
-| zlib | 1.3.2, Windows tree only | zlib |
-| Android NDK | 29.0.14206865, API 21 | |
-| llvm-mingw | 20261020, Windows tree only | Apache-2.0 with LLVM exception (runtime) |
+| zlib | 1.4, Windows tree only | zlib |
+| Android NDK | 30.0.16248370, API 21 | |
+| llvm-mingw | 20261117, Windows tree only | Apache-2.0 with LLVM exception (runtime) |
 
 FFmpeg has its decoders, demuxers and MediaCodec hardware decoding. It has no encoders or muxers, except the few that mpv's screenshots and cache dumps use.
 
