@@ -21,7 +21,7 @@ public fun Mpv.Companion.create(context: Context): Mpv {
     return create()
 }
 
-/** The surface mpv draws into, or null. The surface handshake checks it, so a stale surface cannot detach a newer one. */
+/** The surface mpv draws into, or null. Every handle of one core sees the same surface. The surface handshake checks it, so a stale surface cannot detach a newer one. */
 public val Mpv.attachedSurface: Surface? get() = attachedWindow as? Surface
 
 /**

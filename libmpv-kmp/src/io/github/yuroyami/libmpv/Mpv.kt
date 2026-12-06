@@ -173,7 +173,8 @@ public class Mpv private constructor(
         observers.clear()
         if (ownsCore) MpvNative.terminateDestroy(handle) else MpvNative.destroy(handle)
         parent?.clients?.remove(this)
-        releaseWindow()
+        // The window belongs to the core, so only the handle that ends the core releases it.
+        if (ownsCore) synchronized(window.lock) { window.release() }
     }
 
     // ---- properties ----
@@ -352,56 +353,71 @@ public class Mpv private constructor(
 
     // ---- the window ----
 
-    private var windowRef: Long = 0
-    private var releaseWindowRef: ((Long) -> Unit)? = null
+    /**
+     * The window of the core and the reference mpv reads from `wid`. Every handle on one core shares it, and
+     * its lock makes each attach, detach and release one step, so no reference is lost or freed twice.
+     */
+    private class Window {
+        val lock = SynchronizedObject()
+        var ref: Long = 0
+        var releaseRef: ((Long) -> Unit)? = null
+
+        @Volatile
+        var attached: Any? = null
+
+        fun release() {
+            attached = null
+            val r = ref
+            ref = 0
+            val free = releaseRef
+            releaseRef = null
+            if (r != 0L) free?.invoke(r)
+        }
+    }
+
+    private val window: Window = parent?.window ?: Window()
 
     /** The window mpv draws into, or null. The platform's attach checks it, so a stale window cannot detach a newer one. */
-    @Volatile
-    internal var attachedWindow: Any? = null
-        private set
+    internal val attachedWindow: Any? get() = window.attached
 
     /**
      * Gives mpv [window] to render into: sets `wid` to the reference [makeRef] returns, then
      * `force-window=yes`, then `vo` to [vo]. [releaseRef] frees that reference once mpv lets go.
      */
     internal fun attachWindow(window: Any, vo: String, makeRef: () -> Long, releaseRef: (Long) -> Unit): MpvResult<Unit> = gate.call {
-        // mpv can still be opening a window on the one attached before, on its own thread. Its
-        // reference dies only once mpv has let go, or mpv reads a reference that is gone.
-        if (windowRef != 0L) {
-            MpvNative.setPropertyString(handle, "vo", "null")
-            MpvNative.setOptionString(handle, "force-window", "no")
-            MpvNative.setOptionNode(handle, "wid", NodeCodec.encode(MpvNode.Int64(0)))
-        }
-        releaseWindow()
-        windowRef = makeRef()
-        releaseWindowRef = releaseRef
-        attachedWindow = window
-        val r = MpvNative.setOptionNode(handle, "wid", NodeCodec.encode(MpvNode.Int64(windowRef)))
-        if (r < 0) {
-            unitResult(r)
-        } else {
-            MpvNative.setOptionString(handle, "force-window", "yes")
-            unitResult(MpvNative.setPropertyString(handle, "vo", vo))
+        val w = this.window
+        synchronized(w.lock) {
+            // mpv can still be opening a window on the one attached before, on its own thread. Its
+            // reference dies only once mpv has let go, or mpv reads a reference that is gone.
+            if (w.ref != 0L) unsetWindow()
+            w.release()
+            w.ref = makeRef()
+            w.releaseRef = releaseRef
+            w.attached = window
+            val r = MpvNative.setOptionNode(handle, "wid", NodeCodec.encode(MpvNode.Int64(w.ref)))
+            if (r < 0) {
+                unitResult(r)
+            } else {
+                MpvNative.setOptionString(handle, "force-window", "yes")
+                unitResult(MpvNative.setPropertyString(handle, "vo", vo))
+            }
         }
     }
 
     /** Takes the window away: `vo=null`, `force-window=no`, `wid=0`, and the reference is released. */
     internal fun detachWindow() {
         gate.call {
-            MpvNative.setPropertyString(handle, "vo", "null")
-            MpvNative.setOptionString(handle, "force-window", "no")
-            MpvNative.setOptionNode(handle, "wid", NodeCodec.encode(MpvNode.Int64(0)))
-            releaseWindow()
+            synchronized(window.lock) {
+                unsetWindow()
+                window.release()
+            }
         }
     }
 
-    private fun releaseWindow() {
-        attachedWindow = null
-        val ref = windowRef
-        windowRef = 0
-        val release = releaseWindowRef
-        releaseWindowRef = null
-        if (ref != 0L) release?.invoke(ref)
+    private fun unsetWindow() {
+        MpvNative.setPropertyString(handle, "vo", "null")
+        MpvNative.setOptionString(handle, "force-window", "no")
+        MpvNative.setOptionNode(handle, "wid", NodeCodec.encode(MpvNode.Int64(0)))
     }
 
     // ---- internals ----
