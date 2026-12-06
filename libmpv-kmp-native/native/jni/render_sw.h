@@ -13,12 +13,18 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <time.h>
+#ifdef _WIN32
+#include <malloc.h>
+#endif
 
 typedef struct mpv_kmp_sw_render {
     mpv_render_context *context;
     pthread_mutex_t mutex;
     pthread_cond_t updated;
     int pending;
+    /* The frame of mpv_kmp_sw_render_scratch: 64-byte aligned, reused while the size stays. */
+    void *scratch;
+    size_t scratch_size;
 } mpv_kmp_sw_render;
 
 /* mpv's update callback: it runs on a thread of mpv and must not call mpv. */
@@ -101,6 +107,40 @@ static inline int mpv_kmp_sw_render_frame(mpv_kmp_sw_render *r, int width, int h
     return mpv_render_context_render(r->context, params);
 }
 
+static inline void mpv_kmp_sw_free_scratch(mpv_kmp_sw_render *r) {
+#ifdef _WIN32
+    _aligned_free(r->scratch);
+#else
+    free(r->scratch);
+#endif
+    r->scratch = NULL;
+    r->scratch_size = 0;
+}
+
+/*
+ * Renders the current frame into memory that the context owns, aligned to 64 bytes as render.h asks.
+ * On success *pixels points at the frame and *stride holds its row stride. The memory stays valid until the
+ * next render or the free. The JNI library copies from it, so no array stays pinned while mpv renders.
+ */
+static inline int mpv_kmp_sw_render_scratch(mpv_kmp_sw_render *r, int width, int height, const char *format,
+                                            void **pixels, size_t *stride) {
+    size_t row = ((size_t) width * 4 + 63) & ~(size_t) 63;
+    size_t need = row * (size_t) height;
+    if (r->scratch_size < need) {
+        mpv_kmp_sw_free_scratch(r);
+#ifdef _WIN32
+        r->scratch = _aligned_malloc(need, 64);
+#else
+        if (posix_memalign(&r->scratch, 64, need) != 0) r->scratch = NULL;
+#endif
+        if (!r->scratch) return MPV_ERROR_NOMEM;
+        r->scratch_size = need;
+    }
+    *pixels = r->scratch;
+    *stride = row;
+    return mpv_kmp_sw_render_frame(r, width, height, format, r->scratch, row);
+}
+
 /* Takes the current frame without drawing it. render.h asks for a render call for every new frame. */
 static inline int mpv_kmp_sw_skip(mpv_kmp_sw_render *r) {
     int skip = 1;
@@ -119,6 +159,7 @@ static inline void mpv_kmp_sw_free(mpv_kmp_sw_render *r) {
     mpv_render_context_free(r->context);
     pthread_cond_destroy(&r->updated);
     pthread_mutex_destroy(&r->mutex);
+    mpv_kmp_sw_free_scratch(r);
     free(r);
 }
 

@@ -60,6 +60,63 @@ class RenderContextTest {
         assertTrue(context.isClosed)
     }
 
+    /** A stride that is not the aligned one of the JNI copy, and an offset, still put every row in its place. */
+    @Test
+    fun aTargetWithAnOffsetAndAPaddedStrideGetsEveryRow() {
+        val mpv = start("pause" to "yes")
+        val context = MpvRenderContext.createSoftware(mpv)
+        try {
+            mpv.command(MpvCommand.of("loadfile", writeTestFile("colour-stride.y4m", ColourClip.bytes()))).getOrThrow()
+            // 64 pixels need 256 bytes a row; 300 is not a multiple of 64, and the first 40 bytes stay the caller's.
+            val bytes = ByteArray(40 + 300 * 48) { 7 }
+            val frame = renderTheColour(context, PixelBuffer.ofBytes(bytes, 64, 48, PixelLayout.BgraBytes, AlphaKind.Opaque, offset = 40, rowStride = 300))
+            for ((x, y) in listOf(0 to 0, 63 to 0, 0 to 47, 63 to 47, 32 to 24)) {
+                assertTrue(ColourClip.near(ColourClip.ARGB, frame.argbAt(x, y)), "pixel $x,$y gave ${frame.argbAt(x, y).toUInt().toString(16)}")
+            }
+            assertTrue((0 until 40).all { bytes[it] == 7.toByte() }, "the bytes before the offset were written")
+            val ints = IntArray(10 + 75 * 48) { 7 }
+            val intFrame = context.render(PixelBuffer.ofInts(ints, 64, 48, AlphaKind.Opaque, offset = 10, rowStride = 75)).getOrThrow()
+            for ((x, y) in listOf(0 to 0, 63 to 47)) {
+                assertTrue(ColourClip.near(ColourClip.ARGB, intFrame.argbAt(x, y)), "int pixel $x,$y gave ${intFrame.argbAt(x, y).toUInt().toString(16)}")
+            }
+            assertTrue((0 until 10).all { ints[it] == 7 }, "the ints before the offset were written")
+        } finally {
+            context.close()
+            mpv.close()
+        }
+    }
+
+    /**
+     * A target that is a view into a larger image leaves the parent's pixels outside the view untouched. The parent
+     * row of 256 bytes is also the aligned row of a 56 pixel frame, so a copy of whole strides would reach outside.
+     */
+    @Test
+    fun aViewIntoALargerImageWritesOnlyTheView() {
+        val mpv = start("pause" to "yes")
+        val context = MpvRenderContext.createSoftware(mpv)
+        try {
+            mpv.command(MpvCommand.of("loadfile", writeTestFile("colour-view.y4m", ColourClip.bytes()))).getOrThrow()
+            // The parent is 64 by 60 pixels; the view is 56 by 42 from pixel 4,6. Every other byte holds a marker.
+            // render() lets mpv write the rest of the stride after the last row, so those 8 pixels are left out.
+            val parentWidth = 64
+            val tail = 47 * parentWidth + 60 until 48 * parentWidth + 4
+            fun outside(pixel: Int) = (pixel % parentWidth !in 4 until 60 || pixel / parentWidth !in 6 until 48) && pixel !in tail
+            val bytes = ByteArray(parentWidth * 4 * 60) { 0x5A }
+            val view = PixelBuffer.ofBytes(bytes, 56, 42, PixelLayout.BgraBytes, AlphaKind.Opaque, offset = (6 * parentWidth + 4) * 4, rowStride = parentWidth * 4)
+            renderTheColour(context, view)
+            val changed = bytes.indices.filter { outside(it / 4) && bytes[it] != 0x5A.toByte() }
+            assertTrue(changed.isEmpty(), "${changed.size} bytes outside the view changed, the first at ${changed.firstOrNull()}")
+            val ints = IntArray(parentWidth * 60) { 0x5A5A5A5A }
+            val intView = PixelBuffer.ofInts(ints, 56, 42, AlphaKind.Opaque, offset = 6 * parentWidth + 4, rowStride = parentWidth)
+            assertTrue(ColourClip.near(ColourClip.ARGB, context.render(intView).getOrThrow().argbAt(28, 21)))
+            val changedInts = ints.indices.filter { outside(it) && ints[it] != 0x5A5A5A5A }
+            assertTrue(changedInts.isEmpty(), "${changedInts.size} ints outside the view changed")
+        } finally {
+            context.close()
+            mpv.close()
+        }
+    }
+
     @Test
     fun aTargetWithoutRoomOrAlignmentIsRefusedBeforeMpvSeesIt() {
         val mpv = start()

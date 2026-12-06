@@ -104,14 +104,16 @@ Every step runs on the CPU. On a MacBook Air M2, on the desktop JVM, one frame o
 
 | Step | Time per frame |
 |---|---|
-| mpv's software renderer draws the frame | 32.7 ms |
-| `LiveImage.write` takes the pixels | 2.9 ms |
-| `LiveImage.bitmap` hands the frame to Compose | 0.5 ms |
+| mpv's software renderer draws the frame | 15 to 17 ms |
+| `LiveImage.write` takes the pixels | 1.3 to 1.6 ms |
+| `LiveImage.bitmap` hands the frame to Compose | 0.2 to 0.4 ms |
 
-That is about 36 ms per frame, so about 27 frames per second at most. A 1080p30 file drops frames on the pixel path, even on that Mac. Use the pixel path for small video, or for video that Compose has to transform, not for a full-screen 1080p player.
+That is about 17 ms per frame, so a 1080p30 file plays on that Mac with time to spare, and 1080p60 does not. Use the pixel path for video that Compose has to transform, not for a full-screen player.
 
 Most of the time is mpv's software renderer, which scales the chroma and converts YUV to RGB on the CPU. A flat-colour 4:4:4 clip of the same size renders in about 6 ms.
 
-The same run on macOS native measured 29.8 ms for the render and 43.8 ms for `LiveImage.write`. The test binary of Kotlin/Native is a debug build, so the write can be faster in a release app. That has not been measured.
+On the JVM, mpv renders into memory of the render context, aligned to 64 bytes, and the rows are then copied into the app's array. A render that wrote into the array directly would hold the array pinned for the whole render, and on HotSpot before JDK 22 that blocks every garbage collection meanwhile. The copy costs no measurable time: the direct path measured 15 to 18 ms in the same runs.
+
+On macOS and iOS, mpv writes into the array directly. Pinning an array there does not block the garbage collector. The same run on macOS native measured 20 to 33 ms for the render and 28 to 45 ms for `LiveImage.write`, with the numbers rising from round to round. The test binary of Kotlin/Native is a debug build, so the write can be faster in a release app. That has not been measured.
 
 **Still missing:** the same timing on a phone. iOS runs the same code as macOS, but an iPhone has slower cores.

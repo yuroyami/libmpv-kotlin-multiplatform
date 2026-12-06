@@ -80,6 +80,8 @@ public expect object MpvNative {
     /**
      * Renders the current frame into [pixels], starting at byte [offset], with rows [stride] bytes apart.
      * [format] is one of `rgb0`, `bgr0`, `0bgr` and `0rgb`. Returns the `mpv_error` code. Nothing is checked here.
+     * On the JVM and Android, mpv renders into aligned native memory of the context, and the rows are then copied
+     * into [pixels], so no array is pinned during the render. On macOS and iOS, mpv writes into [pixels] directly.
      */
     public fun renderFrame(render: Long, width: Int, height: Int, format: String, pixels: ByteArray, offset: Int, stride: Int): Int
 
