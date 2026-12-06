@@ -1876,6 +1876,11 @@ public final class io/github/yuroyami/libmpv/MpvResultKt {
 	public static final fun onFail (Lio/github/yuroyami/libmpv/MpvResult;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/libmpv/MpvResult;
 }
 
+public final class io/github/yuroyami/libmpv/MpvScreenshotsKt {
+	public static final fun screenshotPixels (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;)Lio/github/yuroyami/libmpv/MpvResult;
+	public static synthetic fun screenshotPixels$default (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
+}
+
 public final class io/github/yuroyami/libmpv/MpvStreamsKt {
 	public static final fun addStreamProtocol (Lio/github/yuroyami/libmpv/Mpv;Ljava/lang/String;Lio/github/yuroyami/libmpv/stream/MpvStreamProvider;)Lio/github/yuroyami/libmpv/MpvResult;
 }

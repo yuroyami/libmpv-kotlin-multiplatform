@@ -22,6 +22,8 @@ dependencies:
   - //libmpv-kmp-native: exported
   - $libs.kotlinx.coroutines.core: exported
   - $libs.kotlinx.atomicfu
+  # PixelBuffer is in the public API of the screenshot functions.
+  - $libs.kitecanvas.pixels: exported
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test

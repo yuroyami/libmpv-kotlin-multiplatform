@@ -1076,6 +1076,11 @@ public final class io/github/yuroyami/libmpv/MpvExtrasKt {
 	public static final fun expandText (Lio/github/yuroyami/libmpv/Mpv;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvResult;
 }
 
+public final class io/github/yuroyami/libmpv/MpvImagesKt {
+	public static final fun screenshot (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;)Lio/github/yuroyami/libmpv/MpvResult;
+	public static synthetic fun screenshot$default (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
+}
+
 public final class io/github/yuroyami/libmpv/MpvLogLevel : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
 	public static final field Debug Lio/github/yuroyami/libmpv/MpvLogLevel;
 	public static final field Error Lio/github/yuroyami/libmpv/MpvLogLevel;
@@ -1766,6 +1771,11 @@ public final class io/github/yuroyami/libmpv/MpvResultKt {
 	public static final fun isOk (Lio/github/yuroyami/libmpv/MpvResult;)Z
 	public static final fun map (Lio/github/yuroyami/libmpv/MpvResult;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/libmpv/MpvResult;
 	public static final fun onFail (Lio/github/yuroyami/libmpv/MpvResult;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/libmpv/MpvResult;
+}
+
+public final class io/github/yuroyami/libmpv/MpvScreenshotsKt {
+	public static final fun screenshotPixels (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;)Lio/github/yuroyami/libmpv/MpvResult;
+	public static synthetic fun screenshotPixels$default (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
 }
 
 public final class io/github/yuroyami/libmpv/MpvStreamsKt {

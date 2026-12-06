@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `Mpv.create(context)`, `attachSurface`, `detachSurface` and `attachedSurface` (Android only).
   - `addStreamProtocol` (Android and the JVM).
 - `screenshot` and `thumbnail` stay Android extensions, but their JVM class changes from `MpvExtrasKt` to `MpvBitmapsKt`. Java callers update the class name.
+- `Mpv.screenshotPixels` is new on every platform. It returns the current frame as a KiteCanvas `PixelBuffer` that wraps mpv's bytes with no copy, and `bgr0` frames come back opaque. `libmpv-kmp` brings `kitecanvas-pixels` 0.1.0 for it. `screenshot` now also exists on the desktop JVM (a `BufferedImage`) and on macOS and iOS (a `CGImage` that the caller releases). On Android it keeps its signature, and KiteCanvas copies the frame into the `Bitmap`.
 - `libmpv-kmp-native` and `libmpv-kmp` now also build for `macosArm64`, `iosArm64` and `iosSimulatorArm64`. On the desktop JVM, the JNI library `mpv_kmp_jni` ships inside the `libmpv-kmp-native` jar for macOS arm64, Linux x64 and arm64, and Windows x64. These platforms have no video output yet.
 - Stream providers (`addStreamProtocol`, `MpvStreamProvider`, `MpvStream`) work on the desktop JVM.
 - A desktop app that shrinks its build with ProGuard keeps `MpvNative` and the stream types itself. `docs/getting-started.md` has the rules. The Android artifacts bring the same rules by themselves.

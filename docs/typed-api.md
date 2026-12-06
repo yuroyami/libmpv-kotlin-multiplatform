@@ -21,6 +21,8 @@ mpv.close()
 
 `Mpv.create(context)` is Android only. It is an extension, so code outside the package `io.github.yuroyami.libmpv` imports it: `import io.github.yuroyami.libmpv.create`. The same goes for `attachSurface`, `detachSurface`, `attachedSurface`, `screenshot` and `thumbnail`.
 
+`mpv.screenshotPixels()` returns the current frame as a KiteCanvas `PixelBuffer` on every platform, with no copy. `screenshot()` turns it into the image type of the platform: a `Bitmap` on Android, a `BufferedImage` on the desktop JVM, and a `CGImage` on macOS and iOS, which the caller releases with `CGImageRelease`.
+
 `Mpv.create()` takes no context and works on every platform. On Android it works once `Mpv.create(context)` has run in the process. On the desktop JVM, macOS and iOS, open the core with `vo=null`, because those platforms have no video output yet.
 
 ## Reading and writing properties
