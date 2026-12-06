@@ -95,7 +95,7 @@ The platforms are `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `linux-x64`
 - `mpvInteropMacosArm64`, `mpvInteropIosArm64` and `mpvInteropIosSimulatorArm64` write the cinterop definition of one Apple target.
 - A platform without a tree still builds. Its JNI library is missing, and its klib has the headers only, so an app that uses that klib does not link.
 
-The C++ compiles against the vendored headers in `libmpv-kmp-native/native/include/mpv/`, never against an installed mpv. When `v_mpv` changes, copy `client.h` and `stream_cb.h` again from `buildscripts/deps/mpv/include/mpv/`. The `mpvHeaders` check fails until the copies match.
+The C++ compiles against the vendored headers in `libmpv-kmp-native/native/include/mpv/`, never against an installed mpv. When `v_mpv` changes, copy `client.h`, `stream_cb.h` and `render.h` again from `buildscripts/deps/mpv/include/mpv/`. The `mpvHeaders` check fails until the copies match.
 
 ### Dev mode
 

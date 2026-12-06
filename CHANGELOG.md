@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The native libraries move to mpv 0.42.0, FFmpeg 9.1, libplacebo 7.387.0, dav1d 1.5.5, Mbed TLS 3.6.8, HarfBuzz 15.2.0, FreeType 2.15.0, FriBidi 1.0.18 and libunibreak 8.0.1. The Android libraries are built with NDK r30. Mbed TLS 3.6.8 fixes three security issues in TLS 1.3 and in TLS 1.2 session resumption (CVE-2026-93843, CVE-2026-115491, CVE-2026-93831). `BuildInfo` names each version. (#146)
 - The sample no longer ships `cacert.pem`.
 - `MpvNative.create` sets the C numeric locale before every `mpv_create`, not only once at `initAndroid`. mpv returns no core under any other numeric locale, and an app can change the locale at any time.
+- `MpvRenderContext` is new on every platform. It binds mpv's render API (`mpv/render.h`) with the software renderer and draws each frame into a KiteCanvas `PixelBuffer` that the app owns. The frame format follows the buffer layout, and the result is marked opaque. Creating the context sets `vo=libmpv`, and closing it sets `vo=null` before the context is freed, so the core keeps its video track. `MpvNative` has the matching low-level `render*` functions. (#150)
 
 ## [0.3.0] - 2026-09-26
 

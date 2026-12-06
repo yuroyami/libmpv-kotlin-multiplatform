@@ -1737,6 +1737,21 @@ public final class io/github/yuroyami/libmpv/MpvProperty$Typed : io/github/yuroy
 	public fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
+public final class io/github/yuroyami/libmpv/MpvRenderContext : java/lang/AutoCloseable {
+	public static final field Companion Lio/github/yuroyami/libmpv/MpvRenderContext$Companion;
+	public fun close ()V
+	public final fun isClosed ()Z
+	public final fun render (Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;)Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun reportSwap ()V
+	public final fun skipFrame ()Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun waitForFrame (I)Z
+	public final fun wakeUp ()V
+}
+
+public final class io/github/yuroyami/libmpv/MpvRenderContext$Companion {
+	public final fun createSoftware (Lio/github/yuroyami/libmpv/Mpv;)Lio/github/yuroyami/libmpv/MpvRenderContext;
+}
+
 public abstract interface class io/github/yuroyami/libmpv/MpvResult {
 }
 

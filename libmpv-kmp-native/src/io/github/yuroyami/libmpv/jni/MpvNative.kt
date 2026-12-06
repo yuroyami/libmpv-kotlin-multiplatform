@@ -59,4 +59,36 @@ public expect object MpvNative {
 
     public fun errorString(code: Int): String
     public fun eventName(eventId: Int): String
+
+    // The software render context of `render.h`. Every function but [renderWake] runs on one thread at a time.
+
+    /** Creates a software render context on the core of [handle]. Returns the context, or a negative `mpv_error` code. */
+    public fun renderCreate(handle: Long): Long
+
+    /** Frees [render]. No call on it may run at the same time or come after. */
+    public fun renderFree(render: Long)
+
+    /**
+     * Blocks up to [timeoutMs] for mpv's update callback, then returns what `mpv_render_context_update` answers.
+     * Returns 0 when the time runs out.
+     */
+    public fun renderWait(render: Long, timeoutMs: Int): Long
+
+    /** Makes a [renderWait] return at once, from any thread. */
+    public fun renderWake(render: Long)
+
+    /**
+     * Renders the current frame into [pixels], starting at byte [offset], with rows [stride] bytes apart.
+     * [format] is one of `rgb0`, `bgr0`, `0bgr` and `0rgb`. Returns the `mpv_error` code. Nothing is checked here.
+     */
+    public fun renderFrame(render: Long, width: Int, height: Int, format: String, pixels: ByteArray, offset: Int, stride: Int): Int
+
+    /** As [renderFrame], into an `IntArray`. [offset] and [stride] count bytes. */
+    public fun renderFrameInts(render: Long, width: Int, height: Int, format: String, pixels: IntArray, offset: Int, stride: Int): Int
+
+    /** Takes the current frame without drawing it. Returns the `mpv_error` code. */
+    public fun renderSkip(render: Long): Int
+
+    /** Tells mpv that the last rendered frame is on screen now. */
+    public fun renderReportSwap(render: Long)
 }

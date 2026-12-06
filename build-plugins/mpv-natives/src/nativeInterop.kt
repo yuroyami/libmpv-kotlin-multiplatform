@@ -18,6 +18,7 @@ fun writeMpvInterop(
     konanTarget: String,
     homebrewPrefix: String,
     @Input mpvHeaders: Path,
+    @Input renderHelper: Path,
     @Input(inferTaskDependency = false) prefixTree: Path,
     @Output defFile: Path,
 ) {
@@ -28,7 +29,7 @@ fun writeMpvInterop(
         InteropSource.HeadersOnly -> "headers-only: no prefix tree at $prefixTree, so nothing that uses the klib links"
     }
     println("[libmpv-kotlin-multiplatform] $konanTarget binds mpv from $kind")
-    defFile.createParentDirectories().writeText(renderInteropDef(mpvHeaders.toFile(), source))
+    defFile.createParentDirectories().writeText(renderInteropDef(mpvHeaders.toFile(), source, renderHelper.toFile().readText()))
 }
 
 /** Fails unless every def binds a static tree. */

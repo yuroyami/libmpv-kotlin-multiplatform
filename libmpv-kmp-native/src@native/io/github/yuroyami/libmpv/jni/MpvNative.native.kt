@@ -42,11 +42,26 @@ import io.github.yuroyami.libmpv.cinterop.mpv_terminate_destroy
 import io.github.yuroyami.libmpv.cinterop.mpv_unobserve_property
 import io.github.yuroyami.libmpv.cinterop.mpv_wait_event
 import io.github.yuroyami.libmpv.cinterop.mpv_wakeup
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_create
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_free
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_render
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_render_frame
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_report_swap
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_skip
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_wait
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_wake
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.CPointerVar
+import kotlinx.cinterop.IntVar
+import kotlinx.cinterop.NativePtr
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.interpretCPointer
+import kotlinx.cinterop.usePinned
+import kotlinx.cinterop.value
 import kotlinx.cinterop.cstr
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
@@ -60,6 +75,8 @@ import platform.posix.setlocale
 private typealias MpvHandle = cnames.structs.mpv_handle
 
 private fun h(handle: Long): CPointer<MpvHandle>? = handle.toCPointer()
+
+private fun sw(render: Long): CPointer<mpv_kmp_sw_render>? = render.toCPointer()
 
 /** A string mpv returned, freed with mpv_free once it is a Kotlin string. */
 private fun CPointer<ByteVar>?.takeMpvString(): String? = this?.let { s -> s.toKString().also { mpv_free(s) } }
@@ -169,4 +186,25 @@ public actual object MpvNative {
     public actual fun hookContinue(handle: Long, hookId: Long): Int = mpv_hook_continue(h(handle), hookId.toULong())
     public actual fun errorString(code: Int): String = mpv_error_string(code)?.toKString().orEmpty()
     public actual fun eventName(eventId: Int): String = mpv_event_name(eventId.toUInt())?.toKString().orEmpty()
+
+    public actual fun renderCreate(handle: Long): Long = memScoped {
+        val error = alloc<IntVar>()
+        mpv_kmp_sw_create(h(handle), error.ptr)?.toLong() ?: error.value.toLong()
+    }
+
+    public actual fun renderFree(render: Long): Unit = mpv_kmp_sw_free(sw(render))
+    public actual fun renderWait(render: Long, timeoutMs: Int): Long = mpv_kmp_sw_wait(sw(render), timeoutMs).toLong()
+    public actual fun renderWake(render: Long): Unit = mpv_kmp_sw_wake(sw(render))
+
+    public actual fun renderFrame(render: Long, width: Int, height: Int, format: String, pixels: ByteArray, offset: Int, stride: Int): Int =
+        pixels.usePinned { renderInto(render, width, height, format, it.addressOf(0).rawValue + offset.toLong(), stride) }
+
+    public actual fun renderFrameInts(render: Long, width: Int, height: Int, format: String, pixels: IntArray, offset: Int, stride: Int): Int =
+        pixels.usePinned { renderInto(render, width, height, format, it.addressOf(0).rawValue + offset.toLong(), stride) }
+
+    public actual fun renderSkip(render: Long): Int = mpv_kmp_sw_skip(sw(render))
+    public actual fun renderReportSwap(render: Long): Unit = mpv_kmp_sw_report_swap(sw(render))
+
+    private fun renderInto(render: Long, width: Int, height: Int, format: String, start: NativePtr, stride: Int): Int =
+        mpv_kmp_sw_render_frame(sw(render), width, height, format, interpretCPointer<ByteVar>(start), stride.convert())
 }

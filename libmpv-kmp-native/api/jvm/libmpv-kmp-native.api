@@ -48,6 +48,14 @@ public final class io/github/yuroyami/libmpv/jni/MpvNative {
 	public final fun initialize (J)I
 	public final fun loadConfigFile (JLjava/lang/String;)I
 	public final fun observeProperty (JJLjava/lang/String;I)I
+	public final fun renderCreate (J)J
+	public final fun renderFrame (JIILjava/lang/String;[BII)I
+	public final fun renderFrameInts (JIILjava/lang/String;[III)I
+	public final fun renderFree (J)V
+	public final fun renderReportSwap (J)V
+	public final fun renderSkip (J)I
+	public final fun renderWait (JI)J
+	public final fun renderWake (J)V
 	public final fun requestEvent (JIZ)I
 	public final fun requestLogMessages (JLjava/lang/String;)I
 	public final fun setOptionNode (JLjava/lang/String;[B)I

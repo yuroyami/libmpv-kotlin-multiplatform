@@ -1923,6 +1923,22 @@ final class io.github.yuroyami.libmpv/MpvPlaylistEntry { // io.github.yuroyami.l
     }
 }
 
+final class io.github.yuroyami.libmpv/MpvRenderContext : kotlin/AutoCloseable { // io.github.yuroyami.libmpv/MpvRenderContext|null[0]
+    final val isClosed // io.github.yuroyami.libmpv/MpvRenderContext.isClosed|{}isClosed[0]
+        final fun <get-isClosed>(): kotlin/Boolean // io.github.yuroyami.libmpv/MpvRenderContext.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+
+    final fun close() // io.github.yuroyami.libmpv/MpvRenderContext.close|close(){}[0]
+    final fun render(io.github.yuroyami.kitecanvas.pixels/PixelBuffer): io.github.yuroyami.libmpv/MpvResult<io.github.yuroyami.kitecanvas.pixels/PixelBuffer> // io.github.yuroyami.libmpv/MpvRenderContext.render|render(io.github.yuroyami.kitecanvas.pixels.PixelBuffer){}[0]
+    final fun reportSwap() // io.github.yuroyami.libmpv/MpvRenderContext.reportSwap|reportSwap(){}[0]
+    final fun skipFrame(): io.github.yuroyami.libmpv/MpvResult<kotlin/Unit> // io.github.yuroyami.libmpv/MpvRenderContext.skipFrame|skipFrame(){}[0]
+    final fun waitForFrame(kotlin/Int): kotlin/Boolean // io.github.yuroyami.libmpv/MpvRenderContext.waitForFrame|waitForFrame(kotlin.Int){}[0]
+    final fun wakeUp() // io.github.yuroyami.libmpv/MpvRenderContext.wakeUp|wakeUp(){}[0]
+
+    final object Companion { // io.github.yuroyami.libmpv/MpvRenderContext.Companion|null[0]
+        final fun createSoftware(io.github.yuroyami.libmpv/Mpv): io.github.yuroyami.libmpv/MpvRenderContext // io.github.yuroyami.libmpv/MpvRenderContext.Companion.createSoftware|createSoftware(io.github.yuroyami.libmpv.Mpv){}[0]
+    }
+}
+
 final class io.github.yuroyami.libmpv/MpvTrack { // io.github.yuroyami.libmpv/MpvTrack|null[0]
     constructor <init>(kotlin/Int, io.github.yuroyami.libmpv/TrackType, kotlin/Int?, kotlin/String?, kotlin/String?, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/String?, kotlin/Boolean, kotlin/Int?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/Int?, kotlin/String?, kotlin/String?, kotlin/Int?, kotlin/Int?, kotlin/Int?, kotlin/String?, kotlin/Int?, kotlin/Double?, kotlin/Long?, kotlin/Int?, kotlin/Double?, kotlin/String?, kotlin/Long?, kotlin/Int?, kotlin.collections/Map<kotlin/String, kotlin/String>) // io.github.yuroyami.libmpv/MpvTrack.<init>|<init>(kotlin.Int;io.github.yuroyami.libmpv.TrackType;kotlin.Int?;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.String?;kotlin.Boolean;kotlin.Int?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.String?;kotlin.Int?;kotlin.Double?;kotlin.Long?;kotlin.Int?;kotlin.Double?;kotlin.String?;kotlin.Long?;kotlin.Int?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
 

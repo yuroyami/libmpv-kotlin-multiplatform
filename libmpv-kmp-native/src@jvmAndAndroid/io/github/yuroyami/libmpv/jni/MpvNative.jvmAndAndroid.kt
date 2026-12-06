@@ -53,6 +53,15 @@ public actual object MpvNative {
     public actual external fun errorString(code: Int): String
     public actual external fun eventName(eventId: Int): String
 
+    public actual external fun renderCreate(handle: Long): Long
+    public actual external fun renderFree(render: Long)
+    public actual external fun renderWait(render: Long, timeoutMs: Int): Long
+    public actual external fun renderWake(render: Long)
+    public actual external fun renderFrame(render: Long, width: Int, height: Int, format: String, pixels: ByteArray, offset: Int, stride: Int): Int
+    public actual external fun renderFrameInts(render: Long, width: Int, height: Int, format: String, pixels: IntArray, offset: Int, stride: Int): Int
+    public actual external fun renderSkip(render: Long): Int
+    public actual external fun renderReportSwap(render: Long)
+
     /** Registers [provider] for `protocol://` URIs on this core. The provider is held for the life of the core. */
     public external fun streamCbAddRo(handle: Long, protocol: String, provider: MpvStreamProvider): Int
 }

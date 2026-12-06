@@ -16,11 +16,14 @@ sealed interface InteropSource {
 
 const val INTEROP_SOURCE_MARKER: String = "# libmpv-kmp-source:"
 
-/** The cinterop def of mpv's client API, read from the vendored headers in [headersDir]. */
-fun renderInteropDef(headersDir: File, source: InteropSource): String = buildString {
+/**
+ * The cinterop def of mpv's client API and render API, read from the vendored headers in [headersDir].
+ * [renderHelper] is the C of `native/jni/render_sw.h`, which goes into the code section of the def.
+ */
+fun renderInteropDef(headersDir: File, source: InteropSource, renderHelper: String): String = buildString {
     appendLine("package = io.github.yuroyami.libmpv.cinterop")
-    appendLine("headers = mpv/client.h")
-    appendLine("headerFilter = mpv/client.h")
+    appendLine("headers = mpv/client.h mpv/render.h")
+    appendLine("headerFilter = mpv/client.h mpv/render.h")
     appendLine("compilerOpts = -I${headersDir.absolutePath}")
     // Plain constants, so a format or an event id is an Int-like value, as on the JNI side.
     appendLine("nonStrictEnums = mpv_error mpv_format mpv_event_id mpv_log_level mpv_end_file_reason")
@@ -39,6 +42,9 @@ fun renderInteropDef(headersDir: File, source: InteropSource): String = buildStr
         }
         InteropSource.HeadersOnly -> appendLine("$INTEROP_SOURCE_MARKER headers-only")
     }
+    // The code section: the JNI library compiles the same C, so both sides wait for frames the same way.
+    appendLine("---")
+    append(renderHelper)
 }
 
 /** The mpv a Kotlin/Native target binds: the static tree, Homebrew's mpv on macOS, or headers only. */

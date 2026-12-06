@@ -78,6 +78,7 @@ LOCAL_SRC_FILES := \
 	mpv_kmp.cpp \
 	mpv_kmp_android.cpp \
 	node_codec.cpp \
+	render_sw.cpp \
 	stream_cb.cpp \
 	utf8.cpp
 LOCAL_SHARED_LIBRARIES := avcodec mpv

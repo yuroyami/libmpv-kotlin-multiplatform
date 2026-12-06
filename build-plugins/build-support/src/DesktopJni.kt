@@ -32,8 +32,8 @@ const val DESKTOP_RESOURCE_ROOT: String = "libmpv-kmp-native"
 const val MANIFEST_NAME: String = "manifest.txt"
 const val DEV_MARKER: String = "# dev"
 
-/** The four C++ files that Android compiles too. `mpv_kmp_android.cpp` is Android only. */
-val DESKTOP_JNI_SOURCES: List<String> = listOf("mpv_kmp.cpp", "node_codec.cpp", "stream_cb.cpp", "utf8.cpp")
+/** The C++ files that Android compiles too. `mpv_kmp_android.cpp` is Android only. */
+val DESKTOP_JNI_SOURCES: List<String> = listOf("mpv_kmp.cpp", "node_codec.cpp", "render_sw.cpp", "stream_cb.cpp", "utf8.cpp")
 
 /**
  * The mpv that [platform] links: the static tree when it has `lib/pkgconfig/mpv.pc`, Homebrew's mpv on
@@ -132,8 +132,11 @@ fun desktopJniProblems(platforms: List<String>, resourcesDirs: List<File>): List
     }
 }
 
+/** The headers of mpv that `native/include/mpv/` holds: the client API, the stream callbacks and the render API. */
+val VENDORED_MPV_HEADERS: List<String> = listOf("client.h", "stream_cb.h", "render.h")
+
 /** The vendored headers that differ from the mpv checkout in [checkout], or that it lacks. Empty when they match. */
-fun mpvHeaderDifferences(vendored: File, checkout: File): List<String> = listOf("client.h", "stream_cb.h").filter { name ->
+fun mpvHeaderDifferences(vendored: File, checkout: File): List<String> = VENDORED_MPV_HEADERS.filter { name ->
     val ours = vendored.resolve("mpv/$name")
     val theirs = checkout.resolve(name)
     !ours.isFile || !theirs.isFile || !ours.readBytes().contentEquals(theirs.readBytes())

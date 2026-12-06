@@ -126,7 +126,7 @@ Each line is something that bit someone. Delete a line when it stops being true.
   tests skip themselves there; they run fully only on Android or against a tree.
 - The vendored headers in `libmpv-kmp-native/native/include/mpv/` move with `v_mpv`. The `mpvHeaders`
   check compares them with `buildscripts/deps/mpv` when that checkout exists.
-- `Android.mk` compiles the JNI sources as C++20, the desktop link as C++17. The four shared sources
+- `Android.mk` compiles the JNI sources as C++20, the desktop link as C++17. The shared sources
   stay within C++17, or only Android builds them.
 - The Linux and macOS JNI libraries export only the JNI functions (`exports.map`, `exports.macos`).
   The Windows DLL also exports mpv's own dllexport functions, which is harmless there.
