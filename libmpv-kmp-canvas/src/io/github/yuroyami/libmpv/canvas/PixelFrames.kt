@@ -96,7 +96,7 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
                     continue
                 }
                 if (target == null || target.width != width || target.height != height) {
-                    target = PixelBuffer.ofBytes(ByteArray(width * height * 4), width, height, LAYOUT, AlphaKind.Opaque)
+                    target = PixelBuffer.ofBytes(ByteArray(width * height * 4), width, height, PIXEL_FRAME_LAYOUT, AlphaKind.Opaque)
                     image = LiveImage(width, height, opaque = true)
                 }
                 when (val frame = context.render(target)) {
@@ -113,8 +113,7 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
         }
     }
 
-    private companion object {
-        /** The byte order of Skia's native colour type on every platform here, so LiveImage copies without converting. */
-        val LAYOUT = PixelLayout.BgraBytes
-    }
 }
+
+/** The byte order of the frame buffer of a LiveImage on this platform, so LiveImage.write copies without converting. */
+internal expect val PIXEL_FRAME_LAYOUT: PixelLayout

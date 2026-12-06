@@ -98,7 +98,7 @@ what the renderer and mpv report, one line a second.
 
 ## The pixel path
 
-Outside Android, and on Android when the GPU path cannot start, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame, renders it into a BGRA byte array, and writes the array into a `LiveImage`. `MpvCanvas` draws the image of the last frame.
+Outside Android, and on Android when the GPU path cannot start, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame, renders it into a byte array in the byte order of the platform's `LiveImage` (BGRA outside Android, RGBA on Android), and writes the array into a `LiveImage`. `MpvCanvas` draws the image of the last frame.
 
 Every step runs on the CPU. On a MacBook Air M2, on the desktop JVM, one frame of a 1920x1080 4:2:0 file costs:
 
