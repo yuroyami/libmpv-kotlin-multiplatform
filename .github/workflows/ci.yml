@@ -63,18 +63,18 @@ jobs:
           mkdir -p buildscripts/prefix
           for p in macos-arm64 ios-arm64 ios-simulator-arm64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
       # mpv returns no core under a numeric locale other than C. The JVM takes the user's locale, so test a decimal comma.
-      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -p jvm
+      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-canvas -p jvm
         env:
           LC_ALL: de_DE.UTF-8
-      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -p macosArm64
-      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -p iosSimulatorArm64
-      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p iosArm64
+      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-canvas -p macosArm64
+      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-canvas -p iosSimulatorArm64
+      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-canvas -p iosArm64
       - name: Check that every Apple klib binds a tree
         run: |
           # `do` is a command of the kotlin script here, not the shell keyword.
           # shellcheck disable=SC1010
           ./kotlin do checkNativeInterop
-      - run: ./kotlin check klibAbi -m libmpv-kmp-native -m libmpv-kmp
+      - run: ./kotlin check klibAbi -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-canvas
       # The artifacts for the emulator jobs. A publish builds every platform, and only a Mac runs the Apple
       # cinterop, so the Linux emulator jobs take the staged copy from here.
       - uses: actions/download-artifact@v8
