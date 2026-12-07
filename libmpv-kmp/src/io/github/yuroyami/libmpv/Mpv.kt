@@ -135,15 +135,33 @@ public class Mpv private constructor(
     public fun setOption(name: String, value: String): MpvResult<Unit> =
         gate.call { unitResult(MpvNative.setOptionString(handle, name, value)) }
 
-    /** Starts the core and this handle's event thread. Once. */
+    /** Makes [initialize] one step, so two threads cannot both start the core. */
+    private val initLock = SynchronizedObject()
+
+    @Volatile
+    private var initFailed = false
+
+    /** mpv_initialize. Tests replace it to hold or fail the native call. */
+    internal var initializeNative: (Long) -> Int = MpvNative::initialize
+
+    /**
+     * Starts the core and this handle's event thread. Once: a second call throws [IllegalStateException],
+     * also one that runs at the same time on another thread. After a failure the core cannot start
+     * again, because mpv may have started part of it; close it and create a new one.
+     */
     public fun initialize(): MpvResult<Unit> = gate.call {
-        check(!initialized) { "initialize() was already called" }
-        val r = MpvNative.initialize(handle)
-        if (r >= 0) {
-            initialized = true
-            startPump()
+        synchronized(initLock) {
+            check(!initialized) { "initialize() was already called" }
+            check(!initFailed) { "initialize() failed before; close this Mpv and create a new one" }
+            val r = initializeNative(handle)
+            if (r >= 0) {
+                initialized = true
+                startPump()
+            } else {
+                initFailed = true
+            }
+            unitResult(r)
         }
-        unitResult(r)
     }
 
     /**
