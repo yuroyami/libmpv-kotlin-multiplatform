@@ -4,7 +4,6 @@ import kotlin.concurrent.Volatile
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.runBlocking
 
 /**
  * Counts the calls inside native code, so a close can wait for them before the handle is freed.
@@ -39,7 +38,7 @@ internal class CallGate {
             isClosed = true
             if (inside == 0) null else CompletableDeferred<Unit>().also { drained = it }
         }
-        if (wait != null) runBlocking { wait.await() }
+        if (wait != null) runBlockingUninterruptibly { wait.await() }
         return true
     }
 

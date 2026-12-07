@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -43,7 +42,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * ends the core; a `quit` command does the same and [events] then ends with [MpvEvent.Shutdown].
  *
  * mpv errors are [MpvResult] values. [close] waits for calls already inside native code on other
- * threads; calling anything after it throws [IllegalStateException].
+ * threads; calling anything after it throws [IllegalStateException]. An interrupt does not stop a close:
+ * it finishes, and the thread's interrupt flag is set again.
  */
 @OptIn(MpvNativeApi::class, ExperimentalCoroutinesApi::class)
 public class Mpv private constructor(
@@ -484,7 +484,10 @@ public class Mpv private constructor(
         eventPump = Pump(dispatcher, CoroutineScope(dispatcher).launch { pump() })
     }
 
-    /** Wakes the event loop and waits up to five seconds for it, unless [close] runs on the event thread itself. */
+    /**
+     * Wakes the event loop and waits up to five seconds for it, unless [close] runs on the event thread itself.
+     * An interrupt does not end the wait: the handle must not be freed while the loop still uses it.
+     */
     private fun stopPump() {
         val pump = eventPump ?: return
         if (currentThreadKey() == pumpThreadKey.value) {
@@ -496,7 +499,7 @@ public class Mpv private constructor(
             return
         }
         MpvNative.wakeup(handle)
-        runBlocking { withTimeoutOrNull(5_000) { pump.job.join() } }
+        runBlockingUninterruptibly { withTimeoutOrNull(5_000) { pump.job.join() } }
         pump.dispatcher.close()
     }
 
