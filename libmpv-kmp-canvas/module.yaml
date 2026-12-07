@@ -10,6 +10,8 @@ product:
 aliases:
   # The platforms that draw pixel frames. Android draws with the GPU.
   - pixels: [ jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
+  # The JVM and Android, which have thread interrupts.
+  - jvmAndAndroid: [ jvm, android ]
 
 apply:
   - //libmpv-kmp.module-template.yaml

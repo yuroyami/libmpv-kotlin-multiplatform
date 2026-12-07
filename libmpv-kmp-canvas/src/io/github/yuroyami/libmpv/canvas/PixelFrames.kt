@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
-import kotlinx.coroutines.runBlocking
 
 /** Pixel frames: mpv's software renderer at the video size, into a KiteCanvas `LiveImage`. */
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class, ExperimentalAtomicApi::class)
@@ -77,7 +76,8 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
             context.close()
         }
         // A second caller waits too: Mpv.close() must not destroy the core before the loop has stopped.
-        runBlocking { loop.join() }
+        // An interrupt must not end this wait, or the core is destroyed under the loop and its thread leaks.
+        runBlockingUninterruptibly { loop.join() }
         if (first) dispatcher.close()
     }
 

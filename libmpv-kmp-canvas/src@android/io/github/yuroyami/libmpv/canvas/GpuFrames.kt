@@ -50,7 +50,8 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
         check(!mpv.isClosed) { "this Mpv is closed" }
         thread = Thread({ loop() }, "mpv-kmp-render")
         thread.start()
-        started.await()
+        // An interrupt must not end this wait while the render thread still starts.
+        started.awaitUninterruptibly()
         startError?.let { throw it }
         // The core starts with vo=null; libmpv can open only now that the render context exists.
         mpv.setString("vo", "libmpv")
@@ -78,7 +79,8 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
             wake()
         }
         // A second caller waits too: Mpv.close() must not destroy the core before the context is gone.
-        if (Thread.currentThread() !== thread) thread.join()
+        // Not interruptible either: render.h wants the context freed before the core.
+        if (Thread.currentThread() !== thread) thread.joinUninterruptibly()
     }
 
     private fun wake() {

@@ -253,6 +253,42 @@ class MpvRendererTest {
         }
     }
 
+    /** A core that closes on an interrupted thread still frees the GPU context first and ends its render thread (#80). */
+    @Test
+    fun anInterruptedCloseEndsTheGpuRenderer(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val mpv = Mpv.create(context)
+        MpvOptions.forCanvas().copy(ao = "null", hwdec = HwdecMode.No, keepOpen = KeepOpenMode.Yes).applyTo(mpv)
+        mpv.initialize().getOrThrow()
+        val before = Thread.getAllStackTraces().keys.filter { it.name == "mpv-kmp-render" }.toSet()
+        val renderer = MpvRenderer(mpv)
+        assertTrue(!renderer.stats.value.readback || android.os.Build.VERSION.SDK_INT < 29, "this test needs the GPU path")
+        renderer.requestSize(320, 240)
+        mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
+        withTimeoutOrNull(30_000) { while (renderer.stats.value.framesRendered == 0L) delay(20) }
+            ?: fail("no frame before the close")
+        val ours = Thread.getAllStackTraces().keys.filter { it.name == "mpv-kmp-render" && it.isAlive }.toSet() - before
+        assertEquals(1, ours.size, "the GPU renderer runs one render thread")
+        var failure: Throwable? = null
+        var interruptKept = false
+        val closer = Thread {
+            Thread.currentThread().interrupt()
+            try {
+                mpv.close()
+            } catch (t: Throwable) {
+                failure = t
+            }
+            interruptKept = Thread.interrupted()
+        }
+        closer.start()
+        closer.join(30_000)
+        assertTrue(!closer.isAlive, "close never returned")
+        assertNull(failure, "close failed")
+        assertTrue(interruptKept, "close cleared the interrupt of its caller")
+        ours.forEach { it.join(10_000) }
+        assertTrue(ours.none { it.isAlive }, "the render thread still runs after the core closed")
+    }
+
     private fun isRed(argb: Int) = (argb shr 16 and 0xff) > 200 && (argb and 0xff) < 60
     private fun isBlue(argb: Int) = (argb and 0xff) > 200 && (argb shr 16 and 0xff) < 60
 
