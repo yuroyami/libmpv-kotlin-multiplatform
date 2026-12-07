@@ -2,6 +2,7 @@ package io.github.yuroyami.libmpv.buildtools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ApiBoundaryTest {
     @Test
@@ -31,7 +32,25 @@ class ApiBoundaryTest {
     @Test
     fun theCommittedDumpsKeepTheSeamsOut() {
         val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }.first { it.resolve("buildscripts/include/depinfo.sh").exists() }
-        val leaks = ApiBoundary.dumps.map { root.resolve(it) }.filter { it.exists() }.flatMap { f -> ApiBoundary.leaks(f.readText()).map { "${f.name}: $it" } }
+        val dumps = ApiBoundary.committedDumps(root)
+        // Every module with a public API has a JVM or Android dump, so finding none means the walk broke.
+        assertTrue(dumps.any { it.path.endsWith("libmpv-kmp/api/jvm/libmpv-kmp.api") }, "no dump found under $root: $dumps")
+        assertTrue(dumps.any { it.name.endsWith(".klib.api") }, "no klib dump found: $dumps")
+        val leaks = dumps.flatMap { f -> ApiBoundary.leaks(f.readText()).map { "${f.relativeTo(root)}: $it" } }
         assertEquals(emptyList(), leaks)
+    }
+
+    @Test
+    fun theWalkFindsDumpsAtAnyDepthAndSkipsBuildOutput() {
+        val root = kotlin.io.path.createTempDirectory("api-walk").toFile()
+        try {
+            fun touch(path: String) = root.resolve(path).apply { parentFile.mkdirs(); writeText("") }
+            touch("a/api/jvm/a.api"); touch("a/api/a.klib.api"); touch("b/api/android/b.api")
+            touch("a/build/api/jvm/a.api"); touch("a/src/a.api"); touch("buildscripts/x/api/x.api")
+            assertEquals(
+                listOf("a/api/a.klib.api", "a/api/jvm/a.api", "b/api/android/b.api"),
+                ApiBoundary.committedDumps(root).map { it.relativeTo(root).invariantSeparatorsPath },
+            )
+        } finally { root.deleteRecursively() }
     }
 }

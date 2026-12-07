@@ -15,15 +15,19 @@ object ApiBoundary {
         Hidden("io.github.yuroyami.libmpv.view.MpvOptions.OptionSink"),
     )
 
-    /** The dumps to scan, relative to the repository root. */
-    val dumps: List<String> = listOf(
-        "libmpv-kmp/api/jvm/libmpv-kmp.api",
-        "libmpv-kmp/api/android/libmpv-kmp.api",
-        "libmpv-kmp/api/libmpv-kmp.klib.api",
-        "libmpv-kmp-view/api/android/libmpv-kmp-view.api",
-        "libmpv-kmp-compose/api/android/libmpv-kmp-compose.api",
-        "libmpv-kmp-canvas/api/android/libmpv-kmp-canvas.api",
-    )
+    /** Folders that hold no module, or only build output and dependency checkouts. */
+    private val skipped = setOf("build", ".git", ".kotlin", "buildscripts", "node_modules")
+
+    /**
+     * Every committed dump: each `.api` file inside the `api` folder of a module, at any depth below it.
+     * The walk does not follow symbolic links.
+     */
+    fun committedDumps(root: java.io.File): List<java.io.File> =
+        root.walkTopDown()
+            .onEnter { it == root || it.name !in skipped && !java.nio.file.Files.isSymbolicLink(it.toPath()) }
+            .filter { it.isFile && it.extension == "api" && it.relativeTo(root).invariantSeparatorsPath.contains("/api/") }
+            .sortedBy { it.path }
+            .toList()
 
     private val jvmClass = Regex("""^public .*class (\S+) """)
 
