@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -68,7 +69,14 @@ public class Mpv private constructor(
 
     private val replyIds = atomic(1L)
     private val replies = PendingReplies()
-    private val observers = LockedMap<Long, (MpvNode) -> Unit>()
+    /** A property observation: [deliver] sends each value to its flow, [end] completes the flow. */
+    private class Observer(val deliver: (MpvNode) -> Unit, val end: () -> Unit)
+
+    private val observers = LockedMap<Long, Observer>()
+
+    /** Set once the event loop has ended, after which no value can arrive. */
+    @Volatile
+    private var pumpEnded = false
     private val hooks = LockedMap<Long, suspend (MpvEvent.Hook) -> Unit>()
     private val hookScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     /** Replaced on every add, so the event thread walks a list that never changes under it. */
@@ -188,7 +196,7 @@ public class Mpv private constructor(
         stopPump()
         hookScope.cancel()
         replies.end()
-        observers.clear()
+        endObservers()
         if (ownsCore) MpvNative.terminateDestroy(handle) else MpvNative.destroy(handle)
         parent?.clients?.remove(this)
         // The window belongs to the core, so only the handle that ends the core releases it.
@@ -238,13 +246,11 @@ public class Mpv private constructor(
     /**
      * Every change of [property], starting with its current value, conflated to the latest.
      * Null when mpv reports the property unavailable (no file loaded, for example).
+     * The flow completes when this handle closes or the core shuts down.
      */
-    public fun <T> observe(property: MpvProperty<T>): Flow<T?> = observeNode(property.name).let { flow ->
-        callbackFlow {
-            val job = launch { flow.collect { node -> trySend(if (node == MpvNode.None) null else runCatching { property.decode(node) }.getOrNull()) } }
-            awaitClose { job.cancel() }
-        }.conflate()
-    }
+    public fun <T> observe(property: MpvProperty<T>): Flow<T?> = observeNode(property.name)
+        .map { node -> if (node == MpvNode.None) null else runCatching { property.decode(node) }.getOrNull() }
+        .conflate()
 
     /**
      * What the player is doing, kept current from the twelve properties the state is made of.
@@ -295,16 +301,22 @@ public class Mpv private constructor(
         }.stateIn(hookScope, SharingStarted.Eagerly, PlaybackStateReducer.reduce(idle))
     }
 
-    /** The raw form of [observe]: the node mpv sends, `None` when unavailable. A slow collector loses the oldest values, never the newest. */
+    /**
+     * The raw form of [observe]: the node mpv sends, `None` when unavailable. A slow collector loses the oldest values,
+     * never the newest. The flow completes when this handle closes or the core shuts down.
+     */
     public fun observeNode(name: String, format: Int = 6): Flow<MpvNode> = callbackFlow {
         val id = replyIds.getAndIncrement()
         val r = gate.call {
-            observers[id] = { node -> trySend(node) }
+            observers[id] = Observer(deliver = { node -> trySend(node) }, end = { channel.close() })
             MpvNative.observeProperty(handle, id, name, format)
         }
         if (r < 0) {
             observers.remove(id)
             close(MpvException(MpvError.of(r), name))
+        } else if (pumpEnded) {
+            // The core shut down while this registered, so endObservers may have run before it.
+            close()
         }
         awaitClose {
             observers.remove(id)
@@ -511,8 +523,14 @@ public class Mpv private constructor(
             dispatch(event)
             if (event is MpvEvent.Shutdown) break
         }
-        // No reply can come once this loop ends, so waiting async calls fail instead of hanging.
+        // No reply or value can come once this loop ends, so async calls fail and observations complete.
+        pumpEnded = true
         replies.end()
+        endObservers()
+    }
+
+    private fun endObservers() {
+        observers.removeAll().forEach { it.end() }
     }
 
     private fun dispatch(event: MpvEvent) {
@@ -524,7 +542,7 @@ public class Mpv private constructor(
             }
         }
         when (event) {
-            is MpvEvent.PropertyChange -> observers[event.replyId]?.invoke(event.value)
+            is MpvEvent.PropertyChange -> observers[event.replyId]?.deliver?.invoke(event.value)
             is MpvEvent.CommandReply -> replies.complete(event.replyId, event)
             is MpvEvent.GetPropertyReply -> replies.complete(event.replyId, event)
             is MpvEvent.SetPropertyReply -> replies.complete(event.replyId, event)

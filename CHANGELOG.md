@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The surface on Android belongs to the core, and every handle of that core shares it. Closing a client no longer releases a surface that the core still uses, and the core releases it when it ends. Attach and detach calls on one core run one at a time, so overlapping calls lose no reference and release none twice. (#78)
 - `Mpv.initialize()` runs once per core, also when two threads call it at the same time. The second call throws `IllegalStateException` instead of calling `mpv_initialize` again, which trips an assertion in mpv and ends the process. After a failed `initialize()` the core cannot start again: close it and create a new one. (#79)
 - An interrupt no longer stops `Mpv.close()` halfway on the JVM and Android. Before, an interrupt during the wait for the event thread threw `InterruptedException`, left the core alive and made every later `close()` do nothing. Now the close finishes, and the thread's interrupt flag is set again when it returns. The same holds for the `MpvRenderer` of `libmpv-kmp-canvas`: its close waits for its render thread through an interrupt, so the render context still ends before the core. (#80)
+- The flows of `Mpv.observe()` and `Mpv.observeNode()` now complete when their handle closes or the core shuts down, for example after a `quit`. Before, a collector stayed suspended until the app cancelled it. (#81)
 
 ## [0.3.0] - 2026-09-26
 
