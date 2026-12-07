@@ -42,9 +42,12 @@ import kotlinx.coroutines.withTimeoutOrNull
  * instance's own event thread; collect them on whatever dispatcher suits the caller. [close]
  * ends the core; a `quit` command does the same and [events] then ends with [MpvEvent.Shutdown].
  *
- * mpv errors are [MpvResult] values. [close] waits for calls already inside native code on other
- * threads; calling anything after it throws [IllegalStateException]. An interrupt does not stop a close:
- * it finishes, and the thread's interrupt flag is set again.
+ * mpv errors are [MpvResult] values, and a failed call names the property, option or command in
+ * [MpvResult.Fail.detail]. The assignment `mpv[key] = value` drops that result, so it suits only a write
+ * whose failure does not matter; `mpv.set(key, value)` is the same call and returns it. [close] waits for
+ * calls already inside native code on other threads; calling anything after it throws
+ * [IllegalStateException]. An interrupt does not stop a close: it finishes, and the thread's interrupt
+ * flag is set again.
  */
 @OptIn(MpvNativeApi::class, ExperimentalCoroutinesApi::class)
 public class Mpv private constructor(
@@ -134,14 +137,18 @@ public class Mpv private constructor(
 
     // ---- lifecycle ----
 
-    /** Sets an option before [initialize]. After it, use [set]; mpv ignores most options set late. */
+    /**
+     * Sets an option before [initialize]. After it, use [set]; mpv ignores most options set late.
+     * A [MpvResult.Fail] names the option in its detail.
+     */
     public fun <T> setOption(option: MpvOption<T>, value: T): MpvResult<Unit> {
         val bytes = NodeCodec.encode(option.encode(value))
-        return gate.call { unitResult(MpvNative.setOptionNode(handle, option.name, bytes)) }
+        return gate.call { unitResult(MpvNative.setOptionNode(handle, option.name, bytes), option.name) }
     }
 
+    /** Sets an option from its text form. A [MpvResult.Fail] has `name=value` as its detail. */
     public fun setOption(name: String, value: String): MpvResult<Unit> =
-        gate.call { unitResult(MpvNative.setOptionString(handle, name, value)) }
+        gate.call { unitResult(MpvNative.setOptionString(handle, name, value), "$name=$value") }
 
     /** Makes [initialize] one step, so two threads cannot both start the core. */
     private val initLock = SynchronizedObject()
@@ -186,6 +193,10 @@ public class Mpv private constructor(
         }
     }
 
+    /**
+     * Ends this handle, and the core when this handle owns it. A second call returns at once, also one that
+     * runs on another thread while the first close is still in progress: only the first call waits.
+     */
     override fun close() {
         if (!closing.compareAndSet(false, true)) return
         synchronized(beforeCloseLock) { beforeClose.toList().also { beforeClose.clear() } }.forEach { runCatching(it) }
@@ -207,6 +218,10 @@ public class Mpv private constructor(
 
     public operator fun <T> get(property: MpvReadable<T>): MpvResult<T> = getNode(property.name).flatDecode(property)
 
+    /**
+     * Writes [property]. A [MpvResult.Fail] names the property in its detail. As an assignment
+     * (`mpv[property] = value`) the result is dropped, so check it through this call where a failure matters.
+     */
     public operator fun <T> set(property: MpvWritable<T>, value: T): MpvResult<Unit> = setNode(property.name, property.encode(value))
 
     public fun getNode(name: String): MpvResult<MpvNode> {
@@ -216,13 +231,14 @@ public class Mpv private constructor(
 
     public fun setNode(name: String, node: MpvNode): MpvResult<Unit> {
         val bytes = NodeCodec.encode(node)
-        return gate.call { unitResult(MpvNative.setPropertyNode(handle, name, bytes)) }
+        return gate.call { unitResult(MpvNative.setPropertyNode(handle, name, bytes), name) }
     }
 
     public fun getString(name: String): String? = gate.call { MpvNative.getPropertyString(handle, name) }
     public fun getOsdString(name: String): String? = gate.call { MpvNative.getPropertyOsdString(handle, name) }
-    public fun setString(name: String, value: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.setPropertyString(handle, name, value)) }
-    public fun delete(name: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.delProperty(handle, name)) }
+    public fun setString(name: String, value: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.setPropertyString(handle, name, value), name) }
+    /** Deletes property [name]. mpv runs this as its `del` command, so an unknown name fails with [MpvError.COMMAND]. */
+    public fun delete(name: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.delProperty(handle, name), name) }
 
     /** Reads [property] and suspends until mpv answers. A core that shuts down first gives a [MpvResult.Fail]. */
     public suspend fun <T> getAsync(property: MpvReadable<T>): MpvResult<T> {

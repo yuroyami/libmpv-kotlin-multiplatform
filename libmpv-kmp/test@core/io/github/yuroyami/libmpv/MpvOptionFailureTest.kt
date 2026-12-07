@@ -12,7 +12,7 @@ class MpvOptionFailureTest {
     fun rejectedOptionsGiveAFailAndTheCoreStillStarts() {
         val mpv = createTestCore()
         try {
-            assertEquals(MpvResult.Fail(MpvError.OPTION_NOT_FOUND), mpv.setOption("no-such-option", "x"))
+            assertEquals(MpvResult.Fail(MpvError.OPTION_NOT_FOUND, "no-such-option=x"), mpv.setOption("no-such-option", "x"))
             val badValue = mpv.setOption("volume", "loud")
             assertTrue(
                 badValue is MpvResult.Fail && badValue.error in setOf(MpvError.OPTION_FORMAT, MpvError.OPTION_ERROR),

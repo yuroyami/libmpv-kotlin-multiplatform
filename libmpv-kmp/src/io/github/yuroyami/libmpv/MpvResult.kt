@@ -25,4 +25,6 @@ public inline fun <T> MpvResult<T>.onFail(action: (MpvResult.Fail) -> Unit): Mpv
 
 public val MpvResult<*>.isOk: Boolean get() = this is MpvResult.Ok
 
-internal fun unitResult(code: Int): MpvResult<Unit> = if (code >= 0) MpvResult.Ok(Unit) else MpvResult.Fail(MpvError.of(code))
+/** Ok for a non-negative mpv code, else a Fail with [detail], which names what the call was for. */
+internal fun unitResult(code: Int, detail: String? = null): MpvResult<Unit> =
+    if (code >= 0) MpvResult.Ok(Unit) else MpvResult.Fail(MpvError.of(code), detail)

@@ -67,6 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - The codecs of the read-only values (`MpvTrack.Codec`, `AudioParams.Codec` and the others) are now `MpvDecoder` and have no `encode`.
 
   Calls on catalog keys compile as before. Code that stores a key in a variable of type `MpvProperty<T>` uses the new class or `MpvReadable<T>`. `MpvCodecs` holds the codecs of mpv's plain types, for keys an app declares itself. (#85)
+- A failed write now names what it was for: `set`, `setAsync`, `setNode`, `setString`, `delete` and the typed `setOption` put the property or option name in `MpvResult.Fail.detail`, and `setOption(name, value)` puts `name=value` there. Before, the detail was null. mpv runs `delete` as its `del` command, so an unknown name there fails with `MpvError.COMMAND`. The assignment `mpv[key] = value` still drops the result; `docs/typed-api.md` shows the checked form. (#86)
 
 ## [0.3.0] - 2026-09-26
 

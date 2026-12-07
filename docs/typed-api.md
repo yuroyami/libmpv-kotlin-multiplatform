@@ -33,7 +33,19 @@ val duration: Double? = mpv[MpvProperties.Duration].getOrNull()
 val tracks: List<MpvTrack> = mpv[MpvProperties.TrackList].getOrNull().orEmpty()
 ```
 
-The index operator returns an `MpvResult`: `getOrNull()` for the value, `getOrThrow()` to fail loudly, or a `when` over `Ok` and `Fail` when the error matters. A property mpv has no value for (no file loaded, for example) is a `Fail` with `MpvError.PROPERTY_UNAVAILABLE`.
+Reading through the index operator returns an `MpvResult`: `getOrNull()` for the value, `getOrThrow()` to fail loudly, or a `when` over `Ok` and `Fail` when the error matters.
+
+An assignment cannot return a value, so `mpv[MpvProperties.Pause] = true` drops the result of the write. Use it only where a failure does not matter. Where it does, call `set`, which is the same write and returns the result:
+
+```kotlin
+mpv.set(MpvProperties.Volume, 150.0).getOrThrow()
+mpv.set(MpvProperties.Volume, 150.0).onFail { fail ->
+    // fail.detail is "volume", the property the write was for.
+    mpv.set(MpvProperties.Volume, 100.0)
+}
+```
+
+Every failed write and every failed `setOption` names its property or option in `Fail.detail`. A property mpv has no value for (no file loaded, for example) is a `Fail` with `MpvError.PROPERTY_UNAVAILABLE`.
 
 The class of a key says what it can do, so the compiler rejects a call that mpv would refuse:
 
