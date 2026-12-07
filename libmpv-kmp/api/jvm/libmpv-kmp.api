@@ -122,12 +122,10 @@ public final class io/github/yuroyami/libmpv/AudioParams {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/AudioParams$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/AudioParams$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/AudioParams$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/AudioParams;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/AudioParams;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/AutoYesNo : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
@@ -254,12 +252,10 @@ public final class io/github/yuroyami/libmpv/DemuxerCacheState {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/DemuxerCacheState$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/DemuxerCacheState$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/DemuxerCacheState$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/DemuxerCacheState;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/DemuxerCacheState;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/DitherMode : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
@@ -562,8 +558,8 @@ public final class io/github/yuroyami/libmpv/Mpv : java/lang/AutoCloseable {
 	public final fun commandAsync (Lio/github/yuroyami/libmpv/MpvCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createClient (Ljava/lang/String;)Lio/github/yuroyami/libmpv/Mpv;
 	public final fun delete (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvResult;
-	public final fun get (Lio/github/yuroyami/libmpv/MpvProperty;)Lio/github/yuroyami/libmpv/MpvResult;
-	public final fun getAsync (Lio/github/yuroyami/libmpv/MpvProperty;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun get (Lio/github/yuroyami/libmpv/MpvReadable;)Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun getAsync (Lio/github/yuroyami/libmpv/MpvReadable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getClientName ()Ljava/lang/String;
 	public final fun getEvents ()Lkotlinx/coroutines/flow/SharedFlow;
 	public final fun getLogs ()Lkotlinx/coroutines/flow/SharedFlow;
@@ -577,15 +573,15 @@ public final class io/github/yuroyami/libmpv/Mpv : java/lang/AutoCloseable {
 	public final fun initialize ()Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun isClosed ()Z
 	public final fun isInitialized ()Z
-	public final fun observe (Lio/github/yuroyami/libmpv/MpvProperty;)Lkotlinx/coroutines/flow/Flow;
+	public final fun observe (Lio/github/yuroyami/libmpv/MpvReadable;)Lkotlinx/coroutines/flow/Flow;
 	public final fun observeNode (Ljava/lang/String;I)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun observeNode$default (Lio/github/yuroyami/libmpv/Mpv;Ljava/lang/String;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public final fun onBeforeClose (Lkotlin/jvm/functions/Function0;)Lkotlinx/coroutines/DisposableHandle;
 	public final fun requestLogMessages (Lio/github/yuroyami/libmpv/MpvLogLevel;)Lio/github/yuroyami/libmpv/MpvResult;
-	public final fun set (Lio/github/yuroyami/libmpv/MpvProperty;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
-	public final fun setAsync (Lio/github/yuroyami/libmpv/MpvProperty;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun set (Lio/github/yuroyami/libmpv/MpvWritable;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun setAsync (Lio/github/yuroyami/libmpv/MpvWritable;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setNode (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvResult;
-	public final fun setOption (Lio/github/yuroyami/libmpv/MpvProperty;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun setOption (Lio/github/yuroyami/libmpv/MpvOption;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun setOption (Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun setString (Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun withNativeHandle (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
@@ -658,9 +654,19 @@ public abstract interface class io/github/yuroyami/libmpv/MpvChoice {
 	public abstract fun getMpvName ()Ljava/lang/String;
 }
 
-public abstract interface class io/github/yuroyami/libmpv/MpvCodec {
+public abstract interface class io/github/yuroyami/libmpv/MpvCodec : io/github/yuroyami/libmpv/MpvDecoder, io/github/yuroyami/libmpv/MpvEncoder {
 	public abstract fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
 	public abstract fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
+}
+
+public final class io/github/yuroyami/libmpv/MpvCodecs {
+	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvCodecs;
+	public final fun choice (Ljava/util/List;)Lio/github/yuroyami/libmpv/MpvCodec;
+	public final fun getDbl ()Lio/github/yuroyami/libmpv/MpvCodec;
+	public final fun getFlag ()Lio/github/yuroyami/libmpv/MpvCodec;
+	public final fun getInt64 ()Lio/github/yuroyami/libmpv/MpvCodec;
+	public final fun getNode ()Lio/github/yuroyami/libmpv/MpvCodec;
+	public final fun getStr ()Lio/github/yuroyami/libmpv/MpvCodec;
 }
 
 public final class io/github/yuroyami/libmpv/MpvCommand {
@@ -706,20 +712,16 @@ public final class io/github/yuroyami/libmpv/MpvCommandInfo {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/MpvCommandInfo$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/MpvCommandInfo$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvCommandInfo$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvCommandInfo;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/MpvCommandInfo;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
-public final class io/github/yuroyami/libmpv/MpvCommandInfo$ListCodec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/MpvCommandInfo$ListCodec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvCommandInfo$ListCodec;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/util/List;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
-	public fun encode (Ljava/util/List;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/MpvCommands {
@@ -805,7 +807,7 @@ public final class io/github/yuroyami/libmpv/MpvCommands {
 	public final fun scriptMessageTo (Ljava/lang/String;[Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun seek (DLio/github/yuroyami/libmpv/SeekMode;Lio/github/yuroyami/libmpv/SeekPrecision;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public static synthetic fun seek$default (Lio/github/yuroyami/libmpv/MpvCommands;DLio/github/yuroyami/libmpv/SeekMode;Lio/github/yuroyami/libmpv/SeekPrecision;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun set (Lio/github/yuroyami/libmpv/MpvProperty;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
+	public final fun set (Lio/github/yuroyami/libmpv/MpvWritable;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun set (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun showProgress ()Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun showText (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
@@ -832,6 +834,14 @@ public final class io/github/yuroyami/libmpv/MpvCommands {
 	public final fun videoRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public static synthetic fun videoRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun writeWatchLaterConfig ()Lio/github/yuroyami/libmpv/MpvCommand;
+}
+
+public abstract interface class io/github/yuroyami/libmpv/MpvDecoder {
+	public abstract fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
+}
+
+public abstract interface class io/github/yuroyami/libmpv/MpvEncoder {
+	public abstract fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/MpvError : java/lang/Enum {
@@ -1080,6 +1090,10 @@ public final class io/github/yuroyami/libmpv/MpvImagesKt {
 	public static synthetic fun screenshot$default (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
 }
 
+public abstract interface class io/github/yuroyami/libmpv/MpvKey {
+	public abstract fun getName ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/libmpv/MpvLogLevel : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
 	public static final field Debug Lio/github/yuroyami/libmpv/MpvLogLevel;
 	public static final field Error Lio/github/yuroyami/libmpv/MpvLogLevel;
@@ -1195,6 +1209,9 @@ public final class io/github/yuroyami/libmpv/MpvNodeKt {
 	public static final fun asString (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/String;
 }
 
+public abstract interface class io/github/yuroyami/libmpv/MpvOption : io/github/yuroyami/libmpv/MpvWritable {
+}
+
 public final class io/github/yuroyami/libmpv/MpvPlaybackState {
 	public fun <init> (Lio/github/yuroyami/libmpv/MpvPlaybackState$Status;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;ZLjava/lang/Integer;ZD)V
 	public final fun component1 ()Lio/github/yuroyami/libmpv/MpvPlaybackState$Status;
@@ -1281,84 +1298,84 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getAll ()Ljava/util/List;
 	public final fun getAndroidSurfaceSize ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAo ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAoMute ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAoVolume ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioBitrate ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getAoMute ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getAoVolume ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getAudioBitrate ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getAudioBuffer ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioChannels ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioCodec ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioCodecName ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getAudioCodec ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getAudioCodecName ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getAudioDelay ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioDevice ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioDeviceList ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getAudioDeviceList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getAudioDisplay ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioExclusive ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioFileAuto ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioFiles ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioFormat ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioNormalizeDownmix ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioOutParams ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioParams ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getAudioOutParams ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getAudioParams ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getAudioPitchCorrection ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioSamplerate ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAudioSpeedCorrection ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getAudioSpeedCorrection ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getAudioStreamSilence ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAudioWaitOpen ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getAutoloadFiles ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getAvsync ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getAvsync ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getBlendSubtitles ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getBrightness ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCache ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCacheBufferingState ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getCacheBufferingState ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getCachePause ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCachePauseInitial ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCachePauseWait ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCacheSecs ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getChapter ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getChapterList ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getChapterMetadata ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getChapter ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getChapterList ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getChapterMetadata ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getChapterSeekThreshold ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getChapters ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getChapters ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getChaptersFile ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getClock ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCommandList ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getClock ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCommandList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getConfig ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getConfigDir ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getContainerFps ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getContainerFps ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getContrast ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCookies ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCookiesFile ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCoreIdle ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getCoreIdle ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getCorrectDownscaling ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCoverArtAuto ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCoverArtFiles ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getCscale ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentAo ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentDemuxer ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentEdition ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentGpuContext ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentTrackAudio ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentTrackSub ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentTrackSub2 ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentTrackVideo ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getCurrentVo ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getCurrentAo ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentDemuxer ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentEdition ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentGpuContext ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentTrackAudio ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentTrackSub ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentTrackSub2 ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentTrackVideo ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getCurrentVo ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDeband ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDebandGrain ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDebandIterations ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDebandRange ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDebandThreshold ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDecoderList ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDecoderList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDeinterlace ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerCacheDuration ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerCacheIdle ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerCacheState ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerCacheTime ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDemuxerCacheDuration ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDemuxerCacheIdle ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDemuxerCacheState ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDemuxerCacheTime ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDemuxerHysteresisSecs ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerLavfAnalyzeduration ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerLavfBuffersize ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerLavfFormat ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerLavfHacks ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerLavfList ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDemuxerLavfList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDemuxerLavfO ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerLavfProbeInfo ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerLavfProbesize ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1368,41 +1385,41 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getDemuxerMkvSubtitlePrerollSecs ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerReadaheadSecs ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerSeekableCache ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerStartTime ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDemuxerStartTime ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDemuxerTerminationTimeout ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDemuxerThread ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDemuxerViaNetwork ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDheight ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDisplayFps ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDemuxerViaNetwork ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDheight ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDisplayFps ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDisplayFpsOverride ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDisplayHeight ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDisplaySyncActive ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDisplayWidth ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDisplayHeight ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDisplaySyncActive ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDisplayWidth ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getDither ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDitherDepth ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getDscale ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDuration ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getDwidth ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getDuration ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getDwidth ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getEdition ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEditionList ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEditions ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEncoderList ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getEditionList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getEditions ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getEncoderList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getEnd ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEofReached ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEstimatedDisplayFps ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEstimatedFrameCount ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEstimatedFrameNumber ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getEstimatedVfFps ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getEofReached ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getEstimatedDisplayFps ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getEstimatedFrameCount ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getEstimatedFrameNumber ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getEstimatedVfFps ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getExternalFiles ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFfmpegVersion ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFileFormat ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFileSize ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFilename ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFilenameNoExt ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFilteredMetadata ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getFfmpegVersion ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getFileFormat ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getFileSize ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getFilename ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getFilenameNoExt ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getFilteredMetadata ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getForceSeekable ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getForceWindow ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getFrameDropCount ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getFrameDropCount ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getFramedrop ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getGamma ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getGaplessAudio ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1412,7 +1429,7 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getGpuDumbMode ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getGpuShaderCacheDir ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getHdrComputePeak ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getHeight ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getHeight ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getHrSeek ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getHrSeekDemuxerOffset ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getHrSeekFramedrop ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1421,17 +1438,17 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getHue ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getHwdec ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getHwdecCodecs ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getHwdecCurrent ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getHwdecInterop ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getHwdecCurrent ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getHwdecInterop ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getIccCacheDir ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getIccProfile ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getIccProfileAuto ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getIdle ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getIdleActive ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getIdleActive ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getImageDisplayDuration ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getImageSubsVideoResolution ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getIndex ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getInputBindings ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getInputBindings ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getInputCommands ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getInputConf ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getInputDefaultBindings ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1441,7 +1458,7 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getKeepaspect ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getKeepaspectWindow ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getLength ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getLibassVersion ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getLibassVersion ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getLinearDownscaling ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getLoadAutoProfiles ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getLoadConsole ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1451,56 +1468,56 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getLogFile ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getLoopFile ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getLoopPlaylist ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getMediaTitle ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getMediaTitle ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getMergeFiles ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getMetadata ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getMistimedFrameCount ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getMpvConfiguration ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getMpvVersion ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getMetadata ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getMistimedFrameCount ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getMpvConfiguration ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getMpvVersion ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getMsgLevel ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getMute ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getNetworkTimeout ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOpenglEs ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdBar ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdColor ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getOsdDimensions ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getOsdDimensions ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getOsdDuration ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdFont ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdFontSize ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getOsdHeight ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getOsdHeight ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getOsdLevel ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdMsg1 ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdMsg2 ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdMsg3 ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdOnSeek ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getOsdPar ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getOsdPar ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getOsdPlayingMsg ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdScale ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdScaleByWindow ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getOsdStatusMsg ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getOsdWidth ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getOsdWidth ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getPanscan ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPartiallySeekable ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPath ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getPartiallySeekable ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPath ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getPause ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPausedForCache ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPercentPos ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPerfInfo ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPid ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlatform ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaybackTime ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getPausedForCache ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPercentPos ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getPerfInfo ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPid ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPlatform ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPlaybackTime ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
 	public final fun getPlaylist ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaylistCount ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaylistCurrentPos ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaylistPath ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaylistPlayingPos ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaylistPos ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaylistPos1 ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPlaytimeRemaining ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getProfile ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getProfileList ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getPropertyList ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getProtocolList ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getPlaylistCount ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPlaylistCurrentPos ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getPlaylistPath ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPlaylistPlayingPos ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPlaylistPos ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getPlaylistPos1 ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getPlaytimeRemaining ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getProfile ()Lio/github/yuroyami/libmpv/MpvWriteOnlyProperty;
+	public final fun getProfileList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getPropertyList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getProtocolList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getReferrer ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getReplaygain ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getReplaygainClip ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1525,13 +1542,13 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getSecondarySid ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSecondarySubAssOverride ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSecondarySubDelay ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSecondarySubEnd ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getSecondarySubEnd ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getSecondarySubPos ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSecondarySubStart ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSecondarySubText ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getSecondarySubStart ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getSecondarySubText ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getSecondarySubVisibility ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSeekable ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSeeking ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getSeekable ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getSeeking ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getShuffle ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSid ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSigmoidUpscaling ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1539,15 +1556,15 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getSpeed ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getStart ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getStreamBufferSize ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getStreamEnd ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getStreamEnd ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getStreamLavfO ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getStreamOpenFilename ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getStreamPath ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getStreamPos ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getStreamOpenFilename ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getStreamPath ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getStreamPos ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getStretchImageSubsToScreen ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubAlignX ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubAlignY ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSubAssExtradata ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getSubAssExtradata ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getSubAssForceMargins ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubAssOverride ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubAssScaleWithWindow ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1563,7 +1580,7 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getSubCodepage ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubColor ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubDelay ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSubEnd ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getSubEnd ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getSubFilePaths ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubFiles ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubFilterRegex ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1597,29 +1614,29 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getSubShaper ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubSpacing ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubSpeed ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSubStart ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSubText ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getSubTextAss ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getSubStart ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getSubText ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getSubTextAss ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getSubUseMargins ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getSubVisibility ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTargetColorspaceHint ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTargetPeak ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTargetPrim ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTargetTrc ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getTimePos ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getTimeRemaining ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getTimePos ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun getTimeRemaining ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getTlsCaFile ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTlsCertFile ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTlsKeyFile ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getTlsVerify ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getToneMapping ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getToneMappingParam ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getTotalAvsyncChange ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getTrackList ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getTrackListCount ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getTotalAvsyncChange ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getTrackList ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getTrackListCount ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getTscale ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getUserAgent ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getUserData ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getUserData ()Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
 	public final fun getVdLavcDr ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVdLavcFast ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVdLavcFramedrop ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1631,24 +1648,24 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getVideoAlignY ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoAspectMethod ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoAspectOverride ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoBitrate ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoCodec ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVideoBitrate ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getVideoCodec ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getVideoCrop ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoDecParams ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoFormat ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoFrameInfo ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVideoDecParams ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getVideoFormat ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getVideoFrameInfo ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getVideoMarginRatioBottom ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoMarginRatioLeft ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoMarginRatioRight ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoMarginRatioTop ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoOutParams ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVideoOutParams ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getVideoPanX ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoPanY ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoParams ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVideoParams ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getVideoRotate ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoScaleX ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoScaleY ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVideoSpeedCorrection ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVideoSpeedCorrection ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getVideoSync ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoSyncMaxAudioChange ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVideoSyncMaxVideoChange ()Lio/github/yuroyami/libmpv/MpvProperty;
@@ -1656,28 +1673,28 @@ public final class io/github/yuroyami/libmpv/MpvProperties {
 	public final fun getVideoZoom ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVlang ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVo ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVoConfigured ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVoDelayedFrameCount ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVoPasses ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVoConfigured ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getVoDelayedFrameCount ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getVoPasses ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getVolume ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVolumeGain ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getVolumeMax ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVsyncJitter ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getVsyncRatio ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getVsyncJitter ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getVsyncRatio ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getWatchLaterDir ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getWatchLaterOptions ()Lio/github/yuroyami/libmpv/MpvProperty;
 	public final fun getWid ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getWidth ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getWindowId ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun getWorkingDirectory ()Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun getWidth ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getWindowId ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
+	public final fun getWorkingDirectory ()Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 	public final fun getYtdl ()Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun option (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvProperty;
-	public final fun optionInfo (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvProperty;
+	public final fun option (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvRuntimeProperty;
+	public final fun optionInfo (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvReadOnlyProperty;
 }
 
-public abstract class io/github/yuroyami/libmpv/MpvProperty : io/github/yuroyami/libmpv/MpvCodec {
+public abstract class io/github/yuroyami/libmpv/MpvProperty : io/github/yuroyami/libmpv/MpvCodec, io/github/yuroyami/libmpv/MpvOption, io/github/yuroyami/libmpv/MpvReadable {
 	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getName ()Ljava/lang/String;
+	public fun getName ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1736,6 +1753,16 @@ public final class io/github/yuroyami/libmpv/MpvProperty$Typed : io/github/yuroy
 	public fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
+public final class io/github/yuroyami/libmpv/MpvReadOnlyProperty : io/github/yuroyami/libmpv/MpvReadable {
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvDecoder;)V
+	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
+	public fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/yuroyami/libmpv/MpvReadable : io/github/yuroyami/libmpv/MpvDecoder, io/github/yuroyami/libmpv/MpvKey {
+}
+
 public final class io/github/yuroyami/libmpv/MpvRenderContext : java/lang/AutoCloseable {
 	public static final field Companion Lio/github/yuroyami/libmpv/MpvRenderContext$Companion;
 	public fun close ()V
@@ -1785,6 +1812,14 @@ public final class io/github/yuroyami/libmpv/MpvResultKt {
 	public static final fun isOk (Lio/github/yuroyami/libmpv/MpvResult;)Z
 	public static final fun map (Lio/github/yuroyami/libmpv/MpvResult;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/libmpv/MpvResult;
 	public static final fun onFail (Lio/github/yuroyami/libmpv/MpvResult;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/libmpv/MpvResult;
+}
+
+public final class io/github/yuroyami/libmpv/MpvRuntimeProperty : io/github/yuroyami/libmpv/MpvReadable, io/github/yuroyami/libmpv/MpvWritable {
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvCodec;)V
+	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
+	public fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
+	public fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/libmpv/MpvScreenshotsKt {
@@ -1875,28 +1910,32 @@ public final class io/github/yuroyami/libmpv/MpvTrack {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/MpvTrack$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/MpvTrack$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvTrack$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvTrack;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/MpvTrack;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
-public final class io/github/yuroyami/libmpv/MpvTrack$ListCodec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/MpvTrack$ListCodec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvTrack$ListCodec;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/util/List;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
-	public fun encode (Ljava/util/List;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
-public final class io/github/yuroyami/libmpv/NullableTrackCodec : io/github/yuroyami/libmpv/MpvCodec {
+public abstract interface class io/github/yuroyami/libmpv/MpvWritable : io/github/yuroyami/libmpv/MpvEncoder, io/github/yuroyami/libmpv/MpvKey {
+}
+
+public final class io/github/yuroyami/libmpv/MpvWriteOnlyProperty : io/github/yuroyami/libmpv/MpvOption {
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvEncoder;)V
+	public fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
+	public fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/libmpv/NullableTrackCodec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/NullableTrackCodec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvTrack;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/MpvTrack;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/OpenglEsMode : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
@@ -1934,12 +1973,10 @@ public final class io/github/yuroyami/libmpv/OsdDimensions {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/OsdDimensions$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/OsdDimensions$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/OsdDimensions$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/OsdDimensions;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/OsdDimensions;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/OsdOnSeekMode : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
@@ -2417,12 +2454,10 @@ public final class io/github/yuroyami/libmpv/VideoFrameInfo {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/VideoFrameInfo$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/VideoFrameInfo$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/VideoFrameInfo$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/VideoFrameInfo;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/VideoFrameInfo;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public final class io/github/yuroyami/libmpv/VideoOutput {
@@ -2511,12 +2546,10 @@ public final class io/github/yuroyami/libmpv/VideoParams {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/yuroyami/libmpv/VideoParams$Codec : io/github/yuroyami/libmpv/MpvCodec {
+public final class io/github/yuroyami/libmpv/VideoParams$Codec : io/github/yuroyami/libmpv/MpvDecoder {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/VideoParams$Codec;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/VideoParams;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
-	public fun encode (Lio/github/yuroyami/libmpv/VideoParams;)Lio/github/yuroyami/libmpv/MpvNode;
-	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
 public abstract interface class io/github/yuroyami/libmpv/VideoRotation {

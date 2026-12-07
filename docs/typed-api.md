@@ -35,6 +35,17 @@ val tracks: List<MpvTrack> = mpv[MpvProperties.TrackList].getOrNull().orEmpty()
 
 The index operator returns an `MpvResult`: `getOrNull()` for the value, `getOrThrow()` to fail loudly, or a `when` over `Ok` and `Fail` when the error matters. A property mpv has no value for (no file loaded, for example) is a `Fail` with `MpvError.PROPERTY_UNAVAILABLE`.
 
+The class of a key says what it can do, so the compiler rejects a call that mpv would refuse:
+
+| Key class | Example | `get` and `observe` | `set` | `setOption` |
+|---|---|---|---|---|
+| `MpvProperty` | `Pause`, `Volume` | yes | yes | yes |
+| `MpvRuntimeProperty` | `TimePos`, `PlaylistPos` | yes | yes | no |
+| `MpvReadOnlyProperty` | `TrackList`, `Duration` | yes | no | no |
+| `MpvWriteOnlyProperty` | `Profile` | no | yes | yes |
+
+A key of your own takes a codec from `MpvCodecs`, for example `MpvReadOnlyProperty("vo-passes", MpvCodecs.Node)`. The raw calls (`getNode`, `setNode`, `setString`, `setOption(name, value)`) take any name, and mpv answers with a `Fail` when it refuses.
+
 ## Watching a property change
 
 ```kotlin

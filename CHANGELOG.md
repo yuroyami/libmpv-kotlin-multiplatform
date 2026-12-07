@@ -59,6 +59,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `MpvOptions.OptionSink` and `MpvOptions.applyTo(OptionSink)` are now internal. They recorded options for a host test. Pass the options to a core instead.
 
   `docs/typed-api.md` now lists the supported API. (#88)
+- The class of each catalog key now says what it can do, and `Mpv` takes the matching interface: `get`, `getAsync` and `observe` take an `MpvReadable`, `set` and `setAsync` an `MpvWritable`, and `setOption` an `MpvOption`. A wrong call no longer compiles, where before it threw `UnsupportedOperationException` or reached mpv:
+  - 115 keys that mpv only reports, such as `TrackList`, `Duration` and `VideoParams`, are now `MpvReadOnlyProperty`.
+  - 12 keys that a running core takes but that are no options, such as `TimePos`, `PlaylistPos` and `StreamOpenFilename`, are now `MpvRuntimeProperty`. Set them with `set` after `initialize`.
+  - `Profile` is now `MpvWriteOnlyProperty`.
+  - `MpvProperties.optionInfo` returns an `MpvReadOnlyProperty`, `MpvProperties.option` an `MpvRuntimeProperty`, and `MpvProperties.all` a list of `MpvKey`.
+  - The codecs of the read-only values (`MpvTrack.Codec`, `AudioParams.Codec` and the others) are now `MpvDecoder` and have no `encode`.
+
+  Calls on catalog keys compile as before. Code that stores a key in a variable of type `MpvProperty<T>` uses the new class or `MpvReadable<T>`. `MpvCodecs` holds the codecs of mpv's plain types, for keys an app declares itself. (#85)
 
 ## [0.3.0] - 2026-09-26
 

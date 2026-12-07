@@ -135,7 +135,7 @@ public class Mpv private constructor(
     // ---- lifecycle ----
 
     /** Sets an option before [initialize]. After it, use [set]; mpv ignores most options set late. */
-    public fun <T> setOption(option: MpvProperty<T>, value: T): MpvResult<Unit> {
+    public fun <T> setOption(option: MpvOption<T>, value: T): MpvResult<Unit> {
         val bytes = NodeCodec.encode(option.encode(value))
         return gate.call { unitResult(MpvNative.setOptionNode(handle, option.name, bytes)) }
     }
@@ -205,9 +205,9 @@ public class Mpv private constructor(
 
     // ---- properties ----
 
-    public operator fun <T> get(property: MpvProperty<T>): MpvResult<T> = getNode(property.name).flatDecode(property)
+    public operator fun <T> get(property: MpvReadable<T>): MpvResult<T> = getNode(property.name).flatDecode(property)
 
-    public operator fun <T> set(property: MpvProperty<T>, value: T): MpvResult<Unit> = setNode(property.name, property.encode(value))
+    public operator fun <T> set(property: MpvWritable<T>, value: T): MpvResult<Unit> = setNode(property.name, property.encode(value))
 
     public fun getNode(name: String): MpvResult<MpvNode> {
         val (error, node) = NodeCodec.decodeEnvelope(gate.call { MpvNative.getPropertyNode(handle, name) })
@@ -225,7 +225,7 @@ public class Mpv private constructor(
     public fun delete(name: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.delProperty(handle, name)) }
 
     /** Reads [property] and suspends until mpv answers. A core that shuts down first gives a [MpvResult.Fail]. */
-    public suspend fun <T> getAsync(property: MpvProperty<T>): MpvResult<T> {
+    public suspend fun <T> getAsync(property: MpvReadable<T>): MpvResult<T> {
         val reply = when (val r = await(property.name) { id -> MpvNative.getPropertyAsync(handle, id, property.name) }) {
             is MpvResult.Fail -> return r
             is MpvResult.Ok -> r.value as MpvEvent.GetPropertyReply
@@ -234,7 +234,7 @@ public class Mpv private constructor(
     }
 
     /** Sets [property] and suspends until mpv answers. A core that shuts down first gives a [MpvResult.Fail]. */
-    public suspend fun <T> setAsync(property: MpvProperty<T>, value: T): MpvResult<Unit> {
+    public suspend fun <T> setAsync(property: MpvWritable<T>, value: T): MpvResult<Unit> {
         val bytes = NodeCodec.encode(property.encode(value))
         val reply = when (val r = await(property.name) { id -> MpvNative.setPropertyAsync(handle, id, property.name, bytes) }) {
             is MpvResult.Fail -> return r
@@ -248,7 +248,7 @@ public class Mpv private constructor(
      * Null when mpv reports the property unavailable (no file loaded, for example).
      * The flow completes when this handle closes or the core shuts down.
      */
-    public fun <T> observe(property: MpvProperty<T>): Flow<T?> = observeNode(property.name)
+    public fun <T> observe(property: MpvReadable<T>): Flow<T?> = observeNode(property.name)
         .map { node -> if (node == MpvNode.None) null else runCatching { property.decode(node) }.getOrNull() }
         .conflate()
 
@@ -452,7 +452,7 @@ public class Mpv private constructor(
 
     // ---- internals ----
 
-    private fun <T> MpvResult<MpvNode>.flatDecode(property: MpvProperty<T>): MpvResult<T> = when (this) {
+    private fun <T> MpvResult<MpvNode>.flatDecode(property: MpvReadable<T>): MpvResult<T> = when (this) {
         is MpvResult.Fail -> this
         is MpvResult.Ok -> try {
             MpvResult.Ok(property.decode(value))

@@ -69,7 +69,7 @@ public object MpvCommands {
     public fun set(name: String, value: MpvNode): MpvCommand = MpvCommand.build("set", name, value.commandString())
 
     /** `set`: writes a property from the catalog, from its own type. */
-    public fun <T> set(property: MpvProperty<T>, value: T): MpvCommand = set(property.name, property.encode(value))
+    public fun <T> set(property: MpvWritable<T>, value: T): MpvCommand = set(property.name, property.encode(value))
 
     /** `del`: removes a property that can be unset. */
     public fun del(name: String): MpvCommand = MpvCommand.build("del", name)

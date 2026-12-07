@@ -146,8 +146,7 @@ public data class MpvTrack(
     val demuxBitrate: Long?, val demuxRotation: Int?, val demuxPar: Double?, val formatName: String?,
     val hlsBitrate: Long?, val programId: Int?, val metadata: Map<String, String>,
 ) {
-    public object Codec : MpvCodec<MpvTrack> {
-        override fun encode(value: MpvTrack): MpvNode = throw UnsupportedOperationException("track-list is read-only")
+    public object Codec : MpvDecoder<MpvTrack> {
         override fun decode(node: MpvNode): MpvTrack {
             val m = node.asMap() ?: mismatch("a track map", node)
             fun s(k: String) = m[k]?.asString()
@@ -171,8 +170,7 @@ public data class MpvTrack(
         }
     }
 
-    public object ListCodec : MpvCodec<List<MpvTrack>> {
-        override fun encode(value: List<MpvTrack>): MpvNode = throw UnsupportedOperationException("track-list is read-only")
+    public object ListCodec : MpvDecoder<List<MpvTrack>> {
         override fun decode(node: MpvNode): List<MpvTrack> = (node.asList() ?: mismatch("a track list", node)).map(Codec::decode)
     }
 }
@@ -416,9 +414,7 @@ public data class AudioParams(
     val hrChannels: String?,
     val channelCount: Int?,
 ) {
-    public object Codec : MpvCodec<AudioParams> {
-        override fun encode(value: AudioParams): MpvNode = throw UnsupportedOperationException("audio-params is read-only")
-
+    public object Codec : MpvDecoder<AudioParams> {
         override fun decode(node: MpvNode): AudioParams {
             val m = node.asMap() ?: mismatch("audio parameters", node)
             return AudioParams(
@@ -458,9 +454,7 @@ public data class VideoParams(
     val cropWidth: Int?,
     val cropHeight: Int?,
 ) {
-    public object Codec : MpvCodec<VideoParams> {
-        override fun encode(value: VideoParams): MpvNode = throw UnsupportedOperationException("video-params is read-only")
-
+    public object Codec : MpvDecoder<VideoParams> {
         override fun decode(node: MpvNode): VideoParams {
             val m = node.asMap() ?: mismatch("video parameters", node)
             fun s(k: String) = m[k]?.asString()
@@ -485,9 +479,7 @@ public data class VideoFrameInfo(
     val tff: Boolean?,
     val repeat: Boolean?,
 ) {
-    public object Codec : MpvCodec<VideoFrameInfo> {
-        override fun encode(value: VideoFrameInfo): MpvNode = throw UnsupportedOperationException("video-frame-info is read-only")
-
+    public object Codec : MpvDecoder<VideoFrameInfo> {
         override fun decode(node: MpvNode): VideoFrameInfo {
             val m = node.asMap() ?: mismatch("frame information", node)
             return VideoFrameInfo(
@@ -511,9 +503,7 @@ public data class OsdDimensions(
     val marginLeft: Int,
     val marginRight: Int,
 ) {
-    public object Codec : MpvCodec<OsdDimensions> {
-        override fun encode(value: OsdDimensions): MpvNode = throw UnsupportedOperationException("osd-dimensions is read-only")
-
+    public object Codec : MpvDecoder<OsdDimensions> {
         override fun decode(node: MpvNode): OsdDimensions {
             val m = node.asMap() ?: mismatch("osd dimensions", node)
             fun i(k: String) = m[k]?.asLong()?.toInt() ?: 0
@@ -545,9 +535,7 @@ public data class DemuxerCacheState(
     val bofCache: Boolean,
     val eofCache: Boolean,
 ) {
-    public object Codec : MpvCodec<DemuxerCacheState> {
-        override fun encode(value: DemuxerCacheState): MpvNode = throw UnsupportedOperationException("demuxer-cache-state is read-only")
-
+    public object Codec : MpvDecoder<DemuxerCacheState> {
         override fun decode(node: MpvNode): DemuxerCacheState {
             val m = node.asMap() ?: mismatch("a demuxer cache state", node)
             fun d(k: String) = m[k]?.asDouble()
@@ -573,9 +561,7 @@ public data class MpvCommandArg(val name: String, val type: String, val optional
 
 /** One entry of `command-list`: what mpv itself says a command takes. */
 public data class MpvCommandInfo(val name: String, val args: List<MpvCommandArg>, val varargs: Boolean) {
-    public object Codec : MpvCodec<MpvCommandInfo> {
-        override fun encode(value: MpvCommandInfo): MpvNode = throw UnsupportedOperationException("command-list is read-only")
-
+    public object Codec : MpvDecoder<MpvCommandInfo> {
         override fun decode(node: MpvNode): MpvCommandInfo {
             val m = node.asMap() ?: mismatch("a command description", node)
             val args = m["args"]?.asList().orEmpty().mapNotNull { a ->
@@ -594,15 +580,13 @@ public data class MpvCommandInfo(val name: String, val args: List<MpvCommandArg>
         }
     }
 
-    public object ListCodec : MpvCodec<List<MpvCommandInfo>> {
-        override fun encode(value: List<MpvCommandInfo>): MpvNode = throw UnsupportedOperationException("command-list is read-only")
+    public object ListCodec : MpvDecoder<List<MpvCommandInfo>> {
         override fun decode(node: MpvNode): List<MpvCommandInfo> =
             (node.asList() ?: mismatch("a command list", node)).map(Codec::decode)
     }
 }
 
 /** A track that may be absent, as `current-tracks/<type>` is when nothing is selected. */
-public object NullableTrackCodec : MpvCodec<MpvTrack?> {
-    override fun encode(value: MpvTrack?): MpvNode = throw UnsupportedOperationException("current-tracks is read-only")
+public object NullableTrackCodec : MpvDecoder<MpvTrack?> {
     override fun decode(node: MpvNode): MpvTrack? = if (node == MpvNode.None) null else MpvTrack.Codec.decode(node)
 }

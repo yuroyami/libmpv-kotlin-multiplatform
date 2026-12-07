@@ -45,6 +45,32 @@ class MpvCatalogTest {
         } finally { mpv.close() }
     }
 
+    /**
+     * A key is an option exactly when mpv has `option-info` for it, and only the write-only `profile` has no value
+     * to read. mpv has no metadata that tells a writable runtime property from a read-only one; that split follows
+     * the property handlers of mpv's `command.c`.
+     */
+    @Test
+    fun everyKeyHasTheKindMpvGivesIt() {
+        val mpv = startPinned() ?: return
+        try {
+            val known = mpv[MpvProperties.PropertyList].getOrThrow().toSet()
+            val unavailable = CatalogAvailability.notInStaticTrees + CatalogAvailability.withoutLua
+            val problems = MpvProperties.all.mapNotNull { key ->
+                val base = key.name.substringBefore('/')
+                if (base !in known && base in unavailable) return@mapNotNull null
+                val isOption = mpv.getNode("option-info/$base") is MpvResult.Ok
+                when {
+                    isOption != (key is MpvOption<*>) -> "${key.name}: option-info ${if (isOption) "exists" else "is missing"}, the key is ${key::class.simpleName}"
+                    (key is MpvReadable<*>) != (key.name != "profile") -> "${key.name}: readable is ${key is MpvReadable<*>}"
+                    base !in known -> "${key.name}: not in property-list"
+                    else -> null
+                }
+            }
+            assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+        } finally { mpv.close() }
+    }
+
     @Test
     fun everyCommandExists() {
         val mpv = startPinned() ?: return
@@ -91,7 +117,7 @@ class MpvCatalogTest {
             attached.await()
             mpv.command(MpvCommands.loadFile(wav)).getOrThrow()
             withTimeout(20_000) { loaded.await() }
-            val problems = MpvProperties.all.mapNotNull { property ->
+            val problems = MpvProperties.all.filterIsInstance<MpvReadable<*>>().mapNotNull { property ->
                 val result = mpv[property]
                 if (result is MpvResult.Fail && result.error == MpvError.PROPERTY_FORMAT) "${property.name}: ${result.detail}" else null
             }
