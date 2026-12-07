@@ -81,8 +81,18 @@ FN(jlong, create)(JNIEnv *, jobject) {
     return reinterpret_cast<jlong>(h);
 }
 
-FN(jlong, createClient)(JNIEnv *env, jobject, jlong h, jstring name) { JStr n(env, name); return reinterpret_cast<jlong>(mpv_create_client(H(h), n.s)); }
-FN(jlong, createWeakClient)(JNIEnv *env, jobject, jlong h, jstring name) { JStr n(env, name); return reinterpret_cast<jlong>(mpv_create_weak_client(H(h), n.s)); }
+FN(jlong, createClient)(JNIEnv *env, jobject, jlong h, jstring name) {
+    JStr n(env, name);
+    mpv_handle *client = mpv_create_client(H(h), n.s);
+    if (client) stream_cb_client_created(H(h), client);
+    return reinterpret_cast<jlong>(client);
+}
+FN(jlong, createWeakClient)(JNIEnv *env, jobject, jlong h, jstring name) {
+    JStr n(env, name);
+    mpv_handle *client = mpv_create_weak_client(H(h), n.s);
+    if (client) stream_cb_client_created(H(h), client);
+    return reinterpret_cast<jlong>(client);
+}
 FN(jstring, clientName)(JNIEnv *env, jobject, jlong h) { return jstring_from_utf8(env, mpv_client_name(H(h))); }
 FN(jlong, clientId)(JNIEnv *, jobject, jlong h) { return (jlong) mpv_client_id(H(h)); }
 FN(jint, initialize)(JNIEnv *, jobject, jlong h) { return mpv_initialize(H(h)); }
