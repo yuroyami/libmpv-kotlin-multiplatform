@@ -63,15 +63,15 @@ public data class MpvOptions(
 ) {
 
     /** Where options go. [Mpv] is one; the host test records through another. */
-    public fun interface OptionSink {
-        public fun option(name: String, value: String)
+    internal fun interface OptionSink {
+        fun option(name: String, value: String)
     }
 
     public fun applyTo(mpv: Mpv) {
         applyTo { name, value -> mpv.setOption(name, value) }
     }
 
-    public fun applyTo(sink: OptionSink) {
+    internal fun applyTo(sink: OptionSink) {
         val dir = configDir
         if (dir != null) { sink.option("config", "yes"); sink.option("config-dir", dir.absolutePath) } else sink.option("config", "no")
         cacheDir?.let { sink.option("gpu-shader-cache-dir", it.absolutePath); sink.option("icc-cache-dir", it.absolutePath) }

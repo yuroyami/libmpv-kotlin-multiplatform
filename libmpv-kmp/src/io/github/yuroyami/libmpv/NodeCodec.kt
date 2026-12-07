@@ -4,7 +4,7 @@ package io.github.yuroyami.libmpv
  * The byte form nodes take across JNI. Tags are `mpv_format` values, integers are little-endian;
  * the C++ side (`node_codec.cpp`) implements the same table. One buffer per call, no reflection.
  */
-public object NodeCodec {
+internal object NodeCodec {
     private const val NONE = 0
     private const val STRING = 1
     private const val FLAG = 3
@@ -15,25 +15,25 @@ public object NodeCodec {
     private const val BYTES = 9
 
     /** An error code and a node, as `commandNode` and `getPropertyNode` return them. */
-    public data class ResultEnvelope(val error: Int, val node: MpvNode)
+    data class ResultEnvelope(val error: Int, val node: MpvNode)
 
     /** What `waitEvent` returns: the event id, the reply userdata, the error, and the event's node. */
-    public data class EventEnvelope(val eventId: Int, val replyId: Long, val error: Int, val node: MpvNode)
+    data class EventEnvelope(val eventId: Int, val replyId: Long, val error: Int, val node: MpvNode)
 
-    public fun encode(node: MpvNode): ByteArray {
+    fun encode(node: MpvNode): ByteArray {
         val out = Writer()
         out.node(node)
         return out.toByteArray()
     }
 
-    public fun decode(bytes: ByteArray): MpvNode = Reader(bytes).node()
+    fun decode(bytes: ByteArray): MpvNode = Reader(bytes).node()
 
-    public fun decodeEnvelope(bytes: ByteArray): ResultEnvelope {
+    fun decodeEnvelope(bytes: ByteArray): ResultEnvelope {
         val r = Reader(bytes)
         return ResultEnvelope(r.i32(), r.node())
     }
 
-    public fun decodeEvent(bytes: ByteArray): EventEnvelope {
+    fun decodeEvent(bytes: ByteArray): EventEnvelope {
         val r = Reader(bytes)
         return EventEnvelope(r.i32(), r.i64(), r.i32(), r.node())
     }

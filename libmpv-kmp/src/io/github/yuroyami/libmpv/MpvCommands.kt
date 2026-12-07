@@ -309,7 +309,7 @@ public object MpvCommands {
      * Every command above with a sample call, so a test can compare the names against mpv's own
      * `command-list`. The arguments are only there to build a command; nothing runs them.
      */
-    public val all: List<Pair<String, () -> MpvCommand>> = listOf(
+    internal val all: List<Pair<String, () -> MpvCommand>> = listOf(
         "loadfile" to { loadFile("a.mkv") },
         "loadlist" to { loadList("a.m3u") },
         "seek" to { seek(10.0) },

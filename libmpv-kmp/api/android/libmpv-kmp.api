@@ -864,7 +864,6 @@ public final class io/github/yuroyami/libmpv/MpvCommands {
 	public final fun frameBackStep ()Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun frameStep (ILio/github/yuroyami/libmpv/FrameStepMode;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public static synthetic fun frameStep$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/FrameStepMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun getAll ()Ljava/util/List;
 	public final fun ignore ()Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun keybind (Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
 	public final fun keydown (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
@@ -1993,44 +1992,6 @@ public final class io/github/yuroyami/libmpv/MpvTrack$ListCodec : io/github/yuro
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/util/List;
 	public synthetic fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 	public fun encode (Ljava/util/List;)Lio/github/yuroyami/libmpv/MpvNode;
-}
-
-public final class io/github/yuroyami/libmpv/NodeCodec {
-	public static final field INSTANCE Lio/github/yuroyami/libmpv/NodeCodec;
-	public final fun decode ([B)Lio/github/yuroyami/libmpv/MpvNode;
-	public final fun decodeEnvelope ([B)Lio/github/yuroyami/libmpv/NodeCodec$ResultEnvelope;
-	public final fun decodeEvent ([B)Lio/github/yuroyami/libmpv/NodeCodec$EventEnvelope;
-	public final fun encode (Lio/github/yuroyami/libmpv/MpvNode;)[B
-}
-
-public final class io/github/yuroyami/libmpv/NodeCodec$EventEnvelope {
-	public fun <init> (IJILio/github/yuroyami/libmpv/MpvNode;)V
-	public final fun component1 ()I
-	public final fun component2 ()J
-	public final fun component3 ()I
-	public final fun component4 ()Lio/github/yuroyami/libmpv/MpvNode;
-	public final fun copy (IJILio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/NodeCodec$EventEnvelope;
-	public static synthetic fun copy$default (Lio/github/yuroyami/libmpv/NodeCodec$EventEnvelope;IJILio/github/yuroyami/libmpv/MpvNode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/NodeCodec$EventEnvelope;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getError ()I
-	public final fun getEventId ()I
-	public final fun getNode ()Lio/github/yuroyami/libmpv/MpvNode;
-	public final fun getReplyId ()J
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/yuroyami/libmpv/NodeCodec$ResultEnvelope {
-	public fun <init> (ILio/github/yuroyami/libmpv/MpvNode;)V
-	public final fun component1 ()I
-	public final fun component2 ()Lio/github/yuroyami/libmpv/MpvNode;
-	public final fun copy (ILio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/NodeCodec$ResultEnvelope;
-	public static synthetic fun copy$default (Lio/github/yuroyami/libmpv/NodeCodec$ResultEnvelope;ILio/github/yuroyami/libmpv/MpvNode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/NodeCodec$ResultEnvelope;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getError ()I
-	public final fun getNode ()Lio/github/yuroyami/libmpv/MpvNode;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/libmpv/NullableTrackCodec : io/github/yuroyami/libmpv/MpvCodec {

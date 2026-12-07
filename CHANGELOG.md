@@ -53,6 +53,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An interrupt no longer stops `Mpv.close()` halfway on the JVM and Android. Before, an interrupt during the wait for the event thread threw `InterruptedException`, left the core alive and made every later `close()` do nothing. Now the close finishes, and the thread's interrupt flag is set again when it returns. The same holds for the `MpvRenderer` of `libmpv-kmp-canvas`: its close waits for its render thread through an interrupt, so the render context still ends before the core. (#80)
 - The flows of `Mpv.observe()` and `Mpv.observeNode()` now complete when their handle closes or the core shuts down, for example after a `quit`. Before, a collector stayed suspended until the app cancelled it. (#81)
 - A stream provider registered through a client of a core now belongs to that core. It keeps serving the core after the client closes, and the core releases it when it ends. Before, such a provider was never released. The core also frees the native record of every stream it opened when it ends; before, each opened stream left one behind. (#82)
+- Three implementation types leave the public API. Code that used them moves as follows:
+  - `NodeCodec`, `NodeCodec.ResultEnvelope` and `NodeCodec.EventEnvelope` are now internal. They were the byte format of the JNI calls. Use `MpvNode` and the typed calls of `Mpv` instead.
+  - `MpvCommands.all` is now internal. It was a test table with dummy arguments. Read mpv's own list through `mpv[MpvProperties.CommandList]`.
+  - `MpvOptions.OptionSink` and `MpvOptions.applyTo(OptionSink)` are now internal. They recorded options for a host test. Pass the options to a core instead.
+
+  `docs/typed-api.md` now lists the supported API. (#88)
 
 ## [0.3.0] - 2026-09-26
 

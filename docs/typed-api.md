@@ -146,6 +146,13 @@ when (val r = mpv[MpvProperties.Duration]) {
 
 `MpvError` is the `mpv_error` table as an enum. `getOrThrow()` throws `MpvException` carrying the same error.
 
+## The supported API
+
+- `Mpv` and its extensions, the catalogs `MpvProperties` and `MpvCommands`, `MpvNode`, `MpvCodec`, `MpvResult`, `MpvEvent` and `MpvRenderContext` are the supported API.
+- `Mpv.onBeforeClose` is supported. A renderer or another helper registers there to finish its work before the core ends.
+- `MpvNative` and `MpvAndroidNative` in `libmpv-kmp-native` are the raw binding. They need `@OptIn(MpvNativeApi::class)`, and any release can change them.
+- A declaration marked `@InternalLibmpvKmpApi` is for the modules of this library only. An app that opts in to it gets no support.
+
 ## Coming from MPVLib
 
 `MPVLib` still compiles and still works; it now calls `Mpv` underneath. The moves are one line each:

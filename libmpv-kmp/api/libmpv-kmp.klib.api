@@ -2351,8 +2351,6 @@ sealed class <#A: kotlin/Any?> io.github.yuroyami.libmpv/MpvProperty : io.github
 }
 
 final object io.github.yuroyami.libmpv/MpvCommands { // io.github.yuroyami.libmpv/MpvCommands|null[0]
-    final val all // io.github.yuroyami.libmpv/MpvCommands.all|{}all[0]
-        final fun <get-all>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/Function0<io.github.yuroyami.libmpv/MpvCommand>>> // io.github.yuroyami.libmpv/MpvCommands.all.<get-all>|<get-all>(){}[0]
 
     final fun <#A1: kotlin/Any?> set(io.github.yuroyami.libmpv/MpvProperty<#A1>, #A1): io.github.yuroyami.libmpv/MpvCommand // io.github.yuroyami.libmpv/MpvCommands.set|set(io.github.yuroyami.libmpv.MpvProperty<0:0>;0:0){0§<kotlin.Any?>}[0]
     final fun abLoop(): io.github.yuroyami.libmpv/MpvCommand // io.github.yuroyami.libmpv/MpvCommands.abLoop|abLoop(){}[0]
@@ -3232,51 +3230,6 @@ final object io.github.yuroyami.libmpv/MpvProperties { // io.github.yuroyami.lib
 
     final fun option(kotlin/String): io.github.yuroyami.libmpv/MpvProperty<io.github.yuroyami.libmpv/MpvNode> // io.github.yuroyami.libmpv/MpvProperties.option|option(kotlin.String){}[0]
     final fun optionInfo(kotlin/String): io.github.yuroyami.libmpv/MpvProperty<io.github.yuroyami.libmpv/MpvNode> // io.github.yuroyami.libmpv/MpvProperties.optionInfo|optionInfo(kotlin.String){}[0]
-}
-
-final object io.github.yuroyami.libmpv/NodeCodec { // io.github.yuroyami.libmpv/NodeCodec|null[0]
-    final fun decode(kotlin/ByteArray): io.github.yuroyami.libmpv/MpvNode // io.github.yuroyami.libmpv/NodeCodec.decode|decode(kotlin.ByteArray){}[0]
-    final fun decodeEnvelope(kotlin/ByteArray): io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope // io.github.yuroyami.libmpv/NodeCodec.decodeEnvelope|decodeEnvelope(kotlin.ByteArray){}[0]
-    final fun decodeEvent(kotlin/ByteArray): io.github.yuroyami.libmpv/NodeCodec.EventEnvelope // io.github.yuroyami.libmpv/NodeCodec.decodeEvent|decodeEvent(kotlin.ByteArray){}[0]
-    final fun encode(io.github.yuroyami.libmpv/MpvNode): kotlin/ByteArray // io.github.yuroyami.libmpv/NodeCodec.encode|encode(io.github.yuroyami.libmpv.MpvNode){}[0]
-
-    final class EventEnvelope { // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope|null[0]
-        constructor <init>(kotlin/Int, kotlin/Long, kotlin/Int, io.github.yuroyami.libmpv/MpvNode) // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.<init>|<init>(kotlin.Int;kotlin.Long;kotlin.Int;io.github.yuroyami.libmpv.MpvNode){}[0]
-
-        final val error // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.error|{}error[0]
-            final fun <get-error>(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.error.<get-error>|<get-error>(){}[0]
-        final val eventId // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.eventId|{}eventId[0]
-            final fun <get-eventId>(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.eventId.<get-eventId>|<get-eventId>(){}[0]
-        final val node // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.node|{}node[0]
-            final fun <get-node>(): io.github.yuroyami.libmpv/MpvNode // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.node.<get-node>|<get-node>(){}[0]
-        final val replyId // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.replyId|{}replyId[0]
-            final fun <get-replyId>(): kotlin/Long // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.replyId.<get-replyId>|<get-replyId>(){}[0]
-
-        final fun component1(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.component1|component1(){}[0]
-        final fun component2(): kotlin/Long // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.component2|component2(){}[0]
-        final fun component3(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.component3|component3(){}[0]
-        final fun component4(): io.github.yuroyami.libmpv/MpvNode // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.component4|component4(){}[0]
-        final fun copy(kotlin/Int = ..., kotlin/Long = ..., kotlin/Int = ..., io.github.yuroyami.libmpv/MpvNode = ...): io.github.yuroyami.libmpv/NodeCodec.EventEnvelope // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.copy|copy(kotlin.Int;kotlin.Long;kotlin.Int;io.github.yuroyami.libmpv.MpvNode){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.github.yuroyami.libmpv/NodeCodec.EventEnvelope.toString|toString(){}[0]
-    }
-
-    final class ResultEnvelope { // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope|null[0]
-        constructor <init>(kotlin/Int, io.github.yuroyami.libmpv/MpvNode) // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.<init>|<init>(kotlin.Int;io.github.yuroyami.libmpv.MpvNode){}[0]
-
-        final val error // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.error|{}error[0]
-            final fun <get-error>(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.error.<get-error>|<get-error>(){}[0]
-        final val node // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.node|{}node[0]
-            final fun <get-node>(): io.github.yuroyami.libmpv/MpvNode // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.node.<get-node>|<get-node>(){}[0]
-
-        final fun component1(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.component1|component1(){}[0]
-        final fun component2(): io.github.yuroyami.libmpv/MpvNode // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.component2|component2(){}[0]
-        final fun copy(kotlin/Int = ..., io.github.yuroyami.libmpv/MpvNode = ...): io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.copy|copy(kotlin.Int;io.github.yuroyami.libmpv.MpvNode){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.github.yuroyami.libmpv/NodeCodec.ResultEnvelope.toString|toString(){}[0]
-    }
 }
 
 final object io.github.yuroyami.libmpv/NullableTrackCodec : io.github.yuroyami.libmpv/MpvCodec<io.github.yuroyami.libmpv/MpvTrack?> { // io.github.yuroyami.libmpv/NullableTrackCodec|null[0]
