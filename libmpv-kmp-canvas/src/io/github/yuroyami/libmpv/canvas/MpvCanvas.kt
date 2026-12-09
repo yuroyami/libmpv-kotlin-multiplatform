@@ -32,7 +32,7 @@ public fun rememberMpvRenderer(mpv: Mpv): MpvRenderer {
  * `MpvCanvas` only: two would free each other's frames.
  *
  * On Android, frames are rendered at the canvas size through the GPU, and mpv fits the video inside them.
- * It costs one extra GPU pass over a `SurfaceView`, and a CPU copy per frame on API 26 to 28.
+ * It costs one extra GPU pass over a `SurfaceView`, and a CPU copy per frame on API 26 to 30.
  * On the desktop JVM, macOS and iOS, mpv's software renderer draws each frame at the size of the video,
  * and the canvas scales it to fit, with black bars where the aspect ratio differs. That path is slow:
  * see `docs/compose-canvas.md` for the measured numbers and for when a surface is the better choice.
@@ -44,6 +44,7 @@ public fun MpvCanvas(
     modifier: Modifier = Modifier,
     filterQuality: FilterQuality = FilterQuality.Low,
 ) {
+    ReleaseRendererFrames(renderer)
     // A layer of its own, so each new frame re-records this drawing only, not everything that shares the parent's layer.
     Canvas(modifier.onSizeChanged { renderer.requestSize(it.width, it.height) }.graphicsLayer()) {
         renderer.frameNumber.value // read so this draw runs once per published frame
@@ -61,3 +62,7 @@ public fun MpvCanvas(
         )
     }
 }
+
+/** Frees the GPU buffers of [renderer] once the UI renderer has finished the draws that showed them. Android only. */
+@Composable
+internal expect fun ReleaseRendererFrames(renderer: MpvRenderer)

@@ -35,7 +35,7 @@ ndk-build -C "$ROOT/libmpv-kmp-native/native" \
 	NDK_LIBS_OUT="$ROOT/libmpv-kmp-native/native-libs" NDK_OUT="$ROOT/build/ndk-obj/core" \
 	-j${cores:-4}
 
-# Second run: libmpv_kmp_render.so, at API 26 for AHardwareBuffer. It gets its own output
+# Second run: libmpv_kmp_render.so, at API 26, the canvas module's minSdk. It gets its own output
 # directory, because ndk-build empties every ABI directory of NDK_LIBS_OUT it installs into.
 render_out="$ROOT/build/ndk-render-libs"
 rm -rf "$render_out"

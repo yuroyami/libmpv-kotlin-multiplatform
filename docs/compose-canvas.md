@@ -14,38 +14,38 @@ MpvCanvas(renderer, Modifier.fillMaxSize().graphicsLayer { rotationZ = angle })
 implementation("io.github.yuroyami:libmpv-kmp-canvas:0.4.0")
 ```
 
-On Android the canvas needs API 26, because the render library draws into hardware buffers. Its version must match `libmpv-kmp`'s: `libmpv_kmp_render.so` links against the `libmpv.so` in the core AAR.
+On Android the canvas needs API 26. Its version must match `libmpv-kmp`'s: `libmpv_kmp_render.so` links against the `libmpv.so` in the core AAR.
 
 `MpvOptions.forCanvas()` is the whole difference in configuration: it leaves out the window context options, which do not apply when there is no window. Like every core, it starts with `vo=null`. `MpvRenderer` switches `vo` to `libmpv` once its render context exists, so a file started before the renderer keeps its video.
 
 ## Platforms
 
-- **Android**: frames come from mpv's `gpu` renderer through OpenGL ES, at the size of the canvas. The rest of this page describes that path. When that path cannot start, because EGL or the hardware buffers fail, the renderer takes the pixel path below instead, and `MpvRendererStats.readback` is true.
+- **Android**: frames come from mpv's `gpu` renderer through OpenGL ES, at the size of the canvas. The rest of this page describes that path. When that path cannot start, because EGL or mpv's render context fails, the renderer takes the pixel path below instead, and `MpvRendererStats.readback` is true.
 - **Desktop JVM, macOS and iOS**: frames come from mpv's software renderer, through `MpvRenderContext` of `libmpv-kmp`. Each frame is drawn on the CPU at the size of the video, written into a KiteCanvas `LiveImage`, and scaled by the canvas to fit. Black bars fill the space that the video does not cover. The section [The pixel path](#the-pixel-path) has its cost.
 
 ## How a frame gets there
 
+On Android the frames go through a `GpuImage` of KiteCanvas, the drawing library that libmpv-kotlin-multiplatform uses. The `GpuImage` owns the EGL context, the frame buffers and the GL thread. The canvas module keeps only the calls to mpv.
+
 ```text
-mpv (vo=libmpv) --update callback--> render thread: mpv_render_context_update()
-                                            | MPV_RENDER_UPDATE_FRAME
-                                            v
-                               FBO[slot] backed by EGLImage <-- AHardwareBuffer[slot]
-                                            | mpv_render_context_render, glFinish, report_swap
-                                            v
-                               FrameRing.publish(slot) --> frameNumber (Compose State)
-                                            v
-                               MpvCanvas draws ImageBitmap[slot]
-                                 (API 29+: Bitmap.wrapHardwareBuffer, no copy)
-                                 (API 26..28: glReadPixels into an ARGB_8888 Bitmap)
+mpv (vo=libmpv) --update callback--> mpv-kmp-render thread --requestFrame--> GpuImage GL thread
+                                                                                  | mpv_render_context_update
+                                                                                  | MPV_RENDER_UPDATE_FRAME
+                                                                                  v
+                                             mpv_render_context_render into the GpuImage buffer, report_swap
+                                                                                  v
+                                             GpuImage --> MpvCanvas draws the newest frame
+                                               (API 31+: a hardware bitmap, no copy)
+                                               (API 26..30: one copy into a bitmap in CPU memory)
 ```
 
-Four slots: one on screen, the one that just left it, one published and waiting, and one free for the next render. The slot that just left the screen waits one more UI frame, because HWUI's render thread can still be reading it, so the renderer never draws into a buffer that is being read. Draw each renderer in one `MpvCanvas` only: two would free each other's slots.
+On API 31 and later, a buffer is written again only after the UI renderer has finished every draw that showed it. The frame metrics of the window prove that, so the canvas must be in an activity window. Draw each renderer in one `MpvCanvas` only.
 
 ## What it costs
 
 - **One extra GPU pass**, the same as a `TextureView`. The video is composited by the app, not by a hardware overlay plane.
-- **A CPU copy per frame below API 29**, because `Bitmap.wrapHardwareBuffer` starts there. `MpvRendererStats.readback` says which path a device is on.
-- **Four frames of memory at canvas size**, not at video size: the renderer renders to the size the canvas asks for.
+- **A CPU copy per frame below API 31**, because the proof that a buffer is free needs the frame metrics of API 31. `MpvRendererStats.readback` says which path a device is on.
+- **Frames of memory at canvas size**, not at video size: the renderer renders to the size the canvas asks for. From API 31 that is four GPU buffers. Below API 31 it is two buffers in CPU memory, up to two copy buffers and one bitmap, so five frames.
 
 ## When a surface is the better choice
 

@@ -82,7 +82,7 @@ class MpvRendererTest {
         probe.close(); mpv.close()
     }
 
-    /** Android reads the slots from the top row down, so the top of the picture has to land at the top. */
+    /** The GPU path draws into window buffers with the origin at the bottom left, so mpv flips, and the top stays at the top. */
     @Test
     fun theTopOfThePictureIsAtTheTop(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -124,11 +124,11 @@ class MpvRendererTest {
             mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
             withTimeoutOrNull(30_000) { renderer.stats.first { it.framesRendered > 0 } } ?: fail("no first frame")
             renderer.requestSize(160, 120)
-            // The stats show the new width once the slots are replaced; after that only a new render gives a frame.
+            // The stats show the new width once a frame of that size is drawn; it reaches the image a moment later.
             withTimeoutOrNull(10_000) { renderer.stats.first { it.width == 160 } } ?: fail("the resize never applied")
             val frame = withTimeoutOrNull(10_000) {
                 var f = renderer.currentFrame()
-                while (f == null) { delay(20); f = renderer.currentFrame() }
+                while (f?.width != 160) { delay(20); f = renderer.currentFrame() }
                 f
             } ?: fail("the resize drew nothing while paused")
             assertEquals(160, frame.width)
@@ -262,7 +262,7 @@ class MpvRendererTest {
         mpv.initialize().getOrThrow()
         val before = Thread.getAllStackTraces().keys.filter { it.name == "mpv-kmp-render" }.toSet()
         val renderer = MpvRenderer(mpv)
-        assertTrue(!renderer.stats.value.readback || android.os.Build.VERSION.SDK_INT < 29, "this test needs the GPU path")
+        assertTrue(!renderer.stats.value.readback || android.os.Build.VERSION.SDK_INT < 31, "this test needs the GPU path")
         renderer.requestSize(320, 240)
         mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
         withTimeoutOrNull(30_000) { while (renderer.stats.value.framesRendered == 0L) delay(20) }

@@ -1,4 +1,5 @@
-# mpv drawn as a plain Compose image through the render API. On Android, libmpv_kmp_render.so rides
+# mpv drawn as a plain Compose image through the render API. On Android, mpv renders into the buffers of a
+# KiteCanvas GpuImage, and libmpv_kmp_render.so holds only the mpv calls. It rides
 # libmpv-kmp-canvas-android-natives and links libmpv.so at load time, so use the same version as libmpv-kmp.
 # The other platforms draw pixel frames of mpv's software renderer into a KiteCanvas LiveImage, and so does
 # Android when its GPU path cannot start.
@@ -33,6 +34,8 @@ dependencies:
 dependencies@android:
   - //libmpv-kmp-view: exported
   - //libmpv-kmp-canvas-android-natives
+  # GpuImage owns the EGL context, the buffers and the GL thread of the GPU path.
+  - $libs.kitecanvas.surface.compose
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
@@ -53,7 +56,7 @@ settings:
       - io.github.yuroyami.kitecanvas.pixels.ExperimentalKiteCanvasApi
   android:
     namespace: io.github.yuroyami.libmpv.canvas
-    # AHardwareBuffer and libnativewindow start at API 26.
+    # The canvas has started at API 26 since its first release.
     minSdk: 26
   publishing:
     pom:

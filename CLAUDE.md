@@ -68,18 +68,17 @@ Each line is something that bit someone. Delete a line when it stops being true.
   `libmpv-kmp-canvas-android-natives`.
 - `libmpv_kmp_render.so` links `libmpv.so` at load time, so the canvas artifacts and the core
   artifacts must be the same version.
-- Every render function runs on `MpvRenderer`'s own thread, and the C++ checks it: an EGL context
-  belongs to one thread.
-- `AHardwareBuffer_toHardwareBuffer` is in `libandroid`, not `libnativewindow`, so the render
-  library links both.
-- A frame is published only after `glFinish`. HWUI samples the buffer with no fence, so publishing
-  earlier tears, invisibly on a fast phone and constantly on a slow one.
-- Below API 29 the canvas allocates heap Bitmaps, and a failed one throws `OutOfMemoryError`, not an
-  `Exception`. `MpvRenderer`'s loop catches `Throwable` so a bad size stops the renderer, not the app (#67).
+- On Android the canvas renders into a KiteCanvas `GpuImage`, which owns the EGL context, the buffers and the GL
+  thread. Every mpv render call but the update wait runs on that GL thread. mpv's update callback cannot call
+  Kotlin, so the `mpv-kmp-render` thread waits for it and asks the image for a frame.
+- `GpuImage` frees a buffer only after a draw that recorded it is proven by the window's frame metrics. A frame
+  that `currentFrame()` hands out off a Choreographer frame, as a test does, stays held until a later draw.
+- A canvas size above the GPU's texture limit, or one whose buffers cannot be made, stops the renderer and sets
+  `MpvRendererStats.failure`, not the app (#67).
 - The mpv side of a surface lives once, in `MpvSurfaceClient`. A second copy of `wid`, `force-window`,
   `vo` and `android-surface-size` drifts from the first and shows as a black picture, not an error.
 - The sample's screens each run in their own process, because each holds a core.
-- The sample is minSdk 26 while the library is 21: its canvas screen needs `AHardwareBuffer`, and
+- The sample is minSdk 26 while the library is 21: its canvas screen needs the canvas module's minSdk 26, and
   `activity-compose` alone would already ask for 23.
 - The toolchain's `compose: enabled` also adds `org.jetbrains.compose` runtime and `components-resources`
   to the POM, which puts a content provider into every app. The Compose modules apply only the Compose

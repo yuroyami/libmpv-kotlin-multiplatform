@@ -1,203 +1,227 @@
 package io.github.yuroyami.libmpv.canvas
 
-import android.graphics.Bitmap
-import android.graphics.ColorSpace
-import android.os.Build
+import android.opengl.GLES20
+import android.os.Handler
+import android.os.Looper
+import android.view.animation.AnimationUtils
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
+import io.github.yuroyami.kitecanvas.surface.GlSurface
+import io.github.yuroyami.kitecanvas.surface.GlSurfaceClient
+import io.github.yuroyami.kitecanvas.surface.compose.GpuImage
 import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 
-/** The GPU path: OpenGL ES into hardware buffers that Compose draws as bitmaps. Throws [MpvRendererException] when it cannot start. */
+/**
+ * The GPU path: mpv renders into the buffers of a KiteCanvas [GpuImage], which Compose draws as bitmaps. The image
+ * owns the EGL context, the buffers and the GL thread; this class keeps only the mpv calls. Throws
+ * [MpvRendererException] when the context or mpv's render context cannot start.
+ */
 @OptIn(InternalLibmpvKmpApi::class)
 internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
-    private val readback = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
-    private val ring = FrameRing(SLOTS)
     private val frameNumberState = mutableLongStateOf(0L)
     override val frameNumber: State<Long> get() = frameNumberState
-    private val statsFlow = MutableStateFlow(MpvRendererStats(readback = readback))
+    private val statsFlow = MutableStateFlow(MpvRendererStats())
     override val stats: StateFlow<MpvRendererStats> get() = statsFlow
-    private val requested = AtomicReference<Pair<Int, Int>?>(null)
-    private val running = AtomicBoolean(true)
+    private val main = Handler(Looper.getMainLooper())
     private val closed = AtomicBoolean(false)
-    @Volatile private var bitmaps: Array<ImageBitmap?> = arrayOfNulls(SLOTS)
-    @Volatile private var androidBitmaps: Array<Bitmap?> = arrayOfNulls(SLOTS)
-
-    /** The native renderer. Only the render thread sets it, under [handleLock], so a [wake] never meets a freed one. */
-    @Volatile private var handle = 0L
-    private val handleLock = Any()
-    private var width = 0
-    private var height = 0
-    private var readbackBuffer: ByteBuffer? = null
     private val started = CountDownLatch(1)
+    private val gone = CountDownLatch(1)
     @Volatile private var startError: Throwable? = null
     @Volatile private var beforeClose: DisposableHandle? = null
 
-    // Started in init, after every field above is set: the render thread uses them at once.
-    private val thread: Thread
+    /** The size the canvas asked for; 0 until it asks. Frames are drawn only once it is set. */
+    @Volatile private var width = 0
+    @Volatile private var height = 0
+
+    /** Draw the current frame again although mpv has no new one: the target changed. */
+    @Volatile private var redraw = false
+
+    // Set and read on the GL thread only.
+    private var handle = 0L
+    private var maxSize = 0
+    private var rendered = 0L
+    private var skipped = 0L
+    private var waiter: Thread? = null
+    @Volatile private var waiting = false
+
+    private val image: GpuImage
 
     init {
         check(!mpv.isClosed) { "this Mpv is closed" }
-        thread = Thread({ loop() }, "mpv-kmp-render")
-        thread.start()
-        // An interrupt must not end this wait while the render thread still starts.
-        started.awaitUninterruptibly()
-        startError?.let { throw it }
+        // The image needs a size before the canvas has one; requestSize gives it the real size.
+        image = GpuImage(PROBE_SIZE, PROBE_SIZE, Client())
+        // An interrupt must not end this wait while the GL thread still starts.
+        val ready = started.awaitUninterruptibly(START_TIMEOUT_MS)
+        val error = startError ?: if (!ready) MpvRendererException("no OpenGL ES context in $START_TIMEOUT_MS ms") else null
+        if (error != null) {
+            closed.set(true)
+            image.close()
+            throw error
+        }
+        statsFlow.value = MpvRendererStats(readback = !image.staysOnGpu)
         // The core starts with vo=null; libmpv can open only now that the render context exists.
         mpv.setString("vo", "libmpv")
     }
 
     override fun requestSize(width: Int, height: Int) {
-        requested.set(width to height)
-        wake()
+        if (Looper.myLooper() !== Looper.getMainLooper()) {
+            main.post { requestSize(width, height) }
+            return
+        }
+        if (closed.get() || width <= 0 || height <= 0) return
+        if (maxSize in 1 until maxOf(width, height)) {
+            statsFlow.value = statsFlow.value.copy(failure = "${width}x$height is above the GPU's texture limit of $maxSize")
+            close()
+            return
+        }
+        val first = this.width == 0
+        this.width = width
+        this.height = height
+        try {
+            image.resize(width, height)
+        } catch (e: RuntimeException) {
+            // The buffers of this size cannot be made: stop this renderer, not the app.
+            statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.java.simpleName)
+            close()
+            return
+        }
+        // A first size equal to the start size changes nothing in the image, so ask for the frame here.
+        if (first) {
+            redraw = true
+            image.requestFrame()
+        }
     }
 
-    /** The newest published frame; marks it as the one on screen so the renderer draws elsewhere. */
-    override fun currentFrame(): ImageBitmap? {
-        val slot = ring.takeForDisplay() ?: return null
-        return bitmaps[slot]
-    }
+    /** The newest frame. Compose draws inside a Choreographer frame, whose time is the draw time that frame metrics report. */
+    override fun currentFrame(): ImageBitmap? = image.newestFrame(AnimationUtils.currentAnimationTimeMillis())
+
+    /** The image, for the composable that draws it and frees its buffers. */
+    val gpuImage: GpuImage get() = image
 
     override fun close() {
         if (closed.compareAndSet(false, true)) {
             // Unhook from the core, so it stops holding a closed renderer and its buffers.
             beforeClose?.dispose()
             // Freeing the context under vo=libmpv makes mpv drop the video track, so the output goes first,
-            // while the render thread still runs to serve mpv. A core that has closed throws; nothing is lost then.
+            // while the GL thread still serves mpv. A core that has closed throws; nothing is lost then.
             runCatching { mpv.setString("vo", "null") }
-            running.set(false)
-            wake()
+            // Waits until the client has freed mpv's render context on the GL thread.
+            image.close()
         }
         // A second caller waits too: Mpv.close() must not destroy the core before the context is gone.
-        // Not interruptible either: render.h wants the context freed before the core.
-        if (Thread.currentThread() !== thread) thread.joinUninterruptibly()
+        gone.awaitUninterruptibly()
     }
 
-    private fun wake() {
-        synchronized(handleLock) { if (handle != 0L) MpvRenderNative.wake(handle) }
-    }
-
-    private fun loop() {
-        try {
-            // Inside the core's call gate, so the core cannot be destroyed while the context is made.
-            mpv.withNativeHandle { core ->
-                val created = MpvRenderNative.create(core, readback)
-                try {
-                    probeBuffers(created)
-                } catch (t: Throwable) {
-                    MpvRenderNative.destroy(created)
-                    throw t
+    private inner class Client : GlSurfaceClient {
+        override fun onContextReady(surface: GlSurface) {
+            try {
+                // Inside the core's call gate, so the core cannot be destroyed while the context is made.
+                mpv.withNativeHandle { core ->
+                    val created = MpvRenderNative.create(core)
+                    try {
+                        beforeClose = mpv.onBeforeClose { close() }
+                    } catch (e: IllegalStateException) {
+                        // The core began closing meanwhile: free the context while the core is still alive.
+                        MpvRenderNative.destroy(created)
+                        throw e
+                    }
+                    handle = created
                 }
-                synchronized(handleLock) { handle = created }
-                try {
-                    beforeClose = mpv.onBeforeClose { close() }
-                } catch (e: IllegalStateException) {
-                    // The core began closing meanwhile: free the context while the core is still alive.
-                    synchronized(handleLock) { handle = 0L }
-                    MpvRenderNative.destroy(created)
-                    throw e
-                }
+                val limits = IntArray(1)
+                GLES20.glGetIntegerv(GLES20.GL_MAX_TEXTURE_SIZE, limits, 0)
+                maxSize = limits[0]
+                startWaiter(surface)
+            } catch (t: Throwable) {
+                startError = t
+                gone.countDown()
+            } finally {
+                started.countDown()
             }
-        } catch (t: Throwable) {
-            startError = t
-            started.countDown()
-            return
         }
-        started.countDown()
-        try {
-            while (running.get()) {
-                val flags = MpvRenderNative.waitUpdate(handle, 100)
-                // mpv does not know the target changed, so after a resize the current frame is drawn again unasked.
-                val resized = applyRequestedSize()
-                val newFrame = flags and MpvRenderNative.UPDATE_FRAME != 0
+
+        override fun onSurfaceResized(surface: GlSurface) {
+            // mpv does not know the target changed, so the current frame is drawn again unasked.
+            redraw = true
+            surface.requestFrame()
+        }
+
+        override fun onDrawFrame(surface: GlSurface): Boolean {
+            val native = handle
+            if (native == 0L) return false
+            try {
+                val newFrame = MpvRenderNative.update(native) and MpvRenderNative.UPDATE_FRAME != 0
                 if (width == 0) {
                     // render.h wants a render call for every new frame; with nowhere to draw yet, skip it, or mpv stalls.
-                    if (newFrame) MpvRenderNative.skip(handle)
-                    continue
+                    if (newFrame) {
+                        MpvRenderNative.skip(native)
+                        skipped++
+                        publishStats(surface)
+                    }
+                    return false
                 }
-                if (!newFrame && !resized) continue
-                val slot = ring.acquire()
-                if (!MpvRenderNative.render(handle, slot)) continue
-                if (readback) copyToBitmap(slot)
-                ring.publish(slot)
-                frameNumberState.longValue = ring.published
-                statsFlow.value = MpvRendererStats(ring.published, ring.skipped, width, height, readback)
+                if (!newFrame && !redraw) return false
+                redraw = false
+                MpvRenderNative.render(native, surface.framebuffer, surface.widthPx, surface.heightPx)
+                rendered++
+                frameNumberState.longValue = rendered
+                publishStats(surface)
+                return true
+            } catch (e: Throwable) {
+                // A failed step stops this renderer rather than the app.
+                statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.java.simpleName)
+                return false
             }
-        } catch (e: Throwable) {
-            // A failed step stops this renderer rather than the app. Below API 29 that includes a slot bitmap
-            // the heap cannot hold, which is an OutOfMemoryError and not an Exception.
-            statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.java.simpleName)
-        } finally {
+        }
+
+        override fun onContextLost() {
             val native = handle
-            synchronized(handleLock) { handle = 0L }
-            MpvRenderNative.destroy(native)
-        }
-    }
-
-    /** Makes the slots once at a small size, so a device whose hardware buffers fail is found before the first frame. */
-    private fun probeBuffers(native: Long) {
-        MpvRenderNative.resize(native, PROBE_SIZE, PROBE_SIZE)
-        try {
-            if (!readback) {
-                val buffer = MpvRenderNative.slotBuffer(native, 0) ?: throw MpvRendererException("no hardware buffer for a slot")
-                val bitmap = buffer.use { Bitmap.wrapHardwareBuffer(it, ColorSpace.get(ColorSpace.Named.SRGB)) }
-                    ?: throw MpvRendererException("wrapHardwareBuffer refused a slot")
-                bitmap.recycle()
+            handle = 0L
+            try {
+                stopWaiter(native)
+            } finally {
+                if (native != 0L) MpvRenderNative.destroy(native)
+                gone.countDown()
             }
-        } finally {
-            MpvRenderNative.resize(native, 0, 0)
+        }
+
+        private fun publishStats(surface: GlSurface) {
+            statsFlow.value = statsFlow.value.copy(
+                framesRendered = rendered,
+                framesSkipped = skipped,
+                width = surface.widthPx,
+                height = surface.heightPx,
+            )
         }
     }
 
-    /** Applies the size the canvas asked for. True when the slots changed and there is something to draw into. */
-    private fun applyRequestedSize(): Boolean {
-        val (w, h) = requested.getAndSet(null) ?: return false
-        if (w == width && h == height) return false
-        MpvRenderNative.resize(handle, w, h)
-        width = w; height = h
-        ring.reset()
-        val next = arrayOfNulls<ImageBitmap>(SLOTS)
-        val nextAndroid = arrayOfNulls<Bitmap>(SLOTS)
-        if (w > 0 && h > 0) {
-            for (slot in 0 until SLOTS) {
-                val bitmap = if (readback) {
-                    Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                } else {
-                    val buffer = checkNotNull(MpvRenderNative.slotBuffer(handle, slot)) { "slot $slot has no buffer" }
-                    // The bitmap takes its own reference; this one would otherwise wait for the garbage collector.
-                    buffer.use { checkNotNull(Bitmap.wrapHardwareBuffer(it, ColorSpace.get(ColorSpace.Named.SRGB))) { "wrapHardwareBuffer" } }
-                }
-                nextAndroid[slot] = bitmap
-                next[slot] = bitmap.asImageBitmap()
+    /** mpv's update callback cannot call into Kotlin, so this thread waits for it and asks the image for a frame. */
+    private fun startWaiter(surface: GlSurface) {
+        val native = handle
+        waiting = true
+        waiter = Thread({
+            while (waiting) {
+                if (MpvRenderNative.waitUpdate(native, 100) && waiting) surface.requestFrame()
             }
-            if (readback) readbackBuffer = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.nativeOrder())
-        }
-        androidBitmaps = nextAndroid
-        bitmaps = next
-        statsFlow.value = statsFlow.value.copy(width = w, height = h)
-        return w > 0 && h > 0
+        }, "mpv-kmp-render").apply { start() }
     }
 
-    private fun copyToBitmap(slot: Int) {
-        val buffer = readbackBuffer ?: return
-        buffer.rewind()
-        MpvRenderNative.readPixels(handle, slot, buffer)
-        buffer.rewind()
-        androidBitmaps[slot]?.copyPixelsFromBuffer(buffer)
+    private fun stopWaiter(native: Long) {
+        val thread = waiter ?: return
+        waiter = null
+        waiting = false
+        MpvRenderNative.wake(native)
+        thread.joinUninterruptibly()
     }
 
     private companion object {
-        const val SLOTS = 4
         const val PROBE_SIZE = 16
+        const val START_TIMEOUT_MS = 5_000L
     }
 }

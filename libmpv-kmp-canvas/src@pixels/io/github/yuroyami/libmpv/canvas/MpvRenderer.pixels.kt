@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.canvas
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.ImageBitmap
 import io.github.yuroyami.libmpv.Mpv
@@ -14,3 +15,6 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
     public actual fun currentFrame(): ImageBitmap? = frames.currentFrame()
     actual override fun close(): Unit = frames.close()
 }
+
+@Composable
+internal actual fun ReleaseRendererFrames(renderer: MpvRenderer) = Unit

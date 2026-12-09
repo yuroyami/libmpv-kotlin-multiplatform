@@ -102,7 +102,7 @@ MpvPlayer(Modifier.fillMaxSize()) { view -> view.playFile(url) }
 
 ### Compose canvas (experimental)
 
-`MpvCanvas` draws the video as a plain Compose image. You can rotate, blur, clip or capture it like any other drawing. On Android it costs one extra GPU pass per frame, plus a CPU copy on API 26 to 28. On the desktop JVM, macOS and iOS, mpv's software renderer draws each frame on the CPU, which is much slower.
+`MpvCanvas` draws the video as a plain Compose image. You can rotate, blur, clip or capture it like any other drawing. On Android it costs one extra GPU pass per frame, plus a CPU copy on API 26 to 30. On the desktop JVM, macOS and iOS, mpv's software renderer draws each frame on the CPU, which is much slower.
 
 ```kotlin
 val mpv = rememberMpv(MpvOptions.forCanvas())   // Android: rememberMpv comes from libmpv-kmp-compose

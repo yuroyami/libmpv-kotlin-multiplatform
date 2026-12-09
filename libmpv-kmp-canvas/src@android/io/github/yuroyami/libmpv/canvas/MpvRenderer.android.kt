@@ -1,13 +1,15 @@
 package io.github.yuroyami.libmpv.canvas
 
 import android.util.Log
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.ImageBitmap
+import io.github.yuroyami.kitecanvas.surface.compose.ReleaseGpuImageFrames
 import io.github.yuroyami.libmpv.Mpv
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The GPU renderer: OpenGL ES into hardware buffers that Compose draws as bitmaps. When that path cannot start, because
+ * The GPU renderer: OpenGL ES into the buffers of a KiteCanvas `GpuImage`, which Compose draws as bitmaps. When that path cannot start, because
  * EGL or the hardware buffers fail, the renderer draws pixel frames of mpv's software renderer instead, and
  * [MpvRendererStats.readback] is true.
  */
@@ -19,7 +21,7 @@ public actual class MpvRenderer internal constructor(
 
     public actual constructor(mpv: Mpv) : this(mpv, ::GpuFrames)
 
-    private val frames: RendererFrames = try {
+    internal val frames: RendererFrames = try {
         startGpu(mpv)
     } catch (e: MpvRendererException) {
         Log.w("libmpv-kmp", "the GPU renderer cannot start (${e.message}); drawing pixel frames instead")
@@ -31,4 +33,10 @@ public actual class MpvRenderer internal constructor(
     public actual fun requestSize(width: Int, height: Int): Unit = frames.requestSize(width, height)
     public actual fun currentFrame(): ImageBitmap? = frames.currentFrame()
     actual override fun close(): Unit = frames.close()
+}
+
+@Composable
+internal actual fun ReleaseRendererFrames(renderer: MpvRenderer) {
+    val gpu = renderer.frames as? GpuFrames ?: return
+    ReleaseGpuImageFrames(gpu.gpuImage)
 }

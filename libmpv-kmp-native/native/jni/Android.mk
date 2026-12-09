@@ -87,7 +87,7 @@ include $(BUILD_SHARED_LIBRARY)
 
 else
 # The second run (LIBMPV_KMP_RENDER=1, APP_PLATFORM=android-26, from jni.sh): the canvas module's
-# render library. AHardwareBuffer and libnativewindow start at API 26.
+# render library, at the canvas module's minSdk. It holds only mpv's render calls.
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := mpv_kmp_render
@@ -95,7 +95,7 @@ LOCAL_SRC_FILES := ../../../libmpv-kmp-canvas/native/render.cpp
 LOCAL_CFLAGS    := -Wall -Wextra -Werror -fvisibility=hidden
 LOCAL_CPPFLAGS  += -std=c++20 -fvisibility-inlines-hidden
 LOCAL_SHARED_LIBRARIES := mpv
-LOCAL_LDLIBS := -lEGL -lGLESv3 -lnativewindow -landroid
+LOCAL_LDLIBS := -lEGL
 LOCAL_LDFLAGS := -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
 include $(BUILD_SHARED_LIBRARY)
 
