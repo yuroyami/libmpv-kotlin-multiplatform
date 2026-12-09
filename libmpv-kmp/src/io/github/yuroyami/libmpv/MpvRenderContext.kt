@@ -143,7 +143,10 @@ public class MpvRenderContext private constructor(private val mpv: Mpv, private 
             check(mpv.isInitialized) { "initialize() this Mpv before it renders" }
             val context = mpv.withNativeHandle { core ->
                 val render = MpvNative.renderCreate(core)
-                if (render < 0) throw MpvException(MpvError.of(render.toInt()), "mpv_render_context_create")
+                // A tagged Android address is negative too, but far below the Int range of mpv's error codes (#194).
+                if (render in Int.MIN_VALUE.toLong()..-1L) {
+                    throw MpvException(MpvError.of(render.toInt()), "mpv_render_context_create")
+                }
                 val context = MpvRenderContext(mpv, render)
                 try {
                     context.beforeClose = mpv.onBeforeClose { context.close() }

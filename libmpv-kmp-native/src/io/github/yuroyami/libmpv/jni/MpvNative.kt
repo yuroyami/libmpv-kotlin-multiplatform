@@ -62,7 +62,7 @@ public expect object MpvNative {
 
     // The software render context of `render.h`. Every function but [renderWake] runs on one thread at a time.
 
-    /** Creates a software render context on the core of [handle]. Returns the context, or a negative `mpv_error` code. */
+    /** Creates a software render context on the core of [handle]. Returns the context, or a negative `mpv_error` code in the `Int` range. A context address can be negative too (Android tags the top byte), but never in that range. */
     public fun renderCreate(handle: Long): Long
 
     /** Frees [render]. No call on it may run at the same time or come after. */

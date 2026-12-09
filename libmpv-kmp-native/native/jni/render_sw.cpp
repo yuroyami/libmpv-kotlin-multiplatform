@@ -12,7 +12,8 @@ static mpv_kmp_sw_render *R(jlong r) { return reinterpret_cast<mpv_kmp_sw_render
 FN(jlong, renderCreate)(JNIEnv *, jobject, jlong handle) {
     int error = 0;
     mpv_kmp_sw_render *r = mpv_kmp_sw_create(reinterpret_cast<mpv_handle *>(handle), &error);
-    // A pointer widened through uintptr_t is positive as a jlong, so a negative value can carry the error.
+    // mpv's error codes are small negative ints. Android arm64 tags the top byte of heap addresses, so an address
+    // can be negative as a jlong too, but never inside the int range; Kotlin tells them apart by that range.
     return r ? (jlong) (uintptr_t) r : (jlong) error;
 }
 
