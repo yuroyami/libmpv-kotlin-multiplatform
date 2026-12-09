@@ -39,6 +39,8 @@ MpvSurface(mpv, Modifier.fillMaxSize(), surfaceType = SurfaceType.Texture)
 
 `MpvSurface` uses Compose Foundation's own surface composables, so there is no `AndroidView` in between: `SurfaceType.Surface` is `AndroidExternalSurface`, `SurfaceType.Texture` is `AndroidEmbeddedExternalSurface`. `zOrder` applies to the first only, because a TextureView's place in the tree is its z-order; `isOpaque` applies to both.
 
+`MpvView` hosts its surface in a KiteCanvas `KiteSurfaceView`. Both `MpvView` and `MpvSurface` give the surface to the core through the same `MpvSurfaceClient`.
+
 `MpvPlayer` is the other Compose entry point: it hosts `MpvView` in an `AndroidView`, for an app that wants the view's conveniences (`paused`, `seek`, `tracks`) rather than a bare surface.
 
 ## What both do for you

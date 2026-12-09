@@ -2,27 +2,24 @@ package io.github.yuroyami.libmpv.view
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.SurfaceTexture
 import android.os.Build
 import android.util.AttributeSet
-import android.view.Surface
-import android.view.SurfaceHolder
-import android.view.SurfaceView
-import android.view.TextureView
-import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import io.github.yuroyami.kitecanvas.surface.KiteSurfaceView
+import io.github.yuroyami.kitecanvas.surface.SurfaceKind
 import io.github.yuroyami.libmpv.*
 import kotlinx.coroutines.flow.StateFlow
 import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 
 @OptIn(InternalLibmpvKmpApi::class)
 /**
- * A view that shows mpv's output and owns the surface handshake with the core.
+ * A view that shows mpv's output. A KiteCanvas `KiteSurfaceView` hosts the surface, and an
+ * [MpvSurfaceClient] gives it to the core.
  *
  * [initialize], then [playFile]. The core is [mpv]; the typed API is there for everything this
  * class does not wrap. One core per view; [destroy] closes it. Every member runs on the main
- * thread, except [prepare]. The child view is a `SurfaceView` or a `TextureView` by
+ * thread, except [prepare]. The surface is a `SurfaceView` or a `TextureView` by
  * [MpvOptions.surfaceType]; read [SurfaceType] before choosing.
  *
  * Starting a core takes long enough on a slow device to freeze the picture and every key. To keep
@@ -34,9 +31,7 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
         private set
 
     private var options: MpvOptions = MpvOptions()
-    private var mpvSurface: Surface? = null
-    private var surfaceChild: View? = null
-    private var surfaceCallback: SurfaceHolder.Callback? = null
+    private var host: KiteSurfaceView? = null
 
     /**
      * Starts [core] with [options] and installs the surface child, on the main thread. Calling it on
@@ -84,13 +79,10 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
 
     /** Detaches the surface, removes the child, and closes the core on a thread of its own. Safe to call twice. */
     public fun destroy() {
-        (surfaceChild as? TextureView)?.surfaceTextureListener = null
-        surfaceCallback?.let { (surfaceChild as? SurfaceView)?.holder?.removeCallback(it) }
-        surfaceCallback = null
-        mpv?.let { core -> mpvSurface?.let { SurfaceHandshake.detach(core, it) } }
-        releaseOwnedSurface()
+        // Clearing the client detaches the surface from the core before the core closes.
+        host?.client = null
         removeAllViews()
-        surfaceChild = null
+        host = null
         mpv?.closeInBackground()
         mpv = null
     }
@@ -100,7 +92,7 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
     /** Takes the surface from the running core, if any, and closes that core on a thread of its own. */
     private fun closeCurrentCore() {
         val old = mpv ?: return
-        mpvSurface?.let { SurfaceHandshake.detach(old, it) }
+        host?.client = null
         mpv = null
         old.closeInBackground()
     }
@@ -159,59 +151,17 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
         }
     }.getOrNull()
 
+    /** Gives the surface to the core. A host of the wrong kind is replaced; one of the right kind keeps its surface. */
     private fun installSurfaceChild() {
         val core = core()
-        val existing = surfaceChild
-        val wantsTexture = options.surfaceType == SurfaceType.Texture
-        val rightKind = (existing is TextureView && wantsTexture) || (existing is SurfaceView && !wantsTexture)
-        if (existing != null && rightKind) {
-            mpvSurface?.takeIf { it.isValid }?.let { s -> SurfaceHandshake.attach(core, s, options.vo); SurfaceHandshake.resize(core, s, existing.width, existing.height) }
-            return
+        val kind = options.surfaceType.kind
+        val existing = host?.takeIf { it.kind == kind } ?: KiteSurfaceView(context, kind).also { next ->
+            host?.client = null
+            removeAllViews()
+            addView(next, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            host = next
         }
-        removeAllViews()
-        val lp = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        surfaceChild = if (wantsTexture) {
-            TextureView(context).also { tv ->
-                tv.layoutParams = lp
-                tv.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                    override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) { attach(Surface(st), w, h) }
-                    override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) { mpv?.let { core -> mpvSurface?.let { SurfaceHandshake.resize(core, it, w, h) } } }
-                    override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean { detach(); return true }
-                    override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
-                }
-                addView(tv)
-            }
-        } else {
-            SurfaceView(context).also { sv ->
-                sv.layoutParams = lp
-                val callback = object : SurfaceHolder.Callback {
-                    override fun surfaceCreated(holder: SurfaceHolder) { attach(holder.surface, sv.width, sv.height) }
-                    override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) { mpv?.let { SurfaceHandshake.resize(it, holder.surface, w, h) } }
-                    override fun surfaceDestroyed(holder: SurfaceHolder) { detach() }
-                }
-                surfaceCallback = callback
-                sv.holder.addCallback(callback)
-                addView(sv)
-            }
-        }
-    }
-
-    private fun attach(surface: Surface, width: Int, height: Int) {
-        val core = mpv ?: return
-        mpvSurface = surface
-        SurfaceHandshake.attach(core, surface, options.vo)
-        if (width > 0 && height > 0) SurfaceHandshake.resize(core, surface, width, height)
-    }
-
-    private fun detach() {
-        mpv?.let { core -> mpvSurface?.let { SurfaceHandshake.detach(core, it) } }
-        releaseOwnedSurface()
-    }
-
-    /** A TextureView's Surface is ours to release; a SurfaceView's belongs to its holder. */
-    private fun releaseOwnedSurface() {
-        if (surfaceChild is TextureView) mpvSurface?.release()
-        mpvSurface = null
+        existing.client = MpvSurfaceClient(core, options.vo)
     }
 }
 

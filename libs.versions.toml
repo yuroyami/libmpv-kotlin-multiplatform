@@ -2,8 +2,9 @@
 # The Kotlin version is a module setting (settings.kotlin.version in libmpv-kmp.module-template.yaml).
 coroutines = "1.11.0"
 atomicfu = "0.33.0"
-# KiteCanvas: the pixel buffer that the screenshot functions return, and the LiveImage of libmpv-kmp-canvas.
-kitecanvas = "0.1.0"
+# KiteCanvas: the pixel buffer that the screenshot functions return, the LiveImage of libmpv-kmp-canvas,
+# and the surface host of libmpv-kmp-view.
+kitecanvas = "0.2.0"
 # Compose Multiplatform of libmpv-kmp-canvas, which draws on Android, the desktop JVM, macOS and iOS.
 composeMultiplatform = "1.13.0"
 # The Skia runtime of the JVM tests of libmpv-kmp-canvas: the version that Compose Multiplatform 1.13.0 uses.
@@ -25,6 +26,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 # The atomicfu library only. The toolchain applies no atomicfu bytecode transform.
 kitecanvas-pixels = { module = "io.github.yuroyami:kitecanvas-pixels", version.ref = "kitecanvas" }
+kitecanvas-surface = { module = "io.github.yuroyami:kitecanvas-surface", version.ref = "kitecanvas" }
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 kitecanvas-pixels-compose = { module = "io.github.yuroyami:kitecanvas-pixels-compose", version.ref = "kitecanvas" }
 compose-mp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }

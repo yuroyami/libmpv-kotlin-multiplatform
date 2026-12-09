@@ -61,6 +61,17 @@ public final class io/github/yuroyami/libmpv/view/MpvOptions$Companion {
 	public final fun forCanvas ()Lio/github/yuroyami/libmpv/view/MpvOptions;
 }
 
+public final class io/github/yuroyami/libmpv/view/MpvSurfaceClient : io/github/yuroyami/kitecanvas/surface/SurfaceClient {
+	public synthetic fun <init> (Lio/github/yuroyami/libmpv/Mpv;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMpv ()Lio/github/yuroyami/libmpv/Mpv;
+	public fun onSurfaceGone (Landroid/view/Surface;)V
+	public synthetic fun onSurfaceGone (Ljava/lang/Object;)V
+	public fun onSurfaceReady (Landroid/view/Surface;II)V
+	public synthetic fun onSurfaceReady (Ljava/lang/Object;II)V
+	public fun onSurfaceResized (Landroid/view/Surface;II)V
+	public synthetic fun onSurfaceResized (Ljava/lang/Object;II)V
+}
+
 public final class io/github/yuroyami/libmpv/view/MpvView : android/widget/FrameLayout {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -101,13 +112,6 @@ public final class io/github/yuroyami/libmpv/view/MpvView : android/widget/Frame
 public final class io/github/yuroyami/libmpv/view/PreparedCore : java/lang/AutoCloseable {
 	public fun close ()V
 	public final fun getCore ()Lio/github/yuroyami/libmpv/Mpv;
-}
-
-public final class io/github/yuroyami/libmpv/view/SurfaceHandshake {
-	public static final field INSTANCE Lio/github/yuroyami/libmpv/view/SurfaceHandshake;
-	public final fun attach-l8Hgg5g (Lio/github/yuroyami/libmpv/Mpv;Landroid/view/Surface;Ljava/lang/String;)V
-	public final fun detach (Lio/github/yuroyami/libmpv/Mpv;Landroid/view/Surface;)V
-	public final fun resize (Lio/github/yuroyami/libmpv/Mpv;Landroid/view/Surface;II)V
 }
 
 public final class io/github/yuroyami/libmpv/view/SurfaceType : java/lang/Enum {

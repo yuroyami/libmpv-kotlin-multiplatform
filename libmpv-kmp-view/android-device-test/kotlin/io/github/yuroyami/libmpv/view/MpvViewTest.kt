@@ -130,6 +130,7 @@ class MpvViewTest {
         mpv.initialize().getOrThrow()
         val texture = SurfaceTexture(0).apply { setDefaultBufferSize(320, 240) }
         val surface = Surface(texture)
+        val client = MpvSurfaceClient(mpv, options.vo)
         try {
             val attached = CompletableDeferred<Unit>()
             val loaded = async { mpv.events.onSubscription { attached.complete(Unit) }.first { it == MpvEvent.FileLoaded } }
@@ -138,19 +139,18 @@ class MpvViewTest {
             withTimeout(20_000) { loaded.await() }
             assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "mpv dropped the video track before the surface came")
 
-            SurfaceHandshake.attach(mpv, surface, options.vo)
-            SurfaceHandshake.resize(mpv, surface, 320, 240)
+            client.onSurfaceReady(surface, 320, 240)
             withTimeout(20_000) { while (mpv.getString("current-vo") != "gpu") delay(50) }
             assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "the video track is gone after the surface came")
         } finally {
-            SurfaceHandshake.detach(mpv, surface)
+            client.onSurfaceGone(surface)
             mpv.close()
             surface.release()
             texture.release()
         }
     }
 
-    /** Two surfaces on one core: the old one's late destroy leaves the new one alone, and a closed core ignores the handshake. */
+    /** Two surfaces on one core: the old one's late destroy leaves the new one alone, and a closed core ignores the client. */
     @OptIn(InternalLibmpvKmpApi::class)
     @Test
     fun aDestroyedSurfaceLeavesTheNewOneAlone() {
@@ -159,16 +159,17 @@ class MpvViewTest {
         mpv.initialize().getOrThrow()
         val textures = List(2) { SurfaceTexture(0).apply { setDefaultBufferSize(64, 64) } }
         val (leaving, arriving) = textures.map { Surface(it) }
+        val client = MpvSurfaceClient(mpv, VideoOutput.Gpu)
         try {
-            SurfaceHandshake.attach(mpv, leaving, VideoOutput.Gpu)
-            SurfaceHandshake.attach(mpv, arriving, VideoOutput.Gpu)
-            SurfaceHandshake.detach(mpv, leaving)
+            client.onSurfaceReady(leaving, 64, 64)
+            client.onSurfaceReady(arriving, 64, 64)
+            client.onSurfaceGone(leaving)
             assertSame(arriving, mpv.attachedSurface)
             assertEquals("gpu", mpv.getString("vo"))
 
             mpv.close()
-            SurfaceHandshake.resize(mpv, arriving, 32, 32)
-            SurfaceHandshake.detach(mpv, arriving)
+            client.onSurfaceResized(arriving, 32, 32)
+            client.onSurfaceGone(arriving)
         } finally {
             mpv.close()
             leaving.release()

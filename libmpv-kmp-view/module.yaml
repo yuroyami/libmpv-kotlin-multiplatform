@@ -1,4 +1,4 @@
-# MpvView, the typed MpvOptions and the one surface handshake. No Compose here.
+# MpvView, the typed MpvOptions and MpvSurfaceClient, the mpv side of a surface. No Compose here.
 product:
   type: kmp/lib
   platforms: [ android ]
@@ -10,6 +10,7 @@ apply:
 
 dependencies:
   - //libmpv-kmp: exported
+  - $libs.kitecanvas.surface: exported
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test

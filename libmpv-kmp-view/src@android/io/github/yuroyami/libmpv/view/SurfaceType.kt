@@ -51,3 +51,10 @@ package io.github.yuroyami.libmpv.view
  * created and whether the [android.view.Surface] object is the app's to release.
  */
 public enum class SurfaceType { Surface, Texture }
+
+/** The KiteCanvas surface kind that carries this type. */
+internal val SurfaceType.kind: io.github.yuroyami.kitecanvas.surface.SurfaceKind
+    get() = when (this) {
+        SurfaceType.Surface -> io.github.yuroyami.kitecanvas.surface.SurfaceKind.Overlay
+        SurfaceType.Texture -> io.github.yuroyami.kitecanvas.surface.SurfaceKind.Texture
+    }

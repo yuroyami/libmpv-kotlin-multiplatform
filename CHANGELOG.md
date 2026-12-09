@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `MpvView` hosts its surface in a KiteCanvas `KiteSurfaceView` (`kitecanvas-surface` 0.2.0, Kotlin only). Its `SurfaceView` now asks for 8-bit colour (RGBX 8888), where the platform default is 16-bit. The opt-in `SurfaceHandshake` is replaced by `MpvSurfaceClient`, which `MpvView` and `MpvSurface` share. (yuroyami/KiteCanvas#35)
 - The library is renamed to libmpv-kotlin-multiplatform. Update the dependency lines, the imports, and any list of library files:
 
   | Before | After |
