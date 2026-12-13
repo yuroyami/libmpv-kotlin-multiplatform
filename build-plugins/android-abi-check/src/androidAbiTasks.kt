@@ -41,6 +41,8 @@ fun dumpAndroidAbi(
         .toList()
     val dump = StringBuilder()
     tools.printJvmDump(dump, classFiles, AbiFilters.EMPTY)
+    // Every published module has a public API; an empty dump means the classes were not found, not "no API" (#98).
+    check(dump.isNotBlank()) { "The Android dump of $moduleName is empty: no public class was found in $classes." }
     dumpFile.createParentDirectories().writeText(dump)
 }
 
@@ -52,8 +54,8 @@ fun checkAndroidAbi(
     // The committed dump is a baseline: reading it must not make `update` run first.
     @Input(inferTaskDependency = false) committedDump: Path,
 ) {
-    check(committedDump.exists()) {
-        "No ABI dump at $committedDump. Run `./kotlin do updateAndroidAbi -m $moduleName` to create it."
+    check(committedDump.exists() && committedDump.readText().isNotBlank()) {
+        "No ABI dump at $committedDump, or an empty one. Run `./kotlin do updateAndroidAbi -m $moduleName` to create it."
     }
     if (committedDump.readText().lines() == builtDump.readText().lines()) return
     val diff = tools.filesDiff(committedDump.toFile(), builtDump.toFile())
