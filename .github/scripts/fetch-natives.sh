@@ -9,6 +9,8 @@
 #
 # LIBMPV_KMP_NATIVES_BASE overrides where the files come from; a file:// URL works, which is how
 # CI feeds its own artifacts through the same path as a release.
+# Each ABI's archive must hold libmpv.so and libmpv_kmp_render.so. LIBMPV_KMP_CORE_ONLY=1 accepts an archive
+# without the canvas library, and then removes the one already installed for that ABI.
 set -euo pipefail
 
 tag="${1:?release tag, e.g. v0.1.0}"
@@ -45,16 +47,23 @@ fi
 for abi in "${abis[@]}"; do
   asset="libmpv-kmp-natives-$abi.zip"
   fetch "$asset"
+  unpacked="$work/$abi.unpacked/$abi"
   mkdir -p "$work/$abi.unpacked"
   unzip -q "$work/$asset" -d "$work/$abi.unpacked"
-  rm -rf "libmpv-kmp-native/native-libs/$abi"
-  mkdir -p libmpv-kmp-native/native-libs
-  mv "$work/$abi.unpacked/$abi" "libmpv-kmp-native/native-libs/$abi"
-  test -f "libmpv-kmp-native/native-libs/$abi/libmpv.so"
-  # The render library publishes from libmpv-kmp-canvas, not from the core module.
-  if [ -f "libmpv-kmp-native/native-libs/$abi/libmpv_kmp_render.so" ]; then
-    mkdir -p "libmpv-kmp-canvas/native-libs/$abi"
-    mv "libmpv-kmp-native/native-libs/$abi/libmpv_kmp_render.so" "libmpv-kmp-canvas/native-libs/$abi/"
+  # Check the whole archive before anything is replaced, so a bad one leaves the installed libraries alone.
+  [ -f "$unpacked/libmpv.so" ] || { echo "$asset has no $abi/libmpv.so" >&2; exit 1; }
+  if [ ! -f "$unpacked/libmpv_kmp_render.so" ] && [ "${LIBMPV_KMP_CORE_ONLY:-}" != 1 ]; then
+    echo "$asset has no $abi/libmpv_kmp_render.so. Set LIBMPV_KMP_CORE_ONLY=1 to install the core alone and remove the canvas library." >&2
+    exit 1
   fi
+  rm -rf "libmpv-kmp-native/native-libs/$abi"
+  mkdir -p libmpv-kmp-native/native-libs "libmpv-kmp-canvas/native-libs/$abi"
+  # The render library publishes from libmpv-kmp-canvas, not from the core module. It always comes from the same
+  # archive as the core: one from an older fetch would not match the libmpv.so it links.
+  rm -f "libmpv-kmp-canvas/native-libs/$abi/libmpv_kmp_render.so"
+  if [ -f "$unpacked/libmpv_kmp_render.so" ]; then
+    mv "$unpacked/libmpv_kmp_render.so" "libmpv-kmp-canvas/native-libs/$abi/"
+  fi
+  mv "$unpacked" "libmpv-kmp-native/native-libs/$abi"
   echo "fetched $abi: $(ls "libmpv-kmp-native/native-libs/$abi" | wc -l | tr -d ' ') files"
 done
