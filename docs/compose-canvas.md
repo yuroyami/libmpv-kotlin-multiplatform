@@ -98,17 +98,21 @@ what the renderer and mpv report, one line a second.
 
 ## The pixel path
 
-Outside Android, and on Android when the GPU path cannot start, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame, renders it into a byte array in the byte order of the platform's `LiveImage` (BGRA outside Android, RGBA on Android), and writes the array into a `LiveImage`. `MpvCanvas` draws the image of the last frame.
+Outside Android, and on Android when the GPU path cannot start, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame and renders it straight into the frame buffer of a `LiveImage`, in the byte order of that buffer (BGRA outside Android, RGBA on Android). `MpvCanvas` draws the image of the last frame.
+
+When the video size changes, the renderer makes a new `LiveImage` and closes the old one two draws later, so its memory does not wait for the garbage collector. While the canvas is off screen, the renderer takes each new frame from mpv without rendering it, and renders the current frame again when the canvas comes back.
 
 Every step runs on the CPU. On a MacBook Air M2, on the desktop JVM, one frame of a 1920x1080 4:2:0 file costs:
 
 | Step | Time per frame |
 |---|---|
 | mpv's software renderer draws the frame | 15 to 17 ms |
-| `LiveImage.write` takes the pixels | 1.3 to 1.6 ms |
+| `LiveImage.write` takes the pixels (before 0.4.0) | 1.3 to 1.6 ms |
 | `LiveImage.bitmap` hands the frame to Compose | 0.2 to 0.4 ms |
 
 That is about 17 ms per frame, so a 1080p30 file plays on that Mac with time to spare, and 1080p60 does not. Use the pixel path for video that Compose has to transform, not for a full-screen player.
+
+From 0.4.0 mpv renders into the frame buffer of the image, so the renderer has no array of its own and saves one frame of memory. It saves no measurable time on the JVM: with a flat-colour 1920x1080 clip on the same Mac, rendering and showing a frame took 5.06 ms the old way and 5.09 ms the new way (median of 60 frames each, measured in turn).
 
 Most of the time is mpv's software renderer, which scales the chroma and converts YUV to RGB on the CPU. A flat-colour 4:4:4 clip of the same size renders in about 6 ms.
 

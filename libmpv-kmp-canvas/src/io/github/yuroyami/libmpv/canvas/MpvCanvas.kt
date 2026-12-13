@@ -8,7 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.yuroyami.libmpv.Mpv
@@ -45,22 +48,29 @@ public fun MpvCanvas(
     filterQuality: FilterQuality = FilterQuality.Low,
 ) {
     ReleaseRendererFrames(renderer)
+    // Off screen, or at a size of 0, the renderer skips frames instead of rendering them.
+    val tracked = modifier
+        .onVisibilityChanged { renderer.setVisible(it) }
+        .onSizeChanged { renderer.requestSize(it.width, it.height) }
     // A layer of its own, so each new frame re-records this drawing only, not everything that shares the parent's layer.
-    Canvas(modifier.onSizeChanged { renderer.requestSize(it.width, it.height) }.graphicsLayer()) {
+    Canvas(tracked.graphicsLayer()) {
         renderer.frameNumber.value // read so this draw runs once per published frame
-        val frame = renderer.currentFrame() ?: return@Canvas
-        // Fit inside and centre. A frame at the canvas size, as on Android, fills the canvas.
-        val scale = min(size.width / frame.width, size.height / frame.height)
-        val width = (frame.width * scale).roundToInt()
-        val height = (frame.height * scale).roundToInt()
-        if (width < size.width.roundToInt() || height < size.height.roundToInt()) drawRect(Color.Black)
-        drawImage(
-            frame,
-            dstOffset = IntOffset(((size.width - width) / 2).roundToInt(), ((size.height - height) / 2).roundToInt()),
-            dstSize = IntSize(width, height),
-            filterQuality = filterQuality,
-        )
+        renderer.drawFrame { frame -> drawFitted(frame, filterQuality) }
     }
+}
+
+// Fit inside and centre. A frame at the canvas size, as on Android, fills the canvas.
+private fun DrawScope.drawFitted(frame: ImageBitmap, filterQuality: FilterQuality) {
+    val scale = min(size.width / frame.width, size.height / frame.height)
+    val width = (frame.width * scale).roundToInt()
+    val height = (frame.height * scale).roundToInt()
+    if (width < size.width.roundToInt() || height < size.height.roundToInt()) drawRect(Color.Black)
+    drawImage(
+        frame,
+        dstOffset = IntOffset(((size.width - width) / 2).roundToInt(), ((size.height - height) / 2).roundToInt()),
+        dstSize = IntSize(width, height),
+        filterQuality = filterQuality,
+    )
 }
 
 /** Frees the GPU buffers of [renderer] once the UI renderer has finished the draws that showed them. Android only. */

@@ -32,6 +32,8 @@ public actual class MpvRenderer internal constructor(
     public actual val stats: StateFlow<MpvRendererStats> get() = frames.stats
     public actual fun requestSize(width: Int, height: Int): Unit = frames.requestSize(width, height)
     public actual fun currentFrame(): ImageBitmap? = frames.currentFrame()
+    internal actual fun drawFrame(draw: (ImageBitmap) -> Unit): Unit = frames.drawFrame(draw)
+    internal actual fun setVisible(visible: Boolean): Unit = frames.setVisible(visible)
     actual override fun close(): Unit = frames.close()
 }
 

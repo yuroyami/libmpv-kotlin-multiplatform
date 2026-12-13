@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `MpvCanvas` stops rendering while it is off screen. The renderer takes each new frame from mpv without drawing it, and draws the current frame again when the canvas comes back. `MpvRendererStats.framesSkipped` counts the skipped frames. (#131)
+- The pixel path of `MpvCanvas` (the desktop JVM, macOS, iOS, and the Android fallback) renders each frame straight into the frame buffer of its `LiveImage`, which saves one frame of memory per renderer. When the video size changes, the replaced `LiveImage` is closed two draws later instead of waiting for the garbage collector. (#192, #193)
 - On Android, `MpvCanvas` renders into the buffers of a KiteCanvas `GpuImage` (`kitecanvas-surface-compose` 0.2.2), which owns the EGL context, the buffers and the GL thread. `libmpv_kmp_render.so` now holds only mpv's render calls. The public API does not change. API 29 and 30 now copy each frame into CPU memory, as API 26 to 28 did: from API 31 a buffer is reused only after the window's frame metrics prove that the UI renderer has finished reading it. (yuroyami/KiteCanvas#90)
 - `MpvView` hosts its surface in a KiteCanvas `KiteSurfaceView` (`kitecanvas-surface` 0.2.0, Kotlin only). Its `SurfaceView` now asks for 8-bit colour (RGBX 8888), where the platform default is 16-bit. The opt-in `SurfaceHandshake` is replaced by `MpvSurfaceClient`, which `MpvView` and `MpvSurface` share. (yuroyami/KiteCanvas#35)
 - The library is renamed to libmpv-kotlin-multiplatform. Update the dependency lines, the imports, and any list of library files:

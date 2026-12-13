@@ -3,9 +3,6 @@ package io.github.yuroyami.libmpv.canvas
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.graphics.ImageBitmap
-import io.github.yuroyami.kitecanvas.pixels.AlphaKind
-import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
-import io.github.yuroyami.kitecanvas.pixels.PixelLayout
 import io.github.yuroyami.kitecanvas.pixels.compose.LiveImage
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.MpvException
@@ -13,7 +10,11 @@ import io.github.yuroyami.libmpv.MpvRenderContext
 import io.github.yuroyami.libmpv.MpvResult
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.DisposableHandle
@@ -24,7 +25,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 
-/** Pixel frames: mpv's software renderer at the video size, into a KiteCanvas `LiveImage`. */
+/**
+ * Pixel frames: mpv's software renderer at the video size, straight into the frame buffer of a KiteCanvas `LiveImage`.
+ *
+ * A new video size makes a new image. The replaced image is closed two draws later, so no draw that the UI still
+ * records or replays uses it. The draws and the swap of the image take one lock, so [close] never frees an image
+ * that a draw holds.
+ */
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class, ExperimentalAtomicApi::class)
 internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
     private val frameNumberState = mutableLongStateOf(0L)
@@ -38,8 +45,22 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
     private val loop: Job
     private val beforeClose: DisposableHandle
 
-    /** The image of the newest frame. The render thread replaces it when the video size changes. */
-    @Volatile private var image: LiveImage? = null
+    // Guards image, replaced and unused. The render thread swaps the image, and the draws read it.
+    private val lock = SynchronizedObject()
+    private var image: LiveImage? = null
+    // Replaced since the last draw: the frame that the UI shows now may still use them.
+    private var replaced = ArrayList<LiveImage>()
+    // Replaced before the last draw: closed at the next draw.
+    private var unused = ArrayList<LiveImage>()
+
+    /** False while the canvas is off screen: new frames are skipped, not rendered. */
+    @Volatile private var visible = true
+    /** Render the current frame again although mpv has no new one: the canvas came back on screen. */
+    @Volatile private var redraw = false
+
+    /** The images made and closed so far, for the tests. */
+    internal val imagesMade = AtomicInt(0)
+    internal val imagesClosed = AtomicInt(0)
 
     init {
         check(!mpv.isClosed) { "this Mpv is closed" }
@@ -66,7 +87,37 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
         // Frames keep the size of the video, and the canvas scales them.
     }
 
-    override fun currentFrame(): ImageBitmap? = image?.bitmap
+    override fun setVisible(visible: Boolean) {
+        if (this.visible == visible) return
+        this.visible = visible
+        if (visible) {
+            redraw = true
+            context.wakeUp()
+        }
+    }
+
+    override fun currentFrame(): ImageBitmap? = synchronized(lock) { nextDraw() }
+
+    override fun drawFrame(draw: (ImageBitmap) -> Unit) {
+        synchronized(lock) { nextDraw()?.let(draw) }
+    }
+
+    // Under the lock. Each draw closes the images that no draw has used since the one before it.
+    private fun nextDraw(): ImageBitmap? {
+        if (unused.isNotEmpty()) {
+            unused.forEach(::closeImage)
+            unused.clear()
+        }
+        val swap = unused
+        unused = replaced
+        replaced = swap
+        return image?.bitmap
+    }
+
+    private fun closeImage(image: LiveImage) {
+        image.close()
+        imagesClosed.incrementAndFetch()
+    }
 
     override fun close() {
         val first = closed.compareAndSet(false, true)
@@ -78,32 +129,66 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
         // A second caller waits too: Mpv.close() must not destroy the core before the loop has stopped.
         // An interrupt must not end this wait, or the core is destroyed under the loop and its thread leaks.
         runBlockingUninterruptibly { loop.join() }
-        if (first) dispatcher.close()
+        if (first) {
+            dispatcher.close()
+            // No draw runs while the lock is held, and the next one finds no image.
+            synchronized(lock) {
+                (replaced + unused + listOfNotNull(image)).forEach(::closeImage)
+                replaced.clear()
+                unused.clear()
+                image = null
+            }
+        }
     }
 
     private fun renderLoop() {
-        var target: PixelBuffer? = null
         try {
             // Mpv.close() closes the context before this renderer, so the loop ends on either.
             while (!closed.load() && !context.isClosed) {
-                if (!context.waitForFrame(timeoutMillis = 100)) continue
-                val width = mpv.getString("dwidth")?.toIntOrNull() ?: 0
-                val height = mpv.getString("dheight")?.toIntOrNull() ?: 0
-                if (width <= 0 || height <= 0) {
-                    // render.h wants a render call for every new frame; with no video size yet, skip it, or mpv stalls.
+                val fresh = context.waitForFrame(timeoutMillis = 100)
+                if (!fresh && !redraw) continue
+                if (fresh && !visible) {
+                    // Off screen: take the frame without the cost of drawing it.
                     context.skipFrame()
                     statsFlow.value = statsFlow.value.copy(framesSkipped = statsFlow.value.framesSkipped + 1)
                     continue
                 }
-                if (target == null || target.width != width || target.height != height) {
-                    target = PixelBuffer.ofBytes(ByteArray(width * height * 4), width, height, PIXEL_FRAME_LAYOUT, AlphaKind.Opaque)
-                    image = LiveImage(width, height, opaque = true)
+                redraw = false
+                val width = mpv.getString("dwidth")?.toIntOrNull() ?: 0
+                val height = mpv.getString("dheight")?.toIntOrNull() ?: 0
+                if (width <= 0 || height <= 0) {
+                    // render.h wants a render call for every new frame; with no video size yet, skip it, or mpv stalls.
+                    if (fresh) {
+                        context.skipFrame()
+                        statsFlow.value = statsFlow.value.copy(framesSkipped = statsFlow.value.framesSkipped + 1)
+                    }
+                    continue
                 }
-                when (val frame = context.render(target)) {
-                    is MpvResult.Ok -> image?.write(frame.value)
-                    is MpvResult.Fail -> error("mpv could not render a ${width}x$height frame: ${frame.error}")
+                val current = synchronized(lock) { image }
+                val target = if (current != null && current.width == width && current.height == height) {
+                    current
+                } else {
+                    imagesMade.incrementAndFetch()
+                    LiveImage(width, height, opaque = true)
                 }
-                context.reportSwap()
+                // mpv renders into the frame buffer of the image, in its byte order, so the frame is not copied again.
+                try {
+                    target.write { pixels ->
+                        val frame = context.render(pixels)
+                        if (frame is MpvResult.Fail) error("mpv could not render a ${width}x$height frame: ${frame.error}")
+                    }
+                } catch (e: Throwable) {
+                    // No draw has seen a new image yet, so it can go at once.
+                    if (target !== current) closeImage(target)
+                    throw e
+                }
+                if (target !== current) {
+                    synchronized(lock) {
+                        current?.let(replaced::add)
+                        image = target
+                    }
+                }
+                if (fresh) context.reportSwap()
                 frameNumberState.longValue += 1
                 statsFlow.value = statsFlow.value.copy(framesRendered = frameNumberState.longValue, width = width, height = height)
             }
@@ -112,8 +197,4 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
             if (!closed.load()) statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.simpleName)
         }
     }
-
 }
-
-/** The byte order of the frame buffer of a LiveImage on this platform, so LiveImage.write copies without converting. */
-internal expect val PIXEL_FRAME_LAYOUT: PixelLayout

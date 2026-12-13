@@ -24,6 +24,8 @@ apply:
 # artifacts do not bring components-resources (see compose.module-template.yaml).
 dependencies:
   - //libmpv-kmp: exported
+  # The lock between the draws and the render thread of the pixel path. libmpv-kmp already depends on it.
+  - $libs.kotlinx.atomicfu
   - $libs.compose.mp.runtime
   - $libs.compose.mp.ui
   - $libs.compose.mp.foundation

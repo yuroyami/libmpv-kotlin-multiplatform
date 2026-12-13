@@ -43,6 +43,9 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
     /** Draw the current frame again although mpv has no new one: the target changed. */
     @Volatile private var redraw = false
 
+    /** False while the canvas is off screen: new frames are skipped, not rendered. */
+    @Volatile private var visible = true
+
     // Set and read on the GL thread only.
     private var handle = 0L
     private var maxSize = 0
@@ -94,6 +97,16 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
         }
         // A first size equal to the start size changes nothing in the image, so ask for the frame here.
         if (first) {
+            redraw = true
+            image.requestFrame()
+        }
+    }
+
+    override fun setVisible(visible: Boolean) {
+        if (this.visible == visible) return
+        this.visible = visible
+        // Back on screen: draw the current frame now, not at the next one mpv sends.
+        if (visible && !closed.get()) {
             redraw = true
             image.requestFrame()
         }
@@ -157,8 +170,9 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
             if (native == 0L) return false
             try {
                 val newFrame = MpvRenderNative.update(native) and MpvRenderNative.UPDATE_FRAME != 0
-                if (width == 0) {
-                    // render.h wants a render call for every new frame; with nowhere to draw yet, skip it, or mpv stalls.
+                if (width == 0 || !visible) {
+                    // render.h wants a render call for every new frame. With nowhere to draw yet, or off screen, skip
+                    // it, or mpv stalls.
                     if (newFrame) {
                         MpvRenderNative.skip(native)
                         skipped++

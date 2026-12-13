@@ -58,6 +58,12 @@ public expect class MpvRenderer(mpv: Mpv) : AutoCloseable {
      */
     public fun currentFrame(): ImageBitmap?
 
+    /** Draws the newest frame with [draw]; the frame stays valid until [draw] returns. For [MpvCanvas]. */
+    internal fun drawFrame(draw: (ImageBitmap) -> Unit)
+
+    /** Off screen, the renderer takes each new frame from mpv without rendering it. For [MpvCanvas]. */
+    internal fun setVisible(visible: Boolean)
+
     /** Stops the render thread and frees the render context. Every call returns only once that is done. */
     override fun close()
 }

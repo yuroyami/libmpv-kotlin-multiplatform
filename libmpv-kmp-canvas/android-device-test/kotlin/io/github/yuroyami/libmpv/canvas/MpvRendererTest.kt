@@ -164,6 +164,37 @@ class MpvRendererTest {
         }
     }
 
+    /** Off screen, new frames are skipped and none rendered, and mpv never waits on the render call (#131). */
+    @Test
+    fun anOffScreenCanvasSkipsFramesWithoutStallingMpv(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val mpv = Mpv.create(context)
+        MpvOptions.forCanvas().copy(ao = "null", hwdec = HwdecMode.No, keepOpen = KeepOpenMode.No).applyTo(mpv)
+        mpv.initialize().getOrThrow()
+        mpv.requestLogMessages(MpvLogLevel.Verbose).getOrThrow()
+        val renderer = MpvRenderer(mpv)
+        try {
+            renderer.requestSize(320, 240)
+            renderer.setVisible(false)
+            var stall: String? = null
+            val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+                stall = mpv.logs.first { "not being called or stuck" in it.text }.text
+            }
+            val ended = async(start = CoroutineStart.UNDISPATCHED) { mpv.events.first { it is MpvEvent.EndFile } }
+            mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
+            withTimeoutOrNull(30_000) { ended.await() } ?: fail("the file never ended")
+            watcher.cancel()
+            assertNull(stall, "mpv waited on the render call while the canvas was off screen")
+            val stats = renderer.stats.value
+            // The first size can draw one frame before the canvas leaves the screen.
+            assertTrue(stats.framesRendered <= 1, "rendered ${stats.framesRendered} frames off screen")
+            assertTrue(stats.framesSkipped >= VIDEO_FRAMES - 1, "skipped only ${stats.framesSkipped} frames")
+        } finally {
+            renderer.close()
+            mpv.close()
+        }
+    }
+
     @Test
     fun aClosedCoreIsRefused() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
