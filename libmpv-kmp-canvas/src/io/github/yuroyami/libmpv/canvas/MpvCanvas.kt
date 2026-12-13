@@ -2,7 +2,7 @@ package io.github.yuroyami.libmpv.canvas
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,12 +21,17 @@ import kotlin.math.roundToInt
 /**
  * One renderer for the life of the composition. Start the [mpv] without a window context, as
  * `MpvOptions.forCanvas()` does on Android; the renderer switches `vo` to `libmpv` once its render context exists.
+ * The renderer closes when the composition forgets it, and also when Compose abandons the composition before it
+ * commits.
  */
 @Composable
-public fun rememberMpvRenderer(mpv: Mpv): MpvRenderer {
-    val renderer = remember(mpv) { MpvRenderer(mpv) }
-    DisposableEffect(renderer) { onDispose { renderer.close() } }
-    return renderer
+public fun rememberMpvRenderer(mpv: Mpv): MpvRenderer = remember(mpv) { RememberedRenderer(MpvRenderer(mpv)) }.renderer
+
+/** A DisposableEffect never runs for an abandoned composition; a RememberObserver hears about it (#91). */
+private class RememberedRenderer(val renderer: MpvRenderer) : RememberObserver {
+    override fun onRemembered() = Unit
+    override fun onForgotten() = renderer.close()
+    override fun onAbandoned() = renderer.close()
 }
 
 /**

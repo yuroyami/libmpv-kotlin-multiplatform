@@ -38,7 +38,7 @@ val mpv = rememberMpv(options)
 MpvSurface(mpv, options, Modifier.fillMaxSize())
 ```
 
-`MpvSurface(mpv, options)` takes `vo` and `surfaceType` from the options that started the core. The other overload takes both as arguments. A change of `vo` makes a new surface, and the core attaches it with the new output.
+`rememberMpv` starts the core on the main thread. `rememberMpvStartup(options)` starts it on a background thread and answers `MpvStartup.Starting`, then `Ready(mpv)` or `Failed(cause)`; show the surface once it is `Ready`. `MpvSurface(mpv, options)` takes `vo` and `surfaceType` from the options that started the core. The other overload takes both as arguments. A change of `vo` makes a new surface, and the core attaches it with the new output.
 
 `MpvSurface` uses Compose Foundation's own surface composables, so there is no `AndroidView` in between: `SurfaceType.Surface` is `AndroidExternalSurface`, `SurfaceType.Texture` is `AndroidEmbeddedExternalSurface`. `zOrder` applies to the first only, because a TextureView's place in the tree is its z-order; `isOpaque` applies to both.
 

@@ -2,6 +2,29 @@ public final class io/github/yuroyami/libmpv/compose/MpvPlayerKt {
 	public static final fun MpvPlayer (Landroidx/compose/ui/Modifier;Lio/github/yuroyami/libmpv/view/MpvOptions;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
+public abstract interface class io/github/yuroyami/libmpv/compose/MpvStartup {
+}
+
+public final class io/github/yuroyami/libmpv/compose/MpvStartup$Failed : io/github/yuroyami/libmpv/compose/MpvStartup {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Throwable;)V
+	public final fun getCause ()Ljava/lang/Throwable;
+}
+
+public final class io/github/yuroyami/libmpv/compose/MpvStartup$Ready : io/github/yuroyami/libmpv/compose/MpvStartup {
+	public static final field $stable I
+	public fun <init> (Lio/github/yuroyami/libmpv/Mpv;)V
+	public final fun getMpv ()Lio/github/yuroyami/libmpv/Mpv;
+}
+
+public final class io/github/yuroyami/libmpv/compose/MpvStartup$Starting : io/github/yuroyami/libmpv/compose/MpvStartup {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/yuroyami/libmpv/compose/MpvStartup$Starting;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/libmpv/compose/MpvSurfaceKt {
 	public static final fun MpvSurface-Buj19w4 (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/view/MpvOptions;Landroidx/compose/ui/Modifier;ZILandroidx/compose/runtime/Composer;II)V
 	public static final synthetic fun MpvSurface-OfvnV4Q (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/libmpv/view/SurfaceType;Ljava/lang/String;ZILandroidx/compose/runtime/Composer;II)V
@@ -10,5 +33,9 @@ public final class io/github/yuroyami/libmpv/compose/MpvSurfaceKt {
 
 public final class io/github/yuroyami/libmpv/compose/RememberMpvKt {
 	public static final fun rememberMpv (Lio/github/yuroyami/libmpv/view/MpvOptions;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/libmpv/Mpv;
+}
+
+public final class io/github/yuroyami/libmpv/compose/RememberMpvStartupKt {
+	public static final fun rememberMpvStartup (Lio/github/yuroyami/libmpv/view/MpvOptions;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/libmpv/compose/MpvStartup;
 }
 
