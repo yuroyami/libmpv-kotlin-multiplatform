@@ -170,7 +170,8 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
             if (native == 0L) return false
             try {
                 val newFrame = MpvRenderNative.update(native) and MpvRenderNative.UPDATE_FRAME != 0
-                if (width == 0 || !visible) {
+                // After a failure, frames are only handed back until close() frees the context.
+                if (width == 0 || !visible || statsFlow.value.failure != null) {
                     // render.h wants a render call for every new frame. With nowhere to draw yet, or off screen, skip
                     // it, or mpv stalls.
                     if (newFrame) {
@@ -188,8 +189,12 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
                 publishStats(surface)
                 return true
             } catch (e: Throwable) {
-                // A failed step stops this renderer rather than the app.
-                statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.java.simpleName)
+                // A failed step stops this renderer rather than the app. close() must not run on the GL thread, which
+                // it waits for, and it sets vo=null before the context goes, so the core keeps its video track (#93).
+                if (statsFlow.value.failure == null) {
+                    statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.java.simpleName)
+                    main.post { close() }
+                }
                 return false
             }
         }

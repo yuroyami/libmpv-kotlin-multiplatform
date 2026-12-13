@@ -48,7 +48,8 @@ public expect class MpvRenderer(mpv: Mpv) : AutoCloseable {
 
     /**
      * Asks for frames of this size. On Android the current frame is drawn again at the new size, also while paused.
-     * Elsewhere frames keep the size of the video, and the canvas scales them, so the call changes nothing.
+     * A width or a height of 0 or less keeps the current size, and frames keep flowing. Elsewhere frames keep the
+     * size of the video, and the canvas scales them, so the call changes nothing.
      */
     public fun requestSize(width: Int, height: Int)
 

@@ -164,6 +164,39 @@ class MpvRendererTest {
         }
     }
 
+    /** A size of 0 in either direction keeps the last size, so mpv never waits on the render call (#92). */
+    @Test
+    fun aZeroSizeDuringPlaybackDoesNotStallMpv(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val mpv = Mpv.create(context)
+        MpvOptions.forCanvas().copy(ao = "null", hwdec = HwdecMode.No, extra = mapOf("loop-file" to "inf")).applyTo(mpv)
+        mpv.initialize().getOrThrow()
+        mpv.requestLogMessages(MpvLogLevel.Verbose).getOrThrow()
+        val renderer = MpvRenderer(mpv)
+        try {
+            var stall: String? = null
+            val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+                stall = mpv.logs.first { "not being called or stuck" in it.text }.text
+            }
+            renderer.requestSize(320, 240)
+            mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
+            withTimeoutOrNull(30_000) { renderer.stats.first { it.framesRendered >= VIDEO_FRAMES } } ?: fail("no video")
+            for ((w, h) in listOf(320 to 0, 0 to 240, 0 to 0, -1 to -1)) {
+                renderer.requestSize(w, h)
+                delay(300)
+            }
+            val before = renderer.stats.value.framesRendered
+            renderer.requestSize(320, 240)
+            withTimeoutOrNull(30_000) { renderer.stats.first { it.framesRendered >= before + VIDEO_FRAMES } } ?: fail("frames did not resume")
+            assertEquals(320, renderer.stats.value.width)
+            watcher.cancel()
+            assertNull(stall, "mpv waited on the render call")
+        } finally {
+            renderer.close()
+            mpv.close()
+        }
+    }
+
     /** Off screen, new frames are skipped and none rendered, and mpv never waits on the render call (#131). */
     @Test
     fun anOffScreenCanvasSkipsFramesWithoutStallingMpv(): Unit = runBlocking {
@@ -220,6 +253,35 @@ class MpvRendererTest {
             assertNotNull(stopped.failure)
         } finally {
             renderer.close()
+            mpv.close()
+        }
+    }
+
+    /** A failure during playback stops the renderer the way close() does: the core keeps its video track (#93). */
+    @Test
+    fun aFailureDuringPlaybackKeepsTheVideoTrackForTheNextRenderer(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val mpv = Mpv.create(context)
+        MpvOptions.forCanvas().copy(ao = "null", hwdec = HwdecMode.No, extra = mapOf("loop-file" to "inf")).applyTo(mpv)
+        mpv.initialize().getOrThrow()
+        val first = MpvRenderer(mpv)
+        try {
+            first.requestSize(320, 240)
+            mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
+            withTimeoutOrNull(30_000) { first.stats.first { it.framesRendered >= VIDEO_FRAMES } } ?: fail("the first renderer drew no video")
+            first.requestSize(1_000_000, 1_000_000)
+            withTimeoutOrNull(10_000) { first.stats.first { it.failure != null } } ?: fail("the renderer reported no failure")
+            first.close()
+            assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "the failure dropped the video track")
+            val second = MpvRenderer(mpv)
+            try {
+                second.requestSize(320, 240)
+                withTimeoutOrNull(30_000) { second.stats.first { it.framesRendered >= VIDEO_FRAMES } } ?: fail("the next renderer drew no video")
+            } finally {
+                second.close()
+            }
+        } finally {
+            first.close()
             mpv.close()
         }
     }
