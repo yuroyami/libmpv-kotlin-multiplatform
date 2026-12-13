@@ -3,6 +3,7 @@ public final class io/github/yuroyami/libmpv/compose/MpvPlayerKt {
 }
 
 public final class io/github/yuroyami/libmpv/compose/MpvSurfaceKt {
+	public static final fun MpvSurface-Buj19w4 (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/view/MpvOptions;Landroidx/compose/ui/Modifier;ZILandroidx/compose/runtime/Composer;II)V
 	public static final synthetic fun MpvSurface-OfvnV4Q (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/libmpv/view/SurfaceType;Ljava/lang/String;ZILandroidx/compose/runtime/Composer;II)V
 	public static final fun MpvSurface-_q5UN-c (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/libmpv/view/SurfaceType;Ljava/lang/String;ZILandroidx/compose/runtime/Composer;II)V
 }

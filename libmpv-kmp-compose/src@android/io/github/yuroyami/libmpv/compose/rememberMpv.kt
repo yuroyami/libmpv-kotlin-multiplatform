@@ -14,6 +14,8 @@ import io.github.yuroyami.libmpv.view.closeInBackground
 /**
  * One initialised core for the life of the composition. It closes on a thread of its own when the
  * composition forgets it, and also when Compose abandons the composition before it commits.
+ * [options] are read once, when the core starts; a later change does not reach it. Give the same
+ * options to `MpvSurface(mpv, options)`, so the surface uses their `vo` and `surfaceType`.
  */
 @Composable
 public fun rememberMpv(options: MpvOptions = MpvOptions()): Mpv {

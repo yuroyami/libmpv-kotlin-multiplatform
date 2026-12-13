@@ -33,9 +33,12 @@ view.playFile(url)
 ## In Compose
 
 ```kotlin
-val mpv = rememberMpv(MpvOptions())
-MpvSurface(mpv, Modifier.fillMaxSize(), surfaceType = SurfaceType.Texture)
+val options = MpvOptions(surfaceType = SurfaceType.Texture)
+val mpv = rememberMpv(options)
+MpvSurface(mpv, options, Modifier.fillMaxSize())
 ```
+
+`MpvSurface(mpv, options)` takes `vo` and `surfaceType` from the options that started the core. The other overload takes both as arguments. A change of `vo` makes a new surface, and the core attaches it with the new output.
 
 `MpvSurface` uses Compose Foundation's own surface composables, so there is no `AndroidView` in between: `SurfaceType.Surface` is `AndroidExternalSurface`, `SurfaceType.Texture` is `AndroidEmbeddedExternalSurface`. `zOrder` applies to the first only, because a TextureView's place in the tree is its z-order; `isOpaque` applies to both.
 
