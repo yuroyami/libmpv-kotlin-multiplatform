@@ -20,6 +20,9 @@ import io.github.yuroyami.libmpv.detachSurface
  * The calls run in order on a thread of this client, because a core that stops answering would hold the
  * main thread in each of them. [onSurfaceGone] waits for the detach, but at most [GONE_TIMEOUT_MS]: the
  * host must stop drawing before it returns, and a core that does not answer in that time draws nothing.
+ *
+ * On API 30 and later the client also asks Android for a display rate that suits the `container-fps` of the
+ * file, with `Surface.setFrameRate`, and clears the request when the surface goes.
  */
 @InternalLibmpvKmpApi
 public class MpvSurfaceClient(
@@ -32,7 +35,10 @@ public class MpvSurfaceClient(
         Log.e("libmpv-kmp", "a surface call to mpv failed", e)
     }
 
+    private val frameRate = FrameRateHint(mpv)
+
     override fun onSurfaceReady(surface: Surface, widthPx: Int, heightPx: Int) {
+        if (!mpv.isClosed) frameRate.start(surface)
         calls.post {
             ifOpen {
                 mpv.attachSurface(surface, vo.value)
@@ -49,6 +55,7 @@ public class MpvSurfaceClient(
 
     // detachSurface sets vo to null before it returns, so mpv stops drawing before the host releases the surface.
     override fun onSurfaceGone(surface: Surface) {
+        frameRate.stop(surface)
         val detached = calls.runWithin(GONE_TIMEOUT_MS) {
             ifOpen { if (mpv.attachedSurface === surface) mpv.detachSurface() }
         }
