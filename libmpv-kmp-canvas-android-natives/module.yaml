@@ -20,3 +20,5 @@ plugins:
     files: [ libmpv_kmp_render.so ]
     # AHardwareBuffer and libnativewindow start at API 26.
     minApi: 26
+    jniLib: libmpv_kmp_render.so
+    jniSources: [ ../libmpv-kmp-canvas/src@android/io/github/yuroyami/libmpv/canvas/MpvRenderNative.kt ]

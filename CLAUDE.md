@@ -22,7 +22,8 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - The Kotlin package and the JNI library name are hardcoded in C: `mpv_kmp.cpp`'s `FN` macro builds
   the `Java_io_github_yuroyami_libmpv_jni_MpvNative_` symbol prefix, and `stream_cb.cpp` looks up
   `MpvStreamProvider` and `MpvStream` by name. Renaming the Kotlin package alone loads a library
-  that crashes at the first call; `checkAndroidNatives` looks for one exported symbol to catch it.
+  that crashes at the first call; `checkAndroidNatives` reads `.dynsym` and wants every `external fun` of
+  the binding and the canvas exported.
 - On Android, `MpvNative` loads the native libraries in its static initialiser, so an Android host
   test cannot touch it, nor `Mpv` and `MPVLib` above it. Anything that reaches an Android core is a
   device test. The core tests in `test@core` reach a real core on the JVM and macOS instead.

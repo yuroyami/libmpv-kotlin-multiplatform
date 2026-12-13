@@ -10,7 +10,8 @@ tasks:
       nativeLibsDir: ${project.rootDir}/${pluginSettings.nativeLibsDir}
       files: ${pluginSettings.files}
       minApi: ${pluginSettings.minApi}
-      probeSymbol: ${pluginSettings.probeSymbol}
+      jniLib: ${pluginSettings.jniLib}
+      jniSources: ${pluginSettings.jniSources}
       libcxxMarker: ${pluginSettings.libcxxMarker}
 
 # AGP unpacks lib/<abi>/ of a jar dependency into the APK's native libraries.

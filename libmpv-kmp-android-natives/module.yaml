@@ -30,7 +30,10 @@ plugins:
       - libmpv_kmp_jni.so
       - libc++_shared.so
     minApi: 21
-    # Its presence proves that the C side was compiled for this Kotlin package.
-    probeSymbol: Java_io_github_yuroyami_libmpv_jni_MpvNative_create
+    # Every external fun of the binding must be exported, under the name of its Kotlin package and class.
+    jniLib: libmpv_kmp_jni.so
+    jniSources:
+      - ../libmpv-kmp-native/src@jvmAndAndroid/io/github/yuroyami/libmpv/jni/MpvNative.jvmAndAndroid.kt
+      - ../libmpv-kmp-native/src@android/io/github/yuroyami/libmpv/jni/MpvAndroidNative.kt
     # The libc++ of NDK r29 and newer has __from_chars_floating_point. An older one crashes libmpv at load.
     libcxxMarker: from_chars_floating

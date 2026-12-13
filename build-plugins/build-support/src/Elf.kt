@@ -10,6 +10,10 @@ object Elf {
     private const val PT_LOAD = 1L
     private const val PT_NOTE = 4L
     private const val NT_ANDROID_TYPE_IDENT = 1
+    private const val SHT_DYNSYM = 11L
+    private const val SHN_UNDEF = 0
+    private const val STB_GLOBAL = 1
+    private const val STB_WEAK = 2
 
     /** Every PT_LOAD program header's p_align, in file order. Throws [IllegalArgumentException] on a non-ELF file. */
     fun loadAlignments(bytes: ByteArray): List<Long> =
@@ -36,6 +40,60 @@ object Elf {
             }
         }
         return null
+    }
+
+    /** `e_machine`: 183 for AArch64, 40 for ARM, 62 for x86-64, 3 for x86. */
+    fun machine(bytes: ByteArray): Int {
+        tableLayout(bytes)
+        return ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).getShort(0x12).toInt() and 0xffff
+    }
+
+    /** True for an ELFCLASS64 file. */
+    fun is64(bytes: ByteArray): Boolean = tableLayout(bytes).is64
+
+    /**
+     * The names that the dynamic symbol table defines with global or weak binding: what a
+     * `System.loadLibrary` caller can find. [bytes] is the whole file, since `.dynsym` sits behind the code.
+     */
+    fun exportedSymbols(bytes: ByteArray): Set<String> {
+        val is64 = tableLayout(bytes).is64
+        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        fun u32(at: Long): Long = buf.getInt(at.toInt()).toLong() and 0xffffffffL
+        fun u16(at: Long): Int = buf.getShort(at.toInt()).toInt() and 0xffff
+        fun word(at: Long): Long = if (is64) buf.getLong(at.toInt()) else u32(at)
+        val shoff = word(if (is64) 0x28 else 0x20)
+        val shentsize = u16(if (is64) 0x3aL else 0x2eL)
+        val shnum = u16(if (is64) 0x3cL else 0x30L)
+        require(shoff + shentsize.toLong() * shnum <= bytes.size) { "section headers past the end of the file" }
+
+        class Section(val type: Long, val offset: Long, val size: Long, val link: Int, val entrySize: Long)
+        val sections = (0 until shnum).map { i ->
+            val base = shoff + i.toLong() * shentsize
+            if (is64) {
+                Section(u32(base + 4), word(base + 0x18), word(base + 0x20), u32(base + 0x28).toInt(), word(base + 0x38))
+            } else {
+                Section(u32(base + 4), u32(base + 0x10), u32(base + 0x14), u32(base + 0x18).toInt(), u32(base + 0x24))
+            }
+        }
+        val names = mutableSetOf<String>()
+        for (table in sections.filter { it.type == SHT_DYNSYM && it.entrySize > 0 }) {
+            val strings = sections.getOrNull(table.link) ?: continue
+            require(table.offset + table.size <= bytes.size && strings.offset + strings.size <= bytes.size) {
+                "symbol table past the end of the file"
+            }
+            for (i in 0 until table.size / table.entrySize) {
+                val base = table.offset + i * table.entrySize
+                val info = bytes[(base + if (is64) 4 else 12).toInt()].toInt() and 0xff
+                val shndx = u16(base + if (is64) 6 else 14)
+                val binding = info shr 4
+                if (shndx == SHN_UNDEF || (binding != STB_GLOBAL && binding != STB_WEAK)) continue
+                val nameAt = strings.offset + u32(base)
+                var end = nameAt
+                while (end < strings.offset + strings.size && bytes[end.toInt()] != 0.toByte()) end++
+                names += String(bytes, nameAt.toInt(), (end - nameAt).toInt(), Charsets.ISO_8859_1)
+            }
+        }
+        return names
     }
 
     /**

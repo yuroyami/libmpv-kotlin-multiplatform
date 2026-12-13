@@ -3,8 +3,8 @@ package io.github.yuroyami.libmpv.buildtools
 import java.io.File
 
 /**
- * Refuses Android native libraries that are incomplete, misaligned, linked for a newer API than the
- * AAR's minSdk, compiled for another Kotlin package, or carrying an old libc++. Each rule is a
+ * Refuses Android native libraries that are incomplete, built for another architecture, misaligned,
+ * linked for a newer API than the AAR's minSdk, missing a JNI function, or carrying an old libc++. Each rule is a
  * failure that reached a device once, or would have.
  */
 object AndroidNativeChecks {
@@ -16,26 +16,36 @@ object AndroidNativeChecks {
 
     const val MIN_ALIGN: Long = 16384
 
-    /** The library the JNI sources compile to. The probe symbol must be in it. */
+    /** The library the JNI sources of libmpv-kmp-native compile to. */
     const val JNI_LIB: String = "libmpv_kmp_jni.so"
 
     /** The C++ library. The libc++ marker must be in it. */
     const val LIBCXX: String = "libc++_shared.so"
+
+    /** The ELF machine and class of each ABI: `e_machine`, then true for 64-bit. */
+    private val MACHINES: Map<String, Pair<Int, Boolean>> = mapOf(
+        "arm64-v8a" to (183 to true),
+        "armeabi-v7a" to (40 to false),
+        "x86_64" to (62 to true),
+        "x86" to (3 to false),
+    )
 
     /** The ABIs in [env], a comma-separated list such as `LIBMPV_KMP_ABIS`. All of [ABIS] when it is unset or blank. */
     fun requiredAbis(env: String?): List<String> =
         env?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)?.takeIf { it.isNotEmpty() } ?: ABIS
 
     /**
-     * Every problem in [root] for [abis], as one sentence each. Empty means ready. [probeSymbol] is
-     * searched in [JNI_LIB] and [libcxxMarker] in [LIBCXX]; null skips the search.
+     * Every problem in [root] for [abis], as one sentence each. Empty means ready. [jniLib] must export
+     * every name in [jniSymbols] (see [JniNames]), and [libcxxMarker] is searched in [LIBCXX]; null skips
+     * the check.
      */
     fun findProblems(
         root: File,
         abis: List<String>,
         files: List<String>,
         minApi: Int,
-        probeSymbol: String?,
+        jniLib: String?,
+        jniSymbols: Collection<String>,
         libcxxMarker: String?,
     ): List<String> {
         val problems = mutableListOf<String>()
@@ -54,6 +64,12 @@ object AndroidNativeChecks {
                     problems += "$abi/$lib is not an ELF file"
                     continue
                 }
+                val expected = MACHINES[abi]
+                if (expected != null && (Elf.machine(header) != expected.first || Elf.is64(header) != expected.second)) {
+                    val bits = if (Elf.is64(header)) 64 else 32
+                    problems += "$abi/$lib is a $bits-bit ELF for machine ${Elf.machine(header)}, not for $abi"
+                    continue
+                }
                 val smallest = aligns.minOrNull() ?: 0L
                 if (smallest < MIN_ALIGN && abi in ABIS_REQUIRING_16K) {
                     problems += "$abi/$lib has a LOAD segment aligned to $smallest bytes; 16384 is required"
@@ -62,9 +78,14 @@ object AndroidNativeChecks {
                 if (api != null && api > minApi) {
                     problems += "$abi/$lib is linked for API $api, above the AAR's minSdk $minApi"
                 }
-                // The two text searches read their whole file; both libraries are small once stripped.
-                if (lib == JNI_LIB && probeSymbol != null && !file.readBytes().containsAscii(probeSymbol)) {
-                    problems += "$abi/$lib does not export $probeSymbol; the C side was compiled for another package"
+                // Both reads take the whole file; both libraries are small once stripped.
+                if (lib == jniLib && jniSymbols.isNotEmpty()) {
+                    val exported = runCatching { Elf.exportedSymbols(file.readBytes()) }.getOrDefault(emptySet())
+                    val missing = jniSymbols.filterNot { it in exported }
+                    if (missing.isNotEmpty()) {
+                        problems += "$abi/$lib does not export ${missing.size} of the ${jniSymbols.size} JNI functions " +
+                            "the Kotlin code declares, such as ${missing.first()}"
+                    }
                 }
                 if (lib == LIBCXX && libcxxMarker != null && !file.readBytes().containsAscii(libcxxMarker)) {
                     problems += "$abi/$lib is an older libc++ than the NDK r29 one mpv needs"

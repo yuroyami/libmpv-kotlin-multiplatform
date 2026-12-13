@@ -1,11 +1,13 @@
 package io.github.yuroyami.libmpv.buildplugins.androidnatives
 
 import io.github.yuroyami.libmpv.buildtools.AndroidNativeChecks
+import io.github.yuroyami.libmpv.buildtools.JniNames
 import org.jetbrains.amper.plugins.ExecutionAvoidance
 import org.jetbrains.amper.plugins.Input
 import org.jetbrains.amper.plugins.Output
 import org.jetbrains.amper.plugins.TaskAction
 import java.nio.file.Path
+import kotlin.io.path.readText
 
 private fun log(message: String) = println("[libmpv-kotlin-multiplatform] $message")
 
@@ -27,11 +29,14 @@ fun checkAndroidNatives(
     @Input(inferTaskDependency = false) nativeLibsDir: Path,
     files: List<String>,
     minApi: Int,
-    probeSymbol: String?,
+    jniLib: String?,
+    @Input(inferTaskDependency = false) jniSources: List<Path>,
     libcxxMarker: String?,
 ) {
     val abis = AndroidNativeChecks.requiredAbis(System.getenv("LIBMPV_KMP_ABIS"))
-    val problems = AndroidNativeChecks.findProblems(nativeLibsDir.toFile(), abis, files, minApi, probeSymbol, libcxxMarker)
+    val jniSymbols = jniSources.flatMap { JniNames.declared(it.readText()) }
+    check(jniSources.isEmpty() || jniSymbols.isNotEmpty()) { "$jniSources declare no external fun" }
+    val problems = AndroidNativeChecks.findProblems(nativeLibsDir.toFile(), abis, files, minApi, jniLib, jniSymbols, libcxxMarker)
     check(problems.isEmpty()) { AndroidNativeChecks.failureMessage(problems) }
-    log("${files.size} native files per ABI complete in $nativeLibsDir for ${abis.joinToString()}")
+    log("${files.size} native files per ABI and ${jniSymbols.size} JNI functions complete in $nativeLibsDir for ${abis.joinToString()}")
 }

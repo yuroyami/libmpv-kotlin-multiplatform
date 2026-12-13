@@ -48,6 +48,7 @@ Useful flags: `--clean` rebuilds a target's build directory, `-n` skips dependen
 - `buildall.sh` sets up one prefix per architecture under `buildscripts/prefix/`, writes a meson cross file, and builds each target's dependencies first. Everything below mpv is a static library; mpv and FFmpeg are shared.
 - `scripts/jni.sh` runs `ndk-build` over `libmpv-kmp-native/native/jni/Android.mk`, which compiles `libmpv_kmp_jni.so` and copies the prebuilt shared libraries plus `libc++_shared.so` into `libmpv-kmp-native/native-libs/<abi>/`.
 - Every shared library is linked with `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`, and `checkAndroidNatives` reads the ELF headers back to prove it.
+- `checkAndroidNatives` also checks that each library is an ELF file for the architecture of its ABI folder, and that the JNI libraries export a function for every `external fun` that the Kotlin code declares.
 
 ## What CI does
 
