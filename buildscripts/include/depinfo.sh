@@ -1,7 +1,8 @@
 #!/bin/bash -e
 
 ## Upstream versions. Every entry is a release tag; nothing tracks a branch.
-## To bump: edit here, run ./download-deps.sh --refresh, run a full build, then CHANGELOG.md.
+## To bump: edit the version and its c_ or sha256_ line below, run ./download-deps.sh --refresh, run a full
+## build, then CHANGELOG.md.
 ## GenerateBuildInfoTask reads the v_* lines, so the names below are part of the build contract.
 
 v_ndk=30.0.16248370
@@ -25,6 +26,26 @@ v_fontconfig=2.18.4
 v_alsa=1.2.16.1
 # Windows tree only: llvm-mingw has no zlib, which FFmpeg and mpv link.
 v_zlib=1.4
+
+## The commit of each pinned tag, and the SHA-256 of each pinned tarball. download-deps.sh refuses a source that
+## does not match, so a moved tag or a replaced tarball cannot reach a release. A bump changes both lines.
+## Read a commit with: git ls-remote <url> "refs/tags/<tag>^{}" (an annotated tag) or "refs/tags/<tag>".
+c_mbedtls=82e69999f91126589a28b70dd75b69fbcabe2711
+c_dav1d=6c7bee685677fd997a431302be4fea8ea4017606
+c_ffmpeg=74e4393595cf2b5857f0da925c4e0dd74ea306e5
+c_freetype2=37515cf56ba3349656049edbed89ffc6f6466f2d
+c_fribidi=15393e4937aa95bcf865d92143735746aeb654fa
+c_harfbuzz=ed51d202cfd0c29372d3ee056eb0dc715688a410
+c_libxml2=96498992efa48d52b0e8b83058bd88dbdaf153c1
+c_fontconfig=fbe1d59967aabb7b05e785c7a86704a1ece8fa6f
+c_libass=4a05d8127f525943ebf45fdc6497c9e665947f0d
+c_libplacebo=275f7dea27924cdd34ab2e6c20e448b6bc4fab65
+c_alsa=a7babcb8e6361719bf18fa96f11354d125447500
+c_zlib=99623ef7097352da7993ba614161fd6a311e046e
+c_mpv=b0841e8c4d156b8403dc1876c4cbd9011eb583f3
+sha256_unibreak=ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b
+sha256_lua=b9e2e4aad6789b3b63a056d442f7b39f0ecfca3ae0f1fc0ae4e9614401b69f4b
+sha256_llvm_mingw=98d340bbb8d46b09ad6886ffba88bd9d5415e131c316de48e6bd7647377446aa
 
 ## Build tools. Not part of BuildInfo.
 # The Windows tree and its JNI library compile with llvm-mingw. Kotlin/Native's MinGW sysroot is

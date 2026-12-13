@@ -40,11 +40,11 @@ Useful flags: `--clean` rebuilds a target's build directory, `-n` skips dependen
 
 ## Where the versions live
 
-`buildscripts/include/depinfo.sh` is the only place. Every entry is a release tag. `download-deps.sh --refresh` re-fetches after a change. `BuildInfo` in the library is written from the same file: run `./kotlin do updateBuildInfo` after a pin change. The `buildInfo` check fails when `BuildInfo` and the pins disagree.
+`buildscripts/include/depinfo.sh` is the only place. Every entry is a release tag, with the commit of that tag in a `c_` line, or the SHA-256 of the tarball in a `sha256_` line. A bump changes both. Read the commit with `git ls-remote <url> "refs/tags/<tag>^{}"` for an annotated tag, or `"refs/tags/<tag>"` for a light one. `download-deps.sh --refresh` re-fetches after a change. `BuildInfo` in the library is written from the same file: run `./kotlin do updateBuildInfo` after a pin change. The `buildInfo` check fails when `BuildInfo` and the pins disagree.
 
 ## What the scripts do
 
-- `download-deps.sh` clones or downloads each source at its tag and records the commit in `.libmpv-kmp-commit`, which ends up in the release's `BUILD-INFO.txt`. A checkout counts as done only once that file exists, so an interrupted clone is fetched again.
+- `download-deps.sh` clones or downloads each source at its tag and records the commit in `.libmpv-kmp-commit`, which ends up in the release's `BUILD-INFO.txt`. It stops when a clone is not the pinned commit or a tarball does not have the pinned SHA-256, so a moved tag or a replaced tarball cannot reach a release. A checkout counts as done only once that file names the pin, so an interrupted clone is fetched again.
 - `buildall.sh` sets up one prefix per architecture under `buildscripts/prefix/`, writes a meson cross file, and builds each target's dependencies first. Everything below mpv is a static library; mpv and FFmpeg are shared.
 - `scripts/jni.sh` runs `ndk-build` over `libmpv-kmp-native/native/jni/Android.mk`, which compiles `libmpv_kmp_jni.so` and copies the prebuilt shared libraries plus `libc++_shared.so` into `libmpv-kmp-native/native-libs/<abi>/`.
 - Every shared library is linked with `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`, and `checkAndroidNatives` reads the ELF headers back to prove it.

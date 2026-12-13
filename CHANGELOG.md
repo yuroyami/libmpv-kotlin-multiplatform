@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `buildscripts/include/depinfo.sh` pins the commit of each upstream tag and the SHA-256 of each tarball (Lua, libunibreak, llvm-mingw). `download-deps.sh` stops when a source does not match, so a moved tag or a replaced tarball cannot reach a release. (#56)
 - On API 30 and later, `MpvView` and `MpvSurface` ask Android for a display rate that suits the frame rate of the file (`Surface.setFrameRate` with `container-fps`), so a 24 fps film can play on a multiple of 24 where the panel has one. Only seamless switches are allowed, and the request is cleared when the surface goes. (#63)
 - A render that fails on the Android GPU path of `MpvCanvas` now stops the renderer the way `close()` does: it hands back each new frame, then sets `vo=null` before the render context goes, so the core keeps its video track for the next renderer. `requestSize` documents that a width or a height of 0 or less keeps the current size. (#92, #93)
 - `rememberMpvStartup` is new: it starts the core on a background thread and answers `MpvStartup.Starting`, then `Ready` or `Failed`, so the UI does not wait for `mpv_initialize`. `MpvPlayer` now also starts its core on a background thread and calls `onReady` once the core is attached. `rememberMpvRenderer` closes its renderer when Compose abandons the composition, where it used to stay attached to the core. (#91)
