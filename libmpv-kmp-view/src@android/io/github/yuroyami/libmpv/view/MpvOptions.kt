@@ -3,6 +3,11 @@ package io.github.yuroyami.libmpv.view
 import io.github.yuroyami.libmpv.HwdecMode
 import io.github.yuroyami.libmpv.KeepOpenMode
 import io.github.yuroyami.libmpv.Mpv
+import io.github.yuroyami.libmpv.MpvCommand
+import io.github.yuroyami.libmpv.MpvError
+import io.github.yuroyami.libmpv.MpvException
+import io.github.yuroyami.libmpv.MpvResult
+import io.github.yuroyami.libmpv.getOrThrow
 import io.github.yuroyami.libmpv.SubFontProvider
 import io.github.yuroyami.libmpv.VideoOutput
 import io.github.yuroyami.libmpv.VideoSyncMode
@@ -10,7 +15,15 @@ import java.io.File
 
 /**
  * How a core starts: one field per mpv option, with the value a phone player wants as the default.
- * A field left at its default is not sent, so an `mpv.conf` in [configDir] still decides it.
+ *
+ * [start] applies the options, initialises the core, and applies a profile that only `mpv.conf` defines.
+ * The order decides which value wins, from weakest to strongest:
+ * 1. The fields, then [extra], set before `mpv_initialize`.
+ * 2. `mpv.conf` in [configDir], which mpv reads during `mpv_initialize`.
+ * 3. A [profile] that `mpv.conf` defines, applied after `mpv_initialize`. A built-in profile, such as the
+ *    default `fast`, is applied with the fields, so `mpv.conf` can still change what it sets.
+ *
+ * An option that mpv refuses throws an [MpvException] that names it, so a typo in [extra] is not lost.
  */
 public data class MpvOptions(
     /** `config-dir`. When set, mpv reads `mpv.conf` and `input.conf` there and starts with `config=yes`. */
@@ -62,16 +75,57 @@ public data class MpvOptions(
     val extra: Map<String, String> = emptyMap(),
 ) {
 
-    /** Where options go. [Mpv] is one; the host test records through another. */
+    /** Where options go. [Mpv] is one; the host test records through another. Answers the failure, or null. */
     internal fun interface OptionSink {
-        fun option(name: String, value: String)
+        fun option(name: String, value: String): MpvResult.Fail?
     }
 
+    /**
+     * Applies the options to [mpv] before `mpv_initialize`. Throws an [MpvException] that names the first option
+     * that mpv refuses. A [profile] that only `mpv.conf` defines is unknown before `mpv_initialize`, so this
+     * call throws for it too: use [start] when [configDir] holds the profile.
+     */
     public fun applyTo(mpv: Mpv) {
-        applyTo { name, value -> mpv.setOption(name, value) }
+        applyTo(sinkOf(mpv))?.let { profile ->
+            throw MpvException(MpvError.OPTION_NOT_FOUND, "profile=$profile is unknown before mpv_initialize; start() applies a profile of mpv.conf")
+        }
     }
 
-    internal fun applyTo(sink: OptionSink) {
+    /**
+     * Applies the options to [mpv], initialises it, then applies a [profile] that `mpv.conf` in [configDir]
+     * defines. Throws an [MpvException] that names the option, or the profile, that mpv refuses, and when
+     * `mpv_initialize` fails. The caller still owns [mpv] after a failure and closes it.
+     */
+    public fun start(mpv: Mpv) {
+        val profileFromConfig = applyTo(sinkOf(mpv))
+        mpv.initialize().getOrThrow()
+        if (profileFromConfig != null) {
+            val applied = mpv.command(MpvCommand.of("apply-profile", profileFromConfig))
+            if (applied is MpvResult.Fail) throw unknownProfile(profileFromConfig, applied)
+        }
+    }
+
+    private fun sinkOf(mpv: Mpv) = OptionSink { name, value -> mpv.setOption(name, value) as? MpvResult.Fail }
+
+    private fun unknownProfile(profile: String, fail: MpvResult.Fail) =
+        MpvException(fail.error, "profile=$profile: neither mpv nor mpv.conf in $configDir defines it")
+
+    /**
+     * Sends the options to [sink] and throws for the first one it refuses. Answers the profile to apply after
+     * `mpv_initialize`: one that mpv refused before it, while [configDir] can still define it.
+     */
+    internal fun applyTo(sink: OptionSink): String? {
+        val strict = OptionSink { name, value ->
+            sink.option(name, value)?.let { throw MpvException(it.error, "option $name=$value") }
+        }
+        return applyAll(strict) { profile ->
+            val refused = sink.option("profile", profile) ?: return@applyAll null
+            if (configDir == null) throw MpvException(refused.error, "option profile=$profile")
+            profile
+        }
+    }
+
+    private fun applyAll(sink: OptionSink, applyProfile: (String) -> String?): String? {
         val dir = configDir
         if (dir != null) { sink.option("config", "yes"); sink.option("config-dir", dir.absolutePath) } else sink.option("config", "no")
         cacheDir?.let { sink.option("gpu-shader-cache-dir", it.absolutePath); sink.option("icc-cache-dir", it.absolutePath) }
@@ -85,7 +139,7 @@ public data class MpvOptions(
         sink.option("hwdec", hwdec.value)
         sink.option("hwdec-codecs", hwdecCodecs)
         sink.option("ao", ao)
-        profile?.let { sink.option("profile", it) }
+        val deferredProfile = profile?.let(applyProfile)
         sink.option("video-sync", videoSync.mpvName)
         displayFps?.let { sink.option("display-fps-override", it.toString()) }
         if (interpolation) sink.option("interpolation", "yes")
@@ -103,6 +157,7 @@ public data class MpvOptions(
         sink.option("force-window", "no")
         sink.option("idle", "yes")
         for ((name, value) in extra) sink.option(name, value)
+        return deferredProfile
     }
 
     public companion object {

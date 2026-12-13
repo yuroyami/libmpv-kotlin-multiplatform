@@ -44,8 +44,8 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
     }
 
     /**
-     * Starts [core] with [options] for a later [attach]: it applies the options and runs
-     * `mpv_initialize`, which loads the configuration and starts the core's threads. It touches no
+     * Starts [core] with [options] for a later [attach], through [MpvOptions.start]: it applies the options and
+     * runs `mpv_initialize`, which loads the configuration and starts the core's threads. It touches no
      * view, so it may run on any thread, and it should not run on the main thread. When the start
      * fails, [core] is closed and the exception is thrown. A prepared core that is never attached
      * must be closed with [PreparedCore.close].
@@ -53,8 +53,7 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
     public fun prepare(options: MpvOptions = MpvOptions(), core: Mpv = Mpv.create(context.applicationContext)): PreparedCore {
         val started = options.let { if (it.displayFps == null) it.copy(displayFps = displayRefreshRate()) else it }
         try {
-            started.applyTo(core)
-            core.initialize().getOrThrow()
+            started.start(core)
         } catch (t: Throwable) {
             core.closeInBackground()
             throw t

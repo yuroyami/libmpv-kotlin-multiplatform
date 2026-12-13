@@ -54,6 +54,7 @@ public final class io/github/yuroyami/libmpv/view/MpvOptions {
 	public final fun getVideoSync ()Lio/github/yuroyami/libmpv/VideoSyncMode;
 	public final fun getVo-7ZJDUrw ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun start (Lio/github/yuroyami/libmpv/Mpv;)V
 	public fun toString ()Ljava/lang/String;
 }
 

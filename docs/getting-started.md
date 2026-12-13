@@ -32,7 +32,7 @@ An app that plays network streams declares `<uses-permission android:name="andro
 `MpvView` and `MpvSurface` do the surface steps for you (see [Choosing a surface](choosing-a-surface.md)). This is what they do:
 
 1. `val mpv = Mpv.create(applicationContext)`.
-2. Options through `mpv.setOption(...)`, `vo=null` among them: `null` always opens, so a file loaded before the surface keeps its video. Options are read at `initialize`; after that, change behaviour through properties. `MpvOptions(...).applyTo(mpv)` sets the ones below in one call.
+2. Options through `mpv.setOption(...)`, `vo=null` among them: `null` always opens, so a file loaded before the surface keeps its video. Options are read at `initialize`; after that, change behaviour through properties. `MpvOptions(...).start(mpv)` sets the ones below, initialises the core, and applies a profile that your `mpv.conf` defines, in one call. It throws an `MpvException` that names any option mpv refuses.
 3. `mpv.initialize().getOrThrow()`.
 4. When a `Surface` exists: `mpv.attachSurface(surface)`, which sets `wid`, `force-window=yes` and `vo=gpu`, then the size through `mpv[MpvProperties.AndroidSurfaceSize] = "${w}x$h"`.
 5. `mpv.command(MpvCommands.loadFile(pathOrUrl))`. This works before the surface exists too.

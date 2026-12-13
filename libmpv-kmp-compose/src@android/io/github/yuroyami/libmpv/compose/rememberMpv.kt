@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalContext
 import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.create
-import io.github.yuroyami.libmpv.getOrThrow
 import io.github.yuroyami.libmpv.view.MpvOptions
 import io.github.yuroyami.libmpv.view.closeInBackground
 
@@ -27,8 +26,7 @@ public fun rememberMpv(options: MpvOptions = MpvOptions()): Mpv {
 private class RememberedMpv(context: Context, options: MpvOptions) : RememberObserver {
     val mpv: Mpv = Mpv.create(context).also { core ->
         try {
-            options.applyTo(core)
-            core.initialize().getOrThrow()
+            options.start(core)
         } catch (t: Throwable) {
             core.close()
             throw t
