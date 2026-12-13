@@ -8,8 +8,9 @@ This file has only what reading the code would not teach you.
 
 ## How work happens here
 
-- Work on `main`. Never create a branch without asking. Commit locally, never push. The owner
-  pushes and runs the release workflows.
+- Work on `main`. Never create a branch without asking. Push commits in batches: a push to `main`
+  starts CI, so push once and wait for that run to end before the next push. The owner runs the
+  release workflows.
 - Commit subject is one imperative sentence about the outcome. Short prose body. No trailers.
 - Every change starts with an issue, and the commit that closes one says `Fixes #n` in its body.
 - Plain words with the owner. No internal codes, no jargon walls.
