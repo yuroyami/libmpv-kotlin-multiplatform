@@ -100,6 +100,17 @@ test-settings@iosSimulatorArm64:
     freeCompilerArgs: [ -module-name=libmpv_kmp_canvas_test, -Xshort-module-name=libmpv_kmp_canvas_test ]
 
 plugins:
+  dokka:
+    enabled: true
+    moduleName: libmpv-kmp-canvas
+    includes: [ Module.md ]
+    # The pixels folder also builds for Apple, whose klibs the Linux docs job cannot build. The common
+    # folder holds the public API, so only the JVM and Android folder is added.
+    platformSourceDirs: [ src@jvmAndAndroid ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 wrapper, GPL and LGPL native libraries.
+    sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp-canvas/src
   abi-check:
     enabled: true
     # The `// Targets:` header of api/<module>.klib.api.
