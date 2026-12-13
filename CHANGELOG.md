@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `Mpv.observe` no longer turns a value that its codec rejects into null. The flow ends with an `MpvException` of `MpvError.PROPERTY_FORMAT` that names the property, and any other exception of a custom codec reaches the collector. Null now means only that mpv reports the property unavailable. A read that fails to decode also names the property in `Fail.detail`. (#84)
 - A core that stops answering no longer freezes the app through its surface. `MpvSurfaceClient`, which `MpvView` and `MpvSurface` use, makes its mpv calls on a thread of its own. When a surface goes, it waits at most 2 seconds for mpv to let go, then logs a warning and returns. (#196)
 - `MpvCanvas` stops rendering while it is off screen. The renderer takes each new frame from mpv without drawing it, and draws the current frame again when the canvas comes back. `MpvRendererStats.framesSkipped` counts the skipped frames. (#131)
 - The pixel path of `MpvCanvas` (the desktop JVM, macOS, iOS, and the Android fallback) renders each frame straight into the frame buffer of its `LiveImage`, which saves one frame of memory per renderer. When the video size changes, the replaced `LiveImage` is closed two draws later instead of waiting for the garbage collector. (#192, #193)

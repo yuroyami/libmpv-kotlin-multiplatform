@@ -68,7 +68,7 @@ lifecycleScope.launch {
 }
 ```
 
-The flow starts with the current value and is conflated: a slow collector sees the newest value, never a backlog. It emits null while mpv reports the property unavailable.
+The flow starts with the current value and is conflated: a slow collector sees the newest value, never a backlog. It emits null while mpv reports the property unavailable, and only then. A value that the property's codec rejects ends the flow with an `MpvException` of `MpvError.PROPERTY_FORMAT` that names the property, the same error that a read returns. Use `observeNode` for the raw values.
 
 ## Commands
 

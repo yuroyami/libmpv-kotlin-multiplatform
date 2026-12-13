@@ -261,11 +261,24 @@ public class Mpv private constructor(
 
     /**
      * Every change of [property], starting with its current value, conflated to the latest.
-     * Null when mpv reports the property unavailable (no file loaded, for example).
+     * Null when mpv reports the property unavailable (no file loaded, for example), and only then.
+     * A value that the codec of [property] rejects ends the flow with an [MpvException] of
+     * [MpvError.PROPERTY_FORMAT] that names the property, as [get] answers with a failure. Any other
+     * exception of the codec reaches the collector as it is. [observeNode] gives the raw values.
      * The flow completes when this handle closes or the core shuts down.
      */
     public fun <T> observe(property: MpvReadable<T>): Flow<T?> = observeNode(property.name)
-        .map { node -> if (node == MpvNode.None) null else runCatching { property.decode(node) }.getOrNull() }
+        .map { node ->
+            if (node == MpvNode.None) {
+                null
+            } else {
+                try {
+                    property.decode(node)
+                } catch (e: IllegalArgumentException) {
+                    throw MpvException(MpvError.PROPERTY_FORMAT, formatDetail(property, e))
+                }
+            }
+        }
         .conflate()
 
     /**
@@ -473,9 +486,13 @@ public class Mpv private constructor(
         is MpvResult.Ok -> try {
             MpvResult.Ok(property.decode(value))
         } catch (e: IllegalArgumentException) {
-            MpvResult.Fail(MpvError.PROPERTY_FORMAT, e.message)
+            MpvResult.Fail(MpvError.PROPERTY_FORMAT, formatDetail(property, e))
         }
     }
+
+    // The detail of a value that the codec rejects: the property first, so a failure says which one.
+    private fun formatDetail(property: MpvReadable<*>, e: IllegalArgumentException): String =
+        e.message?.takeIf { property.name in it } ?: "${property.name}: ${e.message ?: "the value does not decode"}"
 
     /**
      * Starts an async request and suspends for mpv's reply. A refused start fails with mpv's own code;
