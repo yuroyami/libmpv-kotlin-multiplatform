@@ -581,16 +581,19 @@ public class Mpv private constructor(
             is MpvEvent.SetPropertyReply -> replies.complete(event.replyId, event)
             is MpvEvent.Hook -> hooks[event.replyId]?.let { handler ->
                 hookScope.launch {
+                    var failure: Exception? = null
                     try {
                         handler(event)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        // A bug in the app's handler: log it, let mpv continue, and keep the app running.
-                        logError("hook ${event.name} failed", e)
+                        // A bug in the app's handler: let mpv continue, then log it, and keep the app running.
+                        failure = e
                     } finally {
                         gate.callIfOpen { MpvNative.hookContinue(handle, event.hookId) }
                     }
+                    // After the continue: a Kotlin/Native stack trace can take seconds to symbolicate.
+                    failure?.let { logError("hook ${event.name} failed", it) }
                 }
             }
             is MpvEvent.LogMessage -> {

@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- A hook handler that throws no longer holds mpv while its stack trace is logged. The core continues mpv first, then logs the failure. On Kotlin/Native the trace can take seconds to format. (#197)
 - `checkAndroidNatives` refuses a library built for another architecture than its ABI folder, and a JNI library that does not export a function for every `external fun` of `MpvNative`, `MpvAndroidNative` and `MpvRenderNative`. It reads the dynamic symbol table, where it used to search the file for one name. (#99)
 - `buildscripts/include/depinfo.sh` pins the commit of each upstream tag and the SHA-256 of each tarball (Lua, libunibreak, llvm-mingw). `download-deps.sh` stops when a source does not match, so a moved tag or a replaced tarball cannot reach a release. (#56)
 - On API 30 and later, `MpvView` and `MpvSurface` ask Android for a display rate that suits the frame rate of the file (`Surface.setFrameRate` with `container-fps`), so a 24 fps film can play on a multiple of 24 where the panel has one. Only seamless switches are allowed, and the request is cleared when the surface goes. (#63)
