@@ -37,10 +37,17 @@ class SubtitleFontTest {
         }
         try {
             val fontLines = mutableListOf<String>()
+            // The lines of libass and the subtitle renderer, for the failure message.
+            val assLines = mutableListOf<String>()
+            var lineCount = 0
             mpv.requestLogMessages(MpvLogLevel.Verbose).getOrThrow()
-            // runBlocking runs every coroutine here on one thread, so the list needs no lock.
+            // runBlocking runs every coroutine here on one thread, so the lists need no lock.
             val logging = launch {
-                mpv.logs.collect { line -> if ("fontselect" in line.text) fontLines += line.text.trim() }
+                mpv.logs.collect { line ->
+                    lineCount++
+                    if ("fontselect" in line.text) fontLines += line.text.trim()
+                    if ("ass" in line.prefix || "font" in line.text) assLines += "${line.prefix}: ${line.text.trim()}"
+                }
             }
             val attached = CompletableDeferred<Unit>()
             val ended = async {
@@ -49,12 +56,16 @@ class SubtitleFontTest {
             attached.await()
             mpv.command(MpvCommand.of("loadfile", image)).getOrThrow()
             // The first run on Android builds fontconfig's cache of /system/fonts, which takes a while.
-            withTimeoutOrNull(60_000) { ended.await() } ?: fail("the picture never ended")
+            val end = withTimeoutOrNull(60_000) { ended.await() } ?: fail("the picture never ended")
             logging.cancel()
             val lines = fontLines.toList()
             val failures = lines.filter { "failed to find any fallback" in it }
             assertTrue(failures.isEmpty(), "libass found no font for some characters: $failures")
-            assertTrue(lines.any { it.startsWith("fontselect: (") && "->" in it }, "libass picked no font at all; it logged: $lines")
+            assertTrue(
+                lines.any { it.startsWith("fontselect: (") && "->" in it },
+                "libass picked no font at all. The file ended with $end after $lineCount log lines. " +
+                    "The subtitle and font lines were: ${assLines.take(40)}",
+            )
         } finally {
             mpv.close()
         }
