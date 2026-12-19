@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.sample
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,6 +35,7 @@ import io.github.yuroyami.libmpv.view.SurfaceType
 class ComposeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         setContent {
             var surfaceType by remember { mutableStateOf(SurfaceType.Surface) }
             val mpv = rememberMpv(SampleOptions.forApp(this))
@@ -57,6 +59,7 @@ class ComposeActivity : ComponentActivity() {
 class ComposePlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         setContent {
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 MpvPlayer(

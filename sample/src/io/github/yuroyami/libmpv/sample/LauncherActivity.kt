@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.sample
 
+import android.os.Build
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -13,6 +14,7 @@ import android.widget.ScrollView
 class LauncherActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         for ((title, screen) in SCREENS) {
             list.addView(

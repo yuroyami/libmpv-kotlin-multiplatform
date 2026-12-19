@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.sample
 
+import android.os.Build
 import android.app.Activity
 import android.os.Bundle
 import android.view.SurfaceHolder
@@ -19,6 +20,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; padForSystemBars() }
         url = EditText(this).apply { setText(DEFAULT_URL) }
         val play = Button(this).apply {

@@ -3,11 +3,11 @@
 # move, because they still run on API 21.
 [versions]
 kotlin = "2.5.0"
-agp = "9.5.2"
-androidxTestCore = "1.7.0"
-androidxTestRunner = "1.7.0"
-androidxTestExtJunit = "1.3.0"
-coroutines = "1.11.0"
+agp = "9.5.3"
+androidxTestCore = "1.8.0-alpha04"
+androidxTestRunner = "1.8.0-alpha04"
+androidxTestExtJunit = "1.4.0-alpha04"
+coroutines = "1.12.0-rc01"
 # The tests of libmpv-kmp use atomicfu, which the library POM lists for runtime only. Matches libs.versions.toml in the root.
 atomicfu = "0.33.0"
 # The Compose floor of the libraries. The canvas tests read frames as Compose ImageBitmaps.

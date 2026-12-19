@@ -42,6 +42,7 @@ import io.github.yuroyami.libmpv.view.MpvOptions
 class CanvasActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         setContent {
             var rotation by remember { mutableFloatStateOf(0f) }
             val mpv = rememberMpv(MpvOptions.forCanvas().copy(configDir = filesDir, cacheDir = cacheDir))

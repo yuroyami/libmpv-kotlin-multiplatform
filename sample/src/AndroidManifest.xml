@@ -5,7 +5,7 @@
 
     <application
         android:label="libmpv-kotlin-multiplatform sample"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/AppTheme">
         <!-- The launcher's list of screens. It holds no core, so it stays in the main process. -->
         <activity
             android:name=".LauncherActivity"

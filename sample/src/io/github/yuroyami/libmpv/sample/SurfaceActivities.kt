@@ -26,6 +26,7 @@ abstract class SurfaceActivityBase(private val surfaceType: SurfaceType) : Activ
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         val root = FrameLayout(this)
         view = MpvView(this)
         root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))

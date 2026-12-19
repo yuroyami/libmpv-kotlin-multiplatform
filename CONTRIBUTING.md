@@ -19,7 +19,7 @@ Open work lives in GitHub Issues. There is no private planning file.
 The repository builds with the Kotlin toolchain. The `./kotlin` script (`kotlin.bat` on Windows) downloads the toolchain and its JDK on the first run.
 
 - An Android SDK, in `ANDROID_HOME` or in `sdk.dir` in `local.properties`.
-- JDK 21 for the device tests only. They run in a separate Gradle build under `verification/`.
+- JDK 25 for the device tests only. They run in a separate Gradle build under `verification/`.
 - For the natives: NDK 30.0.16248370 in `ANDROID_NDK_HOME`, plus the tools in `docs/building-natives.md`. The static trees of the other platforms build on an arm64 Mac with Xcode.
 - To work on the Kotlin side without compiling anything native, download a release's libraries into place: `.github/scripts/fetch-natives.sh v0.3.0`.
 - For the JVM and macOS targets on an arm64 Mac: the trees of a release, with `.github/scripts/fetch-natives.sh v<version> trees`, or `brew install mpv`. The build links Homebrew's mpv when no static mpv tree exists (dev mode, see `docs/building-natives.md`).
