@@ -80,7 +80,7 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - The mpv side of a surface lives once, in `MpvSurfaceClient`. A second copy of `wid`, `force-window`,
   `vo` and `android-surface-size` drifts from the first and shows as a black picture, not an error.
 - The sample's screens each run in their own process, because each holds a core.
-- The sample is minSdk 26 while the library is 21: its canvas screen needs the canvas module's minSdk 26, and
+- The sample is minSdk 26 while the core modules are 21 and the compose module 24: its canvas screen needs the canvas module's minSdk 26, and
   `activity-compose` alone would already ask for 23.
 - The toolchain's `compose: enabled` also adds `org.jetbrains.compose` runtime and `components-resources`
   to the POM, which puts a content provider into every app. The Compose modules apply only the Compose

@@ -34,4 +34,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":native", ":core", ":view", ":canvas")
+include(":native", ":core", ":view", ":canvas", ":compose")

@@ -231,7 +231,7 @@ jobs:
       matrix:
         # 35 exercises the canvas renderer's zero-copy path (Bitmap.wrapHardwareBuffer, API 29+).
         # 28 is the only way to exercise its readback path, which no current phone can reach.
-        # 21 is the core modules' minSdk. The canvas module starts at 26, so it sits that one out.
+        # 21 is the core modules' minSdk. The compose module starts at 24 and the canvas module at 26, so both sit that one out.
         # An empty task list runs every device test project.
         include:
           - api: 35

@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `MpvSurface` hosts its surface in KiteCanvas's `KiteSurface` composable (`kitecanvas-surface-compose` 0.3.0), the same `KiteSurfaceView` that `MpvView` uses. Its parameters do not change. `libmpv-kmp-compose` now needs minSdk 24, up from 21, and androidx Compose 1.13.0, up from 1.9.0, because KiteCanvas is built on Compose Multiplatform 1.13.0. `components-resources` is not part of it. The KiteCanvas modules of the other artifacts move to 0.3.0. (yuroyami/KiteCanvas#35)
 - `libmpv-kmp` depends on kotlinx.coroutines 1.12.0-rc01, up from 1.11.0.
 - A hook handler that throws no longer holds mpv while its stack trace is logged. The core continues mpv first, then logs the failure. On Kotlin/Native the trace can take seconds to format. (#197)
 - `checkAndroidNatives` refuses a library built for another architecture than its ABI folder, and a JNI library that does not export a function for every `external fun` of `MpvNative`, `MpvAndroidNative` and `MpvRenderNative`. It reads the dynamic symbol table, where it used to search the file for one name. (#99)

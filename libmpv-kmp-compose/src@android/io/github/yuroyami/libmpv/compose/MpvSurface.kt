@@ -1,27 +1,26 @@
 package io.github.yuroyami.libmpv.compose
 
-import androidx.compose.foundation.AndroidEmbeddedExternalSurface
-import androidx.compose.foundation.AndroidExternalSurface
 import androidx.compose.foundation.AndroidExternalSurfaceZOrder
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import io.github.yuroyami.kitecanvas.surface.SurfaceKind
+import io.github.yuroyami.kitecanvas.surface.SurfaceZOrder
+import io.github.yuroyami.kitecanvas.surface.compose.KiteSurface
+import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.VideoOutput
 import io.github.yuroyami.libmpv.view.MpvOptions
 import io.github.yuroyami.libmpv.view.MpvSurfaceClient
 import io.github.yuroyami.libmpv.view.SurfaceType
-import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 
 @OptIn(InternalLibmpvKmpApi::class)
 /**
- * mpv's output in Compose, with no View subclass in between: Compose Foundation's own external
- * surface composables carry the surface, and an [MpvSurfaceClient] gives it to the core, as in `MpvView`. [surfaceType] is the same choice as [SurfaceType]
- * documents: [SurfaceType.Surface] is `AndroidExternalSurface` (a SurfaceView underneath, cheapest,
- * cannot be transformed or sampled), [SurfaceType.Texture] is `AndroidEmbeddedExternalSurface`
- * (a TextureView underneath, a real node, one copy per frame). [zOrder] applies to the first
- * only, [isOpaque] to both. A different [mpv] or [vo] gets a new surface, which the core attaches
- * with the new output.
+ * mpv's output in Compose. A KiteCanvas `KiteSurface` hosts the surface, and an [MpvSurfaceClient] gives it to
+ * the core, as in `MpvView`. [surfaceType] is the same choice as [SurfaceType] documents: [SurfaceType.Surface]
+ * is a SurfaceView (cheapest, cannot be transformed or sampled), [SurfaceType.Texture] is a TextureView (a real
+ * node, one copy per frame). [zOrder] applies to the first only, [isOpaque] to both. A different [mpv] or [vo]
+ * gets a new client, and the surface goes to the core with the new output.
  *
  * The overload that takes [MpvOptions] reads [vo] and [surfaceType] from the options that started
  * the core, so they are written once.
@@ -35,27 +34,15 @@ public fun MpvSurface(
     isOpaque: Boolean = true,
     zOrder: AndroidExternalSurfaceZOrder = AndroidExternalSurfaceZOrder.Behind,
 ) {
-    // Each surface's callbacks keep the core and the output they were made for, so a change of either needs a new surface.
-    key(mpv, vo) {
-        when (surfaceType) {
-            SurfaceType.Surface -> AndroidExternalSurface(modifier = modifier, isOpaque = isOpaque, zOrder = zOrder) {
-                onSurface { surface, width, height ->
-                    val client = MpvSurfaceClient(mpv, vo)
-                    client.onSurfaceReady(surface, width, height)
-                    surface.onChanged { w, h -> client.onSurfaceResized(surface, w, h) }
-                    surface.onDestroyed { client.onSurfaceGone(surface) }
-                }
-            }
-            SurfaceType.Texture -> AndroidEmbeddedExternalSurface(modifier = modifier, isOpaque = isOpaque) {
-                onSurface { surface, width, height ->
-                    val client = MpvSurfaceClient(mpv, vo)
-                    client.onSurfaceReady(surface, width, height)
-                    surface.onChanged { w, h -> client.onSurfaceResized(surface, w, h) }
-                    surface.onDestroyed { client.onSurfaceGone(surface) }
-                }
-            }
-        }
-    }
+    // KiteSurface gives the surface to a new client only after the old client got onSurfaceGone.
+    val client = remember(mpv, vo) { MpvSurfaceClient(mpv, vo) }
+    KiteSurface(
+        client = client,
+        zOrder = zOrder.toSurfaceZOrder(),
+        modifier = modifier,
+        kind = surfaceType.toSurfaceKind(),
+        isOpaque = isOpaque,
+    )
 }
 
 /**
@@ -71,4 +58,15 @@ public fun MpvSurface(
     zOrder: AndroidExternalSurfaceZOrder = AndroidExternalSurfaceZOrder.Behind,
 ) {
     MpvSurface(mpv, modifier, options.surfaceType, options.vo, isOpaque, zOrder)
+}
+
+private fun SurfaceType.toSurfaceKind(): SurfaceKind = when (this) {
+    SurfaceType.Surface -> SurfaceKind.Overlay
+    SurfaceType.Texture -> SurfaceKind.Texture
+}
+
+private fun AndroidExternalSurfaceZOrder.toSurfaceZOrder(): SurfaceZOrder = when (this) {
+    AndroidExternalSurfaceZOrder.MediaOverlay -> SurfaceZOrder.MediaOverlay
+    AndroidExternalSurfaceZOrder.OnTop -> SurfaceZOrder.OnTop
+    else -> SurfaceZOrder.Behind
 }

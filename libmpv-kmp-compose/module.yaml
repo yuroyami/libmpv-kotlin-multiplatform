@@ -1,4 +1,6 @@
 # mpv in Compose. The Compose libraries are a floor, not a pin: Gradle raises them to the version the app uses.
+# KiteCanvas's KiteSurface hosts the surface. It is built on Compose Multiplatform 1.13.0, which needs minSdk 24
+# and androidx Compose 1.13.0, so the floor is that version.
 product:
   type: kmp/lib
   platforms: [ android ]
@@ -14,6 +16,7 @@ dependencies:
   - $libs.compose.runtime
   - $libs.compose.ui
   - $libs.compose.foundation
+  - $libs.kitecanvas.surface.compose
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
@@ -21,6 +24,7 @@ test-dependencies:
 settings:
   android:
     namespace: io.github.yuroyami.libmpv.compose
+    minSdk: 24
   publishing:
     pom:
       name: libmpv-kmp-compose

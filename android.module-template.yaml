@@ -1,4 +1,4 @@
-# The Android SDK levels of every module that builds for Android. The canvas module raises minSdk to 26.
+# The Android SDK levels of every module that builds for Android. The canvas module raises minSdk to 26, the compose module to 24.
 settings:
   android:
     compileSdk:

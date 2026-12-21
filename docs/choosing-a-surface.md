@@ -40,7 +40,7 @@ MpvSurface(mpv, options, Modifier.fillMaxSize())
 
 `rememberMpv` starts the core on the main thread. `rememberMpvStartup(options)` starts it on a background thread and answers `MpvStartup.Starting`, then `Ready(mpv)` or `Failed(cause)`; show the surface once it is `Ready`. `MpvSurface(mpv, options)` takes `vo` and `surfaceType` from the options that started the core. The other overload takes both as arguments. A change of `vo` makes a new surface, and the core attaches it with the new output.
 
-`MpvSurface` uses Compose Foundation's own surface composables, so there is no `AndroidView` in between: `SurfaceType.Surface` is `AndroidExternalSurface`, `SurfaceType.Texture` is `AndroidEmbeddedExternalSurface`. `zOrder` applies to the first only, because a TextureView's place in the tree is its z-order; `isOpaque` applies to both.
+`MpvSurface` hosts the same KiteCanvas `KiteSurfaceView` as `MpvView`, through KiteCanvas's `KiteSurface` composable. `SurfaceType.Surface` is a SurfaceView, and `SurfaceType.Texture` is a TextureView. `zOrder` applies to the first only, because a TextureView's place in the tree is its z-order. `isOpaque` applies to both.
 
 `MpvView` hosts its surface in a KiteCanvas `KiteSurfaceView`. Both `MpvView` and `MpvSurface` give the surface to the core through the same `MpvSurfaceClient`.
 

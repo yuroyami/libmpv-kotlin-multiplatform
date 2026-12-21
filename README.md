@@ -56,7 +56,7 @@ Versions 0.3.0 and older are not on Maven Central. They stay in the old reposito
 | Artifact | What it gives you | Min SDK |
 |---|---|---|
 | `libmpv-kmp-view` | `MpvView`, an Android View, and `MpvOptions` | 21 |
-| `libmpv-kmp-compose` | `MpvSurface` and `MpvPlayer`, for Compose | 21 |
+| `libmpv-kmp-compose` | `MpvSurface` and `MpvPlayer`, for Compose | 24 |
 | `libmpv-kmp-canvas` | `MpvCanvas`, the experimental Compose canvas | 26 |
 | `libmpv-kmp` | `Mpv` on its own, for apps that handle the surface themselves | 21 |
 
