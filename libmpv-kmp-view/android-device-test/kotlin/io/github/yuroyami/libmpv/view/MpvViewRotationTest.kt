@@ -114,11 +114,17 @@ class MpvViewRotationTest {
         await("$what: a surface and vo ${vo.value}") {
             mpv.attachedSurface != null && mpv.getString("current-vo") == vo.value
         }
-        val start = position(mpv)
-        await("$what: the position moving on from $start") {
+        // The file can still be loading when the vo is up, so the first position read can be null.
+        var start: Double? = null
+        await("$what: the position moving on") {
             val now = position(mpv)
+            if (start == null) {
+                start = now
+                return@await false
+            }
+            val from = start!!
             // The clip loops every two seconds, so a smaller position also means playback went on.
-            now != null && start != null && (now > start + 0.25 || now < start - 0.25)
+            now != null && (now > from + 0.25 || now < from - 0.25)
         }
         assertTrue(mpv.attachedSurface != null, "$what: the surface went away again")
     }
