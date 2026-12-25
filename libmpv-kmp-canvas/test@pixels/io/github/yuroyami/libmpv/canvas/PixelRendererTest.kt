@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.canvas
 
+import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
 import io.github.yuroyami.kitecanvas.pixels.compose.toPixelBuffer
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.MpvCommand
@@ -26,13 +27,15 @@ class PixelRendererTest {
         initialize().getOrThrow()
     }
 
+    private fun frame(renderer: MpvRenderer): PixelBuffer? = renderer.frames.image.withFrame { image, _ -> image.toPixelBuffer() }
+
     /** Waits until the renderer has published [frames] frames more than [after], and answers the centre pixel. */
     private suspend fun centreAfterFrames(renderer: MpvRenderer, frames: Long = 1, after: Long = 0): Int {
         val start = TimeSource.Monotonic.markNow()
         while (start.elapsedNow().inWholeSeconds < 20) {
             renderer.stats.value.failure?.let { fail("the renderer stopped: $it") }
             if (renderer.frameNumber.value >= after + frames) {
-                val frame = assertNotNull(renderer.currentFrame(), "a published frame has an image").toPixelBuffer()
+                val frame = assertNotNull(frame(renderer), "a published frame has an image")
                 return frame.argbAt(frame.width / 2, frame.height / 2)
             }
             delay(20)
@@ -45,7 +48,7 @@ class PixelRendererTest {
         val mpv = start("pause" to "yes")
         val renderer = MpvRenderer(mpv)
         try {
-            assertEquals(null, renderer.currentFrame(), "no frame before the first one")
+            assertEquals(null, frame(renderer), "no frame before the first one")
             mpv.command(MpvCommand.of("loadfile", writeTestFile("colour.y4m", TestClip.bytes()))).getOrThrow()
             var centre = centreAfterFrames(renderer)
             // A frame before the video is ready can be black, so wait for the colour.
@@ -55,7 +58,7 @@ class PixelRendererTest {
             assertEquals(48, stats.height)
             assertTrue(stats.readback)
             renderer.requestSize(1000, 10)
-            assertEquals(64, assertNotNull(renderer.currentFrame()).width, "frames keep the video size")
+            assertEquals(64, assertNotNull(frame(renderer)).width, "frames keep the video size")
         } finally {
             renderer.close()
             mpv.close()

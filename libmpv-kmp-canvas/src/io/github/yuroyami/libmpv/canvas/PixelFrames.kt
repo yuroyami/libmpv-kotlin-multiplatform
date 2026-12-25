@@ -2,7 +2,6 @@ package io.github.yuroyami.libmpv.canvas
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.ui.graphics.ImageBitmap
 import io.github.yuroyami.kitecanvas.pixels.compose.LiveImage
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.MpvException
@@ -10,11 +9,7 @@ import io.github.yuroyami.libmpv.MpvRenderContext
 import io.github.yuroyami.libmpv.MpvResult
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicBoolean
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlinx.atomicfu.locks.SynchronizedObject
-import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.DisposableHandle
@@ -28,9 +23,7 @@ import kotlinx.coroutines.newSingleThreadContext
 /**
  * Pixel frames: mpv's software renderer at the video size, straight into the frame buffer of a KiteCanvas `LiveImage`.
  *
- * A new video size makes a new image. The replaced image is closed two draws later, so no draw that the UI still
- * records or replays uses it. The draws and the swap of the image take one lock, so [close] never frees an image
- * that a draw holds.
+ * The image takes a frame of any size, and it never frees or changes a frame while a draw holds it.
  */
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class, ExperimentalAtomicApi::class)
 internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
@@ -45,22 +38,13 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
     private val loop: Job
     private val beforeClose: DisposableHandle
 
-    // Guards image, replaced and unused. The render thread swaps the image, and the draws read it.
-    private val lock = SynchronizedObject()
-    private var image: LiveImage? = null
-    // Replaced since the last draw: the frame that the UI shows now may still use them.
-    private var replaced = ArrayList<LiveImage>()
-    // Replaced before the last draw: closed at the next draw.
-    private var unused = ArrayList<LiveImage>()
+    /** The newest frame, for the canvas to draw. */
+    internal val image: LiveImage = LiveImage(opaque = true)
 
     /** False while the canvas is off screen: new frames are skipped, not rendered. */
     @Volatile private var visible = true
     /** Render the current frame again although mpv has no new one: the canvas came back on screen. */
     @Volatile private var redraw = false
-
-    /** The images made and closed so far, for the tests. */
-    internal val imagesMade = AtomicInt(0)
-    internal val imagesClosed = AtomicInt(0)
 
     init {
         check(!mpv.isClosed) { "this Mpv is closed" }
@@ -96,29 +80,6 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
         }
     }
 
-    override fun currentFrame(): ImageBitmap? = synchronized(lock) { nextDraw() }
-
-    override fun drawFrame(draw: (ImageBitmap) -> Unit) {
-        synchronized(lock) { nextDraw()?.let(draw) }
-    }
-
-    // Under the lock. Each draw closes the images that no draw has used since the one before it.
-    private fun nextDraw(): ImageBitmap? {
-        if (unused.isNotEmpty()) {
-            unused.forEach(::closeImage)
-            unused.clear()
-        }
-        val swap = unused
-        unused = replaced
-        replaced = swap
-        return image?.bitmap
-    }
-
-    private fun closeImage(image: LiveImage) {
-        image.close()
-        imagesClosed.incrementAndFetch()
-    }
-
     override fun close() {
         val first = closed.compareAndSet(false, true)
         if (first) {
@@ -131,13 +92,7 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
         runBlockingUninterruptibly { loop.join() }
         if (first) {
             dispatcher.close()
-            // No draw runs while the lock is held, and the next one finds no image.
-            synchronized(lock) {
-                (replaced + unused + listOfNotNull(image)).forEach(::closeImage)
-                replaced.clear()
-                unused.clear()
-                image = null
-            }
+            image.close()
         }
     }
 
@@ -164,29 +119,10 @@ internal class PixelFrames(private val mpv: Mpv) : RendererFrames {
                     }
                     continue
                 }
-                val current = synchronized(lock) { image }
-                val target = if (current != null && current.width == width && current.height == height) {
-                    current
-                } else {
-                    imagesMade.incrementAndFetch()
-                    LiveImage(width, height, opaque = true)
-                }
                 // mpv renders into the frame buffer of the image, in its byte order, so the frame is not copied again.
-                try {
-                    target.write { pixels ->
-                        val frame = context.render(pixels)
-                        if (frame is MpvResult.Fail) error("mpv could not render a ${width}x$height frame: ${frame.error}")
-                    }
-                } catch (e: Throwable) {
-                    // No draw has seen a new image yet, so it can go at once.
-                    if (target !== current) closeImage(target)
-                    throw e
-                }
-                if (target !== current) {
-                    synchronized(lock) {
-                        current?.let(replaced::add)
-                        image = target
-                    }
+                image.write(width, height) { pixels ->
+                    val frame = context.render(pixels)
+                    if (frame is MpvResult.Fail) error("mpv could not render a ${width}x$height frame: ${frame.error}")
                 }
                 if (fresh) context.reportSwap()
                 frameNumberState.longValue += 1

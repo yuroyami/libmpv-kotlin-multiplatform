@@ -124,15 +124,10 @@ class MpvRendererTest {
             mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
             withTimeoutOrNull(30_000) { renderer.stats.first { it.framesRendered > 0 } } ?: fail("no first frame")
             renderer.requestSize(160, 120)
-            // The stats show the new width once a frame of that size is drawn; it reaches the image a moment later.
-            withTimeoutOrNull(10_000) { renderer.stats.first { it.width == 160 } } ?: fail("the resize never applied")
-            val frame = withTimeoutOrNull(10_000) {
-                var f = renderer.currentFrame()
-                while (f?.width != 160) { delay(20); f = renderer.currentFrame() }
-                f
-            } ?: fail("the resize drew nothing while paused")
-            assertEquals(160, frame.width)
-            assertEquals(120, frame.height)
+            // The stats show the new size only once a frame of that size is drawn.
+            val stats = withTimeoutOrNull(10_000) { renderer.stats.first { it.width == 160 } }
+                ?: fail("the resize drew nothing while paused")
+            assertEquals(120, stats.height)
         } finally {
             renderer.close()
             mpv.close()
@@ -332,8 +327,9 @@ class MpvRendererTest {
                 var coloured: Int? = null
                 while (coloured == null) {
                     renderer.stats.value.failure?.let { fail("the fallback stopped: $it") }
-                    val bitmap = renderer.currentFrame()?.asAndroidBitmap()
-                    coloured = bitmap?.getPixel(bitmap.width / 2, bitmap.height / 2)?.takeIf { it and 0xffffff != 0 }
+                    coloured = (renderer.frames as PixelFrames).image.withFrame { frame, _ ->
+                        frame.asAndroidBitmap().getPixel(frame.width / 2, frame.height / 2)
+                    }?.takeIf { it and 0xffffff != 0 }
                     if (coloured == null) delay(20)
                 }
                 coloured

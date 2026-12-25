@@ -3,10 +3,8 @@ package io.github.yuroyami.libmpv.canvas
 import android.opengl.GLES20
 import android.os.Handler
 import android.os.Looper
-import android.view.animation.AnimationUtils
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.ui.graphics.ImageBitmap
 import io.github.yuroyami.kitecanvas.surface.GlSurface
 import io.github.yuroyami.kitecanvas.surface.GlSurfaceClient
 import io.github.yuroyami.kitecanvas.surface.compose.GpuImage
@@ -112,10 +110,7 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
         }
     }
 
-    /** The newest frame. Compose draws inside a Choreographer frame, whose time is the draw time that frame metrics report. */
-    override fun currentFrame(): ImageBitmap? = image.newestFrame(AnimationUtils.currentAnimationTimeMillis())
-
-    /** The image, for the composable that draws it and frees its buffers. */
+    /** The image, for the painter of the canvas. */
     val gpuImage: GpuImage get() = image
 
     override fun close() {
@@ -132,8 +127,20 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
         gone.awaitUninterruptibly()
     }
 
+    /**
+     * Stops this renderer rather than the app. close() must not run on the GL thread, which it waits for, and it sets
+     * vo=null before the context goes, so the core keeps its video track (#93).
+     */
+    private fun stopAfter(failure: String) {
+        if (statsFlow.value.failure != null) return
+        statsFlow.value = statsFlow.value.copy(failure = failure)
+        main.post { close() }
+    }
+
     private inner class Client : GlSurfaceClient {
         override fun onContextReady(surface: GlSurface) {
+            // A second context comes after a loss, which has already stopped this renderer.
+            if (gone.count == 0L) return
             try {
                 // Inside the core's call gate, so the core cannot be destroyed while the context is made.
                 mpv.withNativeHandle { core ->
@@ -189,17 +196,15 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
                 publishStats(surface)
                 return true
             } catch (e: Throwable) {
-                // A failed step stops this renderer rather than the app. close() must not run on the GL thread, which
-                // it waits for, and it sets vo=null before the context goes, so the core keeps its video track (#93).
-                if (statsFlow.value.failure == null) {
-                    statsFlow.value = statsFlow.value.copy(failure = e.message ?: e::class.java.simpleName)
-                    main.post { close() }
-                }
+                stopAfter(e.message ?: e::class.java.simpleName)
                 return false
             }
         }
 
-        override fun onContextLost() {
+        override fun onContextGone(surface: GlSurface, isCurrent: Boolean) {
+            // mpv asks for its render context to be freed before its core. With no current context, Android ignores the
+            // GL calls of that. mpv then has nothing to draw into, so the renderer stops.
+            if (!isCurrent && !closed.get()) stopAfter("the system took the OpenGL ES context")
             val native = handle
             handle = 0L
             try {
@@ -208,6 +213,13 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
                 if (native != 0L) MpvRenderNative.destroy(native)
                 gone.countDown()
             }
+        }
+
+        override fun onContextFailed(cause: Throwable) {
+            if (gone.count == 0L) return
+            startError = MpvRendererException("no OpenGL ES context: ${cause.message ?: cause::class.java.simpleName}")
+            started.countDown()
+            gone.countDown()
         }
 
         private fun publishStats(surface: GlSurface) {

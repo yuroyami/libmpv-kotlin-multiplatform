@@ -1,7 +1,6 @@
 package io.github.yuroyami.libmpv.canvas
 
 import androidx.compose.runtime.State
-import androidx.compose.ui.graphics.ImageBitmap
 import io.github.yuroyami.libmpv.Mpv
 import kotlinx.coroutines.flow.StateFlow
 
@@ -52,15 +51,6 @@ public expect class MpvRenderer(mpv: Mpv) : AutoCloseable {
      * size of the video, and the canvas scales them, so the call changes nothing.
      */
     public fun requestSize(width: Int, height: Int)
-
-    /**
-     * The newest published frame, or null before the first one. Each call counts as one UI frame, so call it from
-     * one [MpvCanvas] only, inside its draw.
-     */
-    public fun currentFrame(): ImageBitmap?
-
-    /** Draws the newest frame with [draw]; the frame stays valid until [draw] returns. For [MpvCanvas]. */
-    internal fun drawFrame(draw: (ImageBitmap) -> Unit)
 
     /** Off screen, the renderer takes each new frame from mpv without rendering it. For [MpvCanvas]. */
     internal fun setVisible(visible: Boolean)

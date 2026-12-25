@@ -2,7 +2,8 @@ package io.github.yuroyami.libmpv.canvas
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.painter.Painter
 import io.github.yuroyami.libmpv.Mpv
 import kotlinx.coroutines.flow.StateFlow
 
@@ -12,11 +13,10 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
     public actual val frameNumber: State<Long> get() = frames.frameNumber
     public actual val stats: StateFlow<MpvRendererStats> get() = frames.stats
     public actual fun requestSize(width: Int, height: Int): Unit = frames.requestSize(width, height)
-    public actual fun currentFrame(): ImageBitmap? = frames.currentFrame()
-    internal actual fun drawFrame(draw: (ImageBitmap) -> Unit): Unit = frames.drawFrame(draw)
     internal actual fun setVisible(visible: Boolean): Unit = frames.setVisible(visible)
     actual override fun close(): Unit = frames.close()
 }
 
 @Composable
-internal actual fun ReleaseRendererFrames(renderer: MpvRenderer) = Unit
+public actual fun rememberMpvPainter(renderer: MpvRenderer, filterQuality: FilterQuality): Painter =
+    rememberPixelPainter(renderer.frames, filterQuality)

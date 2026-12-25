@@ -39,7 +39,9 @@ mpv (vo=libmpv) --update callback--> mpv-kmp-render thread --requestFrame--> Gpu
                                                (API 26..30: one copy into a bitmap in CPU memory)
 ```
 
-On API 31 and later, a buffer is written again only after the UI renderer has finished every draw that showed it. The frame metrics of the window prove that, so the canvas must be in an activity window. Draw each renderer in one `MpvCanvas` only.
+On API 31 and later, a buffer is written again only after the UI renderer has finished every draw that showed it. The frame metrics of the window prove that, so the canvas must be in the window of an activity or a dialog. In a window with no frame metrics, such as a `Popup`, each frame is copied into CPU memory instead. Draw each renderer in one place only: one `MpvCanvas`, or one painter of `rememberMpvPainter`.
+
+`rememberMpvPainter(renderer)` gives the same frames as a Compose `Painter`, for an `Image` or a draw of your own. Call `renderer.requestSize(width, height)` with the size that you draw at. `MpvCanvas` does that by itself.
 
 ## What it costs
 
@@ -100,7 +102,7 @@ what the renderer and mpv report, one line a second.
 
 Outside Android, and on Android when the GPU path cannot start, `MpvRenderer` runs a thread of its own. The thread waits for mpv's next frame and renders it straight into the frame buffer of a `LiveImage`, in the byte order of that buffer (BGRA outside Android, RGBA on Android). `MpvCanvas` draws the image of the last frame.
 
-When the video size changes, the renderer makes a new `LiveImage` and closes the old one two draws later, so its memory does not wait for the garbage collector. While the canvas is off screen, the renderer takes each new frame from mpv without rendering it, and renders the current frame again when the canvas comes back.
+When the video size changes, the same `LiveImage` takes the new size. The memory of the old size goes with the next draw, so it does not wait for the garbage collector. While the canvas is off screen, the renderer takes each new frame from mpv without rendering it, and renders the current frame again when the canvas comes back.
 
 Every step runs on the CPU. On a MacBook Air M2, on the desktop JVM, one frame of a 1920x1080 4:2:0 file costs:
 
@@ -108,7 +110,7 @@ Every step runs on the CPU. On a MacBook Air M2, on the desktop JVM, one frame o
 |---|---|
 | mpv's software renderer draws the frame | 15 to 17 ms |
 | `LiveImage.write` takes the pixels (before 0.4.0) | 1.3 to 1.6 ms |
-| `LiveImage.bitmap` hands the frame to Compose | 0.2 to 0.4 ms |
+| `LiveImage` hands the frame to Compose | 0.2 to 0.4 ms |
 
 That is about 17 ms per frame, so a 1080p30 file plays on that Mac with time to spare, and 1080p60 does not. Use the pixel path for video that Compose has to transform, not for a full-screen player.
 

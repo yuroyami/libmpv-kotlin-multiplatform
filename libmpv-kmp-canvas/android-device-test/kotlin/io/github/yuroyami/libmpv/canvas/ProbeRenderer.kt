@@ -73,7 +73,7 @@ internal class ProbeRenderer(mpv: Mpv, private val width: Int, private val heigh
             return true
         }
 
-        override fun onContextLost() {
+        override fun onContextGone(surface: GlSurface, isCurrent: Boolean) {
             val native = handle
             handle = 0L
             running = false

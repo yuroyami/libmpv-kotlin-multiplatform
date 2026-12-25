@@ -4,7 +4,7 @@ coroutines = "1.12.0-rc01"
 atomicfu = "0.33.0"
 # KiteCanvas: the pixel buffer that the screenshot functions return, the LiveImage of libmpv-kmp-canvas,
 # and the surface host of libmpv-kmp-view.
-kitecanvas = "0.3.0"
+kitecanvas = "0.4.0"
 # Compose Multiplatform of libmpv-kmp-canvas, which draws on Android, the desktop JVM, macOS and iOS.
 composeMultiplatform = "1.13.0"
 # The Skia runtime of the JVM tests of libmpv-kmp-canvas: the version that Compose Multiplatform 1.13.0 uses.

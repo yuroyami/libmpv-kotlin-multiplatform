@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import io.github.yuroyami.kitecanvas.surface.SurfaceKind
 import io.github.yuroyami.kitecanvas.surface.SurfaceZOrder
 import io.github.yuroyami.kitecanvas.surface.compose.KiteSurface
+import io.github.yuroyami.kitecanvas.surface.compose.SurfaceOptions
 import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.VideoOutput
@@ -36,13 +37,12 @@ public fun MpvSurface(
 ) {
     // KiteSurface gives the surface to a new client only after the old client got onSurfaceGone.
     val client = remember(mpv, vo) { MpvSurfaceClient(mpv, vo) }
-    KiteSurface(
-        client = client,
-        zOrder = zOrder.toSurfaceZOrder(),
-        modifier = modifier,
-        kind = surfaceType.toSurfaceKind(),
-        isOpaque = isOpaque,
-    )
+    val surface = remember(surfaceType, zOrder, isOpaque) {
+        // A TextureView has no z order.
+        val order = if (surfaceType == SurfaceType.Surface) zOrder.toSurfaceZOrder() else SurfaceZOrder.Behind
+        SurfaceOptions(kind = surfaceType.toSurfaceKind(), zOrder = order, isOpaque = isOpaque)
+    }
+    KiteSurface(client, modifier, surface)
 }
 
 /**

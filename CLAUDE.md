@@ -73,8 +73,10 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - On Android the canvas renders into a KiteCanvas `GpuImage`, which owns the EGL context, the buffers and the GL
   thread. Every mpv render call but the update wait runs on that GL thread. mpv's update callback cannot call
   Kotlin, so the `mpv-kmp-render` thread waits for it and asks the image for a frame.
-- `GpuImage` frees a buffer only after a draw that recorded it is proven by the window's frame metrics. A frame
-  that `currentFrame()` hands out off a Choreographer frame, as a test does, stays held until a later draw.
+- `GpuImage` frees a buffer only after a draw that recorded it is proven by the window's frame metrics. In a window
+  without them, its painter copies each frame.
+- The system can take the EGL context away. mpv's render context dies with it, so the renderer stops and sets
+  `MpvRendererStats.failure`. It must not close itself on the GL thread, which `close()` waits for.
 - A canvas size above the GPU's texture limit, or one whose buffers cannot be made, stops the renderer and sets
   `MpvRendererStats.failure`, not the app (#67).
 - The mpv side of a surface lives once, in `MpvSurfaceClient`. A second copy of `wid`, `force-window`,

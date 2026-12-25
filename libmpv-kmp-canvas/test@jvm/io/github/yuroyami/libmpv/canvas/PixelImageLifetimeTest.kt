@@ -6,17 +6,15 @@ import io.github.yuroyami.libmpv.MpvCommand
 import io.github.yuroyami.libmpv.getOrThrow
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * The images of the pixel renderer on the desktop JVM: a replaced image is closed, a draw never meets a closed one
- * (#193), and a canvas off screen costs no rendering (#131).
+ * The frames of the pixel renderer on the desktop JVM: a draw never meets a closed frame (#193), and a canvas off screen costs no rendering (#131).
  */
-@OptIn(ExperimentalAtomicApi::class)
 class PixelImageLifetimeTest {
 
     private fun start(vararg options: Pair<String, String>): Mpv = Mpv.create().apply {
@@ -37,7 +35,7 @@ class PixelImageLifetimeTest {
     }
 
     @Test
-    fun replacedImagesAreClosedWhileAnotherThreadDraws() {
+    fun aDrawNeverMeetsAClosedFrameWhileTheSizeChanges() {
         val mpv = start("loop-file" to "inf")
         val renderer = MpvRenderer(mpv)
         val frames = renderer.frames
@@ -45,7 +43,7 @@ class PixelImageLifetimeTest {
         val drawing = AtomicBoolean(true)
         val drawer = Thread {
             try {
-                while (drawing.get()) renderer.drawFrame { frame -> frame.toPixelBuffer() }
+                while (drawing.get()) frames.image.withFrame { frame, _ -> check(frame.toPixelBuffer().width == frame.width) }
             } catch (t: Throwable) {
                 drawError.set(t)
             }
@@ -64,10 +62,6 @@ class PixelImageLifetimeTest {
                 }
             }
             drawError.get()?.let { throw AssertionError("a draw failed", it) }
-            val made = frames.imagesMade.load()
-            assertTrue(made >= 51, "each size made an image, made $made")
-            // The image on screen and the ones replaced in the last two draws stay open.
-            assertTrue(frames.imagesClosed.load() >= made - 3, "replaced images are closed: made $made, closed ${frames.imagesClosed.load()}")
         } finally {
             drawing.set(false)
             drawer.join()
@@ -75,7 +69,7 @@ class PixelImageLifetimeTest {
             mpv.close()
         }
         drawError.get()?.let { throw AssertionError("a draw failed", it) }
-        assertEquals(frames.imagesMade.load(), frames.imagesClosed.load(), "close() closes every image")
+        assertNull(frames.image.withFrame { frame, _ -> frame }, "a closed renderer shows no frame")
     }
 
     @Test

@@ -5,15 +5,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isUnspecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onVisibilityChanged
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import io.github.yuroyami.kitecanvas.pixels.compose.LiveImage
 import io.github.yuroyami.libmpv.Mpv
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -52,32 +55,51 @@ public fun MpvCanvas(
     modifier: Modifier = Modifier,
     filterQuality: FilterQuality = FilterQuality.Low,
 ) {
-    ReleaseRendererFrames(renderer)
+    val painter = rememberMpvPainter(renderer, filterQuality)
     // Off screen, or at a size of 0, the renderer skips frames instead of rendering them.
     val tracked = modifier
         .onVisibilityChanged { renderer.setVisible(it) }
         .onSizeChanged { renderer.requestSize(it.width, it.height) }
     // A layer of its own, so each new frame re-records this drawing only, not everything that shares the parent's layer.
     Canvas(tracked.graphicsLayer()) {
-        renderer.frameNumber.value // read so this draw runs once per published frame
-        renderer.drawFrame { frame -> drawFitted(frame, filterQuality) }
+        // Before the first frame, the canvas stays clear. The painter draws again for each frame by itself.
+        if (renderer.frameNumber.value > 0) drawFitted(painter)
     }
 }
 
 // Fit inside and centre. A frame at the canvas size, as on Android, fills the canvas.
-private fun DrawScope.drawFitted(frame: ImageBitmap, filterQuality: FilterQuality) {
+private fun DrawScope.drawFitted(painter: Painter) {
+    val frame = painter.intrinsicSize
+    if (frame.isUnspecified) return
     val scale = min(size.width / frame.width, size.height / frame.height)
     val width = (frame.width * scale).roundToInt()
     val height = (frame.height * scale).roundToInt()
     if (width < size.width.roundToInt() || height < size.height.roundToInt()) drawRect(Color.Black)
-    drawImage(
-        frame,
-        dstOffset = IntOffset(((size.width - width) / 2).roundToInt(), ((size.height - height) / 2).roundToInt()),
-        dstSize = IntSize(width, height),
-        filterQuality = filterQuality,
-    )
+    val left = ((size.width - width) / 2).roundToInt().toFloat()
+    val top = ((size.height - height) / 2).roundToInt().toFloat()
+    translate(left, top) { with(painter) { draw(Size(width.toFloat(), height.toFloat())) } }
 }
 
-/** Frees the GPU buffers of [renderer] once the UI renderer has finished the draws that showed them. Android only. */
+/**
+ * A painter that draws the newest frame of [renderer], and draws again for each new one. [MpvCanvas] uses it. Take it
+ * for an `Image` or a draw of your own, and call [MpvRenderer.requestSize] with the size that you draw at.
+ *
+ * Its intrinsic size is the size of the newest frame. Use one painter for each renderer.
+ */
 @Composable
-internal expect fun ReleaseRendererFrames(renderer: MpvRenderer)
+public expect fun rememberMpvPainter(renderer: MpvRenderer, filterQuality: FilterQuality = FilterQuality.Low): Painter
+
+@Composable
+internal fun rememberPixelPainter(frames: PixelFrames, filterQuality: FilterQuality): Painter =
+    remember(frames, filterQuality) { PixelPainter(frames.image, filterQuality) }
+
+// LiveImage has a painter of its own, but that one takes no filter quality.
+private class PixelPainter(private val image: LiveImage, private val filterQuality: FilterQuality) : Painter() {
+    override val intrinsicSize: Size get() = image.painter.intrinsicSize
+
+    override fun DrawScope.onDraw() {
+        image.draw(this) { frame, _ ->
+            drawImage(frame, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = filterQuality)
+        }
+    }
+}

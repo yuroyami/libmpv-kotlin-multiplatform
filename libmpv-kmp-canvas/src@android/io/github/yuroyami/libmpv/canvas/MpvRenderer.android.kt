@@ -3,8 +3,9 @@ package io.github.yuroyami.libmpv.canvas
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.ui.graphics.ImageBitmap
-import io.github.yuroyami.kitecanvas.surface.compose.ReleaseGpuImageFrames
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.painter.Painter
+import io.github.yuroyami.kitecanvas.surface.compose.rememberGpuImagePainter
 import io.github.yuroyami.libmpv.Mpv
 import kotlinx.coroutines.flow.StateFlow
 
@@ -31,14 +32,13 @@ public actual class MpvRenderer internal constructor(
     public actual val frameNumber: State<Long> get() = frames.frameNumber
     public actual val stats: StateFlow<MpvRendererStats> get() = frames.stats
     public actual fun requestSize(width: Int, height: Int): Unit = frames.requestSize(width, height)
-    public actual fun currentFrame(): ImageBitmap? = frames.currentFrame()
-    internal actual fun drawFrame(draw: (ImageBitmap) -> Unit): Unit = frames.drawFrame(draw)
     internal actual fun setVisible(visible: Boolean): Unit = frames.setVisible(visible)
     actual override fun close(): Unit = frames.close()
 }
 
 @Composable
-internal actual fun ReleaseRendererFrames(renderer: MpvRenderer) {
-    val gpu = renderer.frames as? GpuFrames ?: return
-    ReleaseGpuImageFrames(gpu.gpuImage)
-}
+public actual fun rememberMpvPainter(renderer: MpvRenderer, filterQuality: FilterQuality): Painter =
+    when (val frames = renderer.frames) {
+        is GpuFrames -> rememberGpuImagePainter(frames.gpuImage, filterQuality)
+        else -> rememberPixelPainter(frames as PixelFrames, filterQuality)
+    }

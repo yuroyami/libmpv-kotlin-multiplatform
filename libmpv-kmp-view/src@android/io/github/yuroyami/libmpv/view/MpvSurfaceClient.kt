@@ -3,6 +3,7 @@ package io.github.yuroyami.libmpv.view
 import android.util.Log
 import android.view.Surface
 import io.github.yuroyami.kitecanvas.surface.SurfaceClient
+import io.github.yuroyami.kitecanvas.surface.SurfaceSize
 import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.MpvProperties
@@ -29,7 +30,7 @@ public class MpvSurfaceClient(
     /** The core that draws into the surface. */
     public val mpv: Mpv,
     private val vo: VideoOutput,
-) : SurfaceClient<Surface> {
+) : SurfaceClient {
 
     private val calls = SurfaceCalls("mpv-kmp-surface-${mpv.clientName}") { e ->
         Log.e("libmpv-kmp", "a surface call to mpv failed", e)
@@ -37,19 +38,19 @@ public class MpvSurfaceClient(
 
     private val frameRate = FrameRateHint(mpv)
 
-    override fun onSurfaceReady(surface: Surface, widthPx: Int, heightPx: Int) {
+    override fun onSurfaceReady(surface: Surface, size: SurfaceSize) {
         if (!mpv.isClosed) frameRate.start(surface)
         calls.post {
             ifOpen {
                 mpv.attachSurface(surface, vo.value)
-                if (widthPx > 0 && heightPx > 0) mpv.set(MpvProperties.AndroidSurfaceSize, "${widthPx}x$heightPx")
+                mpv.set(MpvProperties.AndroidSurfaceSize, "${size.widthPx}x${size.heightPx}")
             }
         }
     }
 
-    override fun onSurfaceResized(surface: Surface, widthPx: Int, heightPx: Int) {
+    override fun onSurfaceResized(surface: Surface, size: SurfaceSize) {
         calls.post {
-            ifOpen { if (mpv.attachedSurface === surface) mpv.set(MpvProperties.AndroidSurfaceSize, "${widthPx}x$heightPx") }
+            ifOpen { if (mpv.attachedSurface === surface) mpv.set(MpvProperties.AndroidSurfaceSize, "${size.widthPx}x${size.heightPx}") }
         }
     }
 
