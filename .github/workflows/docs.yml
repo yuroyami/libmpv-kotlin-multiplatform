@@ -67,9 +67,14 @@ jobs:
         env:
           KOTLIN_CLI_NO_WELCOME_BANNER: "1"
         run: |
-          # `do` is a command of the kotlin script here, not the shell keyword.
-          # shellcheck disable=SC1010
-          ./kotlin do dokka
+          # With no cache, Maven Central can answer 429 (too many requests). A retry keeps what is already downloaded.
+          for attempt in 1 2 3; do
+            # `do` is a command of the kotlin script here, not the shell keyword.
+            # shellcheck disable=SC1010
+            ./kotlin do dokka && break
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 120
+          done
           # shellcheck disable=SC1010
           ./kotlin do dokkaSite
           mkdir -p site/api
