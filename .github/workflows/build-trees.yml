@@ -185,6 +185,19 @@ jobs:
           path: dist
       - run: scripts/check-shared-library.sh ${{ matrix.platform }}
         shell: bash
+      # Ubuntu cannot install PulseAudio beside the ALSA plugin of PipeWire, so each Linux runner tests one of them.
+      - name: Play through PulseAudio
+        if: matrix.platform == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pulseaudio pulseaudio-utils libasound2-plugins
+          scripts/check-linux-sound.sh linux-x64 pulse
+      - name: Play through PipeWire
+        if: matrix.platform == 'linux-arm64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pipewire pipewire-pulse pipewire-alsa wireplumber pulseaudio-utils dbus
+          scripts/check-linux-sound.sh linux-arm64 pipewire
 
   xcframework:
     name: XCFramework and Swift app

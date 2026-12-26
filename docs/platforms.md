@@ -19,7 +19,7 @@ What works on each platform, and which test proves it. "Core tests" are the test
 | tvOS arm64 | Compiled only | `MpvView`, compiled only | None | VideoToolbox, not tested | Compiled only |
 | iOS arm64 | Compiled only | `MpvView`, compiled only | `MpvSurface` and `MpvCanvas`, compiled only | VideoToolbox, not tested | Compiled only |
 
-The core tests play to a null audio output, so they prove that sound decodes. They do not prove that a speaker plays it.
+The core tests play to a null audio output, so they prove that sound decodes. They do not prove that a speaker plays it. On Linux, CI also plays a tone through PulseAudio and through PipeWire, and checks that the sound server receives it.
 
 The tests behind the other cells: `MpvViewJvmTest`, `MpvViewMacosTest`, `MpvViewIosTest`, `MpvSurfaceJvmTest`, `MpvSurfaceIosTest`, `OpenGlRenderTest`, `HardwareDecodingTest`, `MpvCanvasSceneTest` (the JVM), `PixelRendererTest` (macOS and the iOS simulator), `VideoToolboxTest` and `StreamProviderTest`. The Android device tests are in the `android-device-test` folder of each module.
 
