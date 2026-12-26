@@ -203,7 +203,8 @@ jobs:
             echo "::error::these files have no signature: $unsigned" >&2
             exit 1
           fi
-          find "$repo" -path "*/$VERSION/*" -type f | sort
+          # shellcheck disable=SC2086
+          scripts/check-release-size.sh "$repo" "$VERSION" $PUBLISHED_MODULES
 
       - name: Publish to Maven Central
         env:
