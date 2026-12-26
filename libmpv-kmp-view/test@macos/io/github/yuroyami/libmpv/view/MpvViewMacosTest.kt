@@ -2,7 +2,11 @@
 
 package io.github.yuroyami.libmpv.view
 
+import kotlin.concurrent.Volatile
 import kotlin.test.Test
+import io.github.yuroyami.kitecanvas.surface.GlSurface
+import io.github.yuroyami.kitecanvas.surface.GlSurfaceClient
+import io.github.yuroyami.kitecanvas.surface.KiteGlNSView
 import io.github.yuroyami.kitecanvas.surface.KiteSurfaceNSView
 import io.github.yuroyami.libmpv.MpvProperties
 import io.github.yuroyami.libmpv.getOrNull
@@ -137,6 +141,42 @@ class MpvViewMacosTest {
             video.close()
             video.close()
             assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "closing the view dropped the video track")
+        }
+    }
+
+    /** Tells [client] on the render thread that the context is lost, after three frames. */
+    private class Losing(val client: MpvGlClient) : GlSurfaceClient by client {
+        @Volatile var gone = false
+
+        override fun onDrawFrame(surface: GlSurface): Boolean {
+            if (client.stats.value.framesShown < 3 || gone) return client.onDrawFrame(surface)
+            client.onContextGone(surface, isCurrent = false)
+            gone = true
+            return false
+        }
+    }
+
+    /** iOS takes the context away in the background, and any driver can lose one. */
+    @Test
+    fun aLostContextEndsTheRendererAndTheCoreTakesTheNext() = inAWindow { holder ->
+        playingCore().use { mpv ->
+            val losing = Losing(MpvGlClient(mpv))
+            val host = KiteGlNSView().also { it.client = losing }
+            host.setFrame(CGRectMake(0.0, 0.0, 64.0, 48.0))
+            holder.addSubview(host)
+            waitUntil("the first frame") { losing.client.stats.value.framesShown > 0 || losing.client.stats.value.failure != null }
+            val failure = losing.client.stats.value.failure
+            if (failure != null) {
+                assertTrue("macOS gave no OpenGL" in failure, failure)
+                host.client = null
+                return@use println("skipped: $failure")
+            }
+            waitUntil("the renderer to end") { losing.gone }
+            assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "the lost context dropped the video track")
+            val next = MpvGlClient(mpv)
+            host.client = next
+            waitUntil("frames of the next renderer") { next.stats.value.framesShown > 3 }
+            host.client = null
         }
     }
 

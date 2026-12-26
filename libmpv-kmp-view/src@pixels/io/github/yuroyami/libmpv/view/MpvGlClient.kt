@@ -56,10 +56,13 @@ public class MpvGlClient internal constructor(
         private val panscan = if (scale == FrameScale.Fill) mpv.getString("panscan") else null
         private val dispatcher = newSingleThreadContext("mpv-kmp-gl-wait")
 
+        /** Ends the wait for frames, which holds the only thread of [dispatcher]. */
+        @Volatile private var ending = false
+
         init {
             if (panscan != null) mpv.setString("panscan", "1")
             CoroutineScope(dispatcher).launch {
-                while (!context.isClosed) if (context.waitForFrame(timeoutMillis = 100)) surface.requestFrame()
+                while (!ending && !context.isClosed) if (context.waitForFrame(timeoutMillis = 100)) surface.requestFrame()
             }
         }
 
@@ -69,6 +72,8 @@ public class MpvGlClient internal constructor(
                 context.close()
             } else {
                 // The render thread can still hold the lost context. A thread without one makes no GL call on it.
+                ending = true
+                context.wakeUp()
                 runBlocking { CoroutineScope(dispatcher).launch { context.close() }.join() }
             }
             dispatcher.close()

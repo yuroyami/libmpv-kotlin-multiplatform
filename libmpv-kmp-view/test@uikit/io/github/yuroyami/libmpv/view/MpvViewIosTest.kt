@@ -40,7 +40,8 @@ class MpvViewIosTest {
     private fun waitUntil(what: String, condition: () -> Boolean) {
         val start = TimeSource.Monotonic.markNow()
         while (!condition()) {
-            assertTrue(start.elapsedNow().inWholeSeconds < 20, "waited 20 s for $what")
+            // The simulator of a CI runner needs many seconds for its first GL context.
+            assertTrue(start.elapsedNow().inWholeSeconds < 60, "waited 60 s for $what")
             NSRunLoop.currentRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.02))
         }
     }

@@ -70,10 +70,13 @@ jobs:
           LC_ALL: de_DE.UTF-8
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p macosArm64
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosSimulatorArm64
+        # A test that hangs fails here, with its name as the last line, and does not use up the job.
+        timeout-minutes: 30
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosArm64
       # The programs of the Intel simulator only link: this runner has an arm64 simulator.
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -p iosX64 -p tvosArm64 -p tvosSimulatorArm64
       - name: Run the core tests on the tvOS simulator
+        timeout-minutes: 20
         run: |
           device="$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("tvOS")) | .value[]][0].udid // empty')"
           if [ -z "$device" ]; then echo "::warning::This runner has no tvOS simulator, so the tvOS core tests did not run."; exit 0; fi
