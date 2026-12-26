@@ -1,6 +1,6 @@
 /*
  * mpv's render context, with an update flag that a thread can wait for. It draws into memory (mpv_kmp_sw_create) or
- * into an OpenGL framebuffer (mpv_kmp_gl_create). Plain C, because the cinterop def of the Apple targets carries this
+ * into an OpenGL framebuffer (mpv_kmp_gl_create). Plain C, because the cinterop def of the native targets carries this
  * file as its code section and the JNI library includes it.
  */
 #ifndef MPV_KMP_RENDER_SW_H

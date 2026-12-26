@@ -67,7 +67,7 @@ reachable at the tag named in BUILD-INFO.txt inside each release zip.
 Mozilla's list of trusted certificate authorities
 --------------------------------------------------------------------------------
 
-libmpv-kmp/src@native/io/github/yuroyami/libmpv/MozillaCaBundle.kt holds the
+libmpv-kmp/src@apple/io/github/yuroyami/libmpv/MozillaCaBundle.kt holds the
 certificates of curl's cacert.pem (https://curl.se/docs/caextract.html), which
 curl extracts from Mozilla's NSS. The list is licensed under the Mozilla Public
 License, version 2.0 (https://www.mozilla.org/MPL/2.0/). The macOS and iOS klibs

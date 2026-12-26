@@ -11,6 +11,7 @@ What works on each platform, and which test proves it. "Core tests" are the test
 | JVM on Linux x64 and arm64 | Core tests | `MpvView`, not tested | `MpvSurface` and `MpvCanvas`, not tested | None | Core tests |
 | JVM on Windows x64 | Core tests | `MpvView`, not tested | `MpvSurface` and `MpvCanvas`, not tested | Direct3D 11 with a copy, not tested on a GPU | Core tests |
 | macOS arm64 | Core tests | `MpvView`, tested | `MpvCanvas`, only its renderer is tested | VideoToolbox, tested on a Mac | Core tests |
+| Kotlin/Native on Linux x64 and arm64 | Core tests | None. Draw with `MpvRenderContext` yourself | None | None | Core tests |
 | iOS simulator arm64 | Core tests | `MpvView`, tested | `MpvSurface`, tested. `MpvCanvas`, only its renderer is tested | VideoToolbox, not tested | Core tests |
 | iOS arm64 | Compiled only | `MpvView`, compiled only | `MpvSurface` and `MpvCanvas`, compiled only | VideoToolbox, not tested | Compiled only |
 
@@ -20,7 +21,7 @@ The tests behind the other cells: `MpvViewJvmTest`, `MpvViewMacosTest`, `MpvView
 
 Outside Android, `MpvCanvas` shows pixel frames: mpv draws each frame on the CPU, and the app shows the picture. `MpvView` and `MpvSurface` draw with OpenGL on macOS, iOS and Linux with X11, and show pixel frames elsewhere: [How MpvView draws](choosing-a-surface.md#how-mpvview-draws-outside-android). A hardware decoder copies each frame back into system memory first. Only iOS can show a VideoToolbox frame through OpenGL ES with no copy, and that was not tested on a device yet.
 
-There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Macs or Windows arm64. Kotlin/Native has no Linux or Windows target here.
+There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Macs or Windows arm64. Kotlin/Native has no Windows target here.
 
 ## Which artifact to add
 
@@ -33,6 +34,8 @@ There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Ma
 | Sound only, or your own renderer | `libmpv-kmp` |
 
 A desktop JVM app also adds the natives artifact of each system it runs on: [Where the JVM finds the native library](getting-started.md#where-the-jvm-finds-the-native-library).
+
+A Kotlin/Native program on Linux loads these libraries from the system: glibc with `libcrypt.so.1`, `libstdc++.so.6`, `libatomic.so.1`, `libgcc_s.so.1` and `libz.so.1`. On Ubuntu, `libcrypt1`, `libstdc++6`, `libatomic1` and `zlib1g` hold them. mpv is inside the program. An https stream needs the CA file of the system, which `ca-certificates` installs.
 
 [Choosing a surface](choosing-a-surface.md) compares the ways to show video. [Getting started](getting-started.md) has the first steps.
 

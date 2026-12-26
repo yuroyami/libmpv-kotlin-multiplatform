@@ -23,7 +23,7 @@ dependencies:
 
 Versions 0.3.0 and older are not on Maven Central. They stay in the old repository at `https://yuroyami.github.io/maven`.
 
-Minimum SDK 21, and 26 for `libmpv-kmp-canvas`. The app needs compile SDK 35 or newer, and Kotlin targeting JVM 11 or newer. Gradle does not check the compile SDK for you. The Compose artifact is Android only. In a Kotlin Multiplatform project, declare it in `androidMain.dependencies`, or under `dependencies@android:` in a toolchain module. The other artifacts also build for the desktop JVM, macOS and iOS: see the last section.
+Minimum SDK 21, and 26 for `libmpv-kmp-canvas`. The app needs compile SDK 35 or newer, and Kotlin targeting JVM 11 or newer. Gradle does not check the compile SDK for you. Every artifact also builds for the desktop JVM, macOS and iOS: see the last section. `libmpv-kmp` builds for Kotlin/Native on Linux too.
 
 An app that plays network streams declares `<uses-permission android:name="android.permission.INTERNET" />`; the library declares no permission of its own. Rotation recreates an activity, and a recreated activity closes its core, so playback starts over. Declare `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` on the player activity, as the sample does, or keep the core somewhere that outlives the activity.
 

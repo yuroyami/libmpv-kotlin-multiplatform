@@ -29,12 +29,32 @@ tasks:
       prefixTree: ${project.rootDir}/buildscripts/prefix/ios-simulator-arm64
       defFile: ${taskOutputDir}/def/mpv.def
 
+  mpvInteropLinuxX64:
+    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeMpvInterop
+      konanTarget: linux_x64
+      homebrewPrefix: ${pluginSettings.homebrewPrefix}
+      mpvHeaders: ${module.rootDir}/native/include
+      renderHelper: ${module.rootDir}/native/jni/render_sw.h
+      prefixTree: ${project.rootDir}/buildscripts/prefix/linux-x64
+      defFile: ${taskOutputDir}/def/mpv.def
+
+  mpvInteropLinuxArm64:
+    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeMpvInterop
+      konanTarget: linux_arm64
+      homebrewPrefix: ${pluginSettings.homebrewPrefix}
+      mpvHeaders: ${module.rootDir}/native/include
+      renderHelper: ${module.rootDir}/native/jni/render_sw.h
+      prefixTree: ${project.rootDir}/buildscripts/prefix/linux-arm64
+      defFile: ${taskOutputDir}/def/mpv.def
+
   nativeInterop:
     action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.checkNativeInterop
       defFiles:
         - ${tasks.mpvInteropMacosArm64.action.defFile}
         - ${tasks.mpvInteropIosArm64.action.defFile}
         - ${tasks.mpvInteropIosSimulatorArm64.action.defFile}
+        - ${tasks.mpvInteropLinuxX64.action.defFile}
+        - ${tasks.mpvInteropLinuxArm64.action.defFile}
 
   crossToolchains:
     action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeCrossToolchains
@@ -53,7 +73,7 @@ tasks:
       checkout: ${project.rootDir}/buildscripts/deps/mpv/include/mpv
 
 generated:
-  # The cinterop binding of mpv's client API and render API, one def per Apple target.
+  # The cinterop binding of mpv's client API and render API, one def per native target.
   cinteropDefinitions:
     - defFile: ${tasks.mpvInteropMacosArm64.action.defFile}
       fragment: "@macosArm64"
@@ -61,6 +81,10 @@ generated:
       fragment: "@iosArm64"
     - defFile: ${tasks.mpvInteropIosSimulatorArm64.action.defFile}
       fragment: "@iosSimulatorArm64"
+    - defFile: ${tasks.mpvInteropLinuxX64.action.defFile}
+      fragment: "@linuxX64"
+    - defFile: ${tasks.mpvInteropLinuxArm64.action.defFile}
+      fragment: "@linuxArm64"
 
 checks:
   # The vendored mpv headers match buildscripts/deps/mpv when that checkout exists.
@@ -74,6 +98,6 @@ commands:
   # The release gate of the trees a release carries: every file of each manifest, no shared library.
   - name: checkTrees
     performedBy: trees
-  # The release gate of the Apple klibs: every def binds a static tree.
+  # The release gate of the native klibs: every def binds a static tree.
   - name: checkNativeInterop
     performedBy: nativeInterop

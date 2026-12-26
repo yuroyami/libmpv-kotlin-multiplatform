@@ -14,7 +14,7 @@ Prebuilt [mpv](https://mpv.io) for Kotlin Multiplatform: Android, iOS, macOS, an
 - Subtitles through libass with the system fonts, AV1 through dav1d, DASH through libxml2, https through Mbed TLS with certificate checks on, scripts through Lua 5.2, and hardware decoding through MediaCodec.
 - A Kotlin API with a type for every property, command and event. Errors come back as values, and events arrive as flows.
 - Three ways to show the video: a native view on every platform (Android, UIKit, AppKit, AWT and Swing), Compose surfaces on Android, and an experimental Compose canvas on every platform.
-- `Mpv` and the typed API in common Kotlin code, for Android, the desktop JVM, macOS and iOS.
+- `Mpv` and the typed API in common Kotlin code, for Android, the desktop JVM, macOS, iOS and Kotlin/Native on Linux.
 
 The native libraries are built in public CI from pinned upstream versions. Each GitHub release carries the exact zips and static trees that the Maven Central artifacts are made from.
 

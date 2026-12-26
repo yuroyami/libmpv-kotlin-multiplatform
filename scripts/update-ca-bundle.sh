@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-out=libmpv-kmp/src@native/io/github/yuroyami/libmpv/MozillaCaBundle.kt
+out=libmpv-kmp/src@apple/io/github/yuroyami/libmpv/MozillaCaBundle.kt
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 

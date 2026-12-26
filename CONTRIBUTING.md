@@ -24,7 +24,7 @@ The repository builds with the Kotlin toolchain. The `./kotlin` script (`kotlin.
 - To work on the Kotlin side without compiling anything native, download a release's libraries into place: `.github/scripts/fetch-natives.sh v0.3.0`.
 - For the JVM and macOS targets on an arm64 Mac: the trees of a release, with `.github/scripts/fetch-natives.sh v<version> trees`, or `brew install mpv`. The build links Homebrew's mpv when no static mpv tree exists (dev mode, see `docs/building-natives.md`).
 
-`libmpv-kmp-native`, `libmpv-kmp`, `libmpv-kmp-view`, `libmpv-kmp-compose` and `libmpv-kmp-canvas` build for `android`, `jvm`, `macosArm64`, `iosArm64` and `iosSimulatorArm64`. The other library modules are Android only. Pass `-p` to every build and test command, so a command builds only the platforms it needs. A Kotlin/Native build of all three Apple targets is the heaviest job in the repository; run it alone.
+`libmpv-kmp-native`, `libmpv-kmp`, `libmpv-kmp-view`, `libmpv-kmp-compose` and `libmpv-kmp-canvas` build for `android`, `jvm`, `macosArm64`, `iosArm64` and `iosSimulatorArm64`. `libmpv-kmp-native` and `libmpv-kmp` also build for `linuxX64` and `linuxArm64`. The other library modules are Android only. Pass `-p` to every build and test command, so a command builds only the platforms it needs. A Kotlin/Native build of all three Apple targets is the heaviest job in the repository; run it alone.
 
 The commands you need most:
 

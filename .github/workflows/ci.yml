@@ -61,7 +61,7 @@ jobs:
           merge-multiple: true
       - run: |
           mkdir -p buildscripts/prefix
-          for p in macos-arm64 ios-arm64 ios-simulator-arm64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
+          for p in macos-arm64 ios-arm64 ios-simulator-arm64 linux-x64 linux-arm64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
       # mpv returns no core under a numeric locale other than C. The JVM takes the user's locale, so test a decimal comma.
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p jvm
         env:
@@ -69,7 +69,15 @@ jobs:
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p macosArm64
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosSimulatorArm64
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosArm64
-      - name: Check that every Apple klib binds a tree
+      # Kotlin/Native cross-compiles for Linux. The job "native core on Linux" runs these test programs.
+      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p linuxX64 -p linuxArm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-native-tests
+          path: build/tasks/*_linkLinux*TestDebug/*.kexe
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check that every native klib binds a tree
         run: |
           # `do` is a command of the kotlin script here, not the shell keyword.
           # shellcheck disable=SC1010
@@ -132,6 +140,35 @@ jobs:
         env:
           JAVA_TOOL_OPTIONS: -Dlibmpv-kmp.jni.path=${{ github.workspace }}/jni/libmpv_kmp_jni.so
           ALSA_CONFIG_PATH: ${{ runner.temp }}/asound.conf
+
+  linux-native:
+    name: native core on Linux ${{ matrix.arch }}
+    needs: desktop
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, target: X64, runner: ubuntu-26.04 }
+          - { arch: arm64, target: Arm64, runner: ubuntu-26.04-arm }
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-native-tests
+          path: tests
+      - run: sudo apt-get update && sudo apt-get install -y libasound2t64 libatomic1 libcrypt1 fontconfig-config fonts-dejavu-core
+      - name: Run the test programs
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          count=0
+          for test in tests/*_linkLinux"$TARGET"TestDebug/*.kexe; do
+            chmod +x "$test"
+            "$test"
+            count=$((count + 1))
+          done
+          [ "$count" -eq 2 ] || { echo "::error::ran $count test programs, not 2"; exit 1; }
 
   windows:
     name: JVM core on Windows

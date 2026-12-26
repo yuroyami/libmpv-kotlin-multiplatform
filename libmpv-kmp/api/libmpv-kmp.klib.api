@@ -1,5 +1,6 @@
 // Klib ABI Dump
-// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Targets: [iosArm64, iosSimulatorArm64, linuxArm64, linuxX64, macosArm64]
+// Alias: apple => [iosArm64, iosSimulatorArm64, macosArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -3401,7 +3402,6 @@ final val io.github.yuroyami.libmpv/isOk // io.github.yuroyami.libmpv/isOk|@io.g
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/addStreamProtocol(kotlin/String, io.github.yuroyami.libmpv.stream/MpvStreamProvider): io.github.yuroyami.libmpv/MpvResult<kotlin/Unit> // io.github.yuroyami.libmpv/addStreamProtocol|addStreamProtocol@io.github.yuroyami.libmpv.Mpv(kotlin.String;io.github.yuroyami.libmpv.stream.MpvStreamProvider){}[0]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/expandPath(kotlin/String): io.github.yuroyami.libmpv/MpvResult<kotlin/String> // io.github.yuroyami.libmpv/expandPath|expandPath@io.github.yuroyami.libmpv.Mpv(kotlin.String){}[0]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/expandText(kotlin/String): io.github.yuroyami.libmpv/MpvResult<kotlin/String> // io.github.yuroyami.libmpv/expandText|expandText@io.github.yuroyami.libmpv.Mpv(kotlin.String){}[0]
-final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/screenshot(io.github.yuroyami.libmpv/ScreenshotMode = ..., io.github.yuroyami.libmpv/ScreenshotRawFormat = ...): io.github.yuroyami.libmpv/MpvResult<kotlinx.cinterop/CPointer<cnames.structs/CGImage>> // io.github.yuroyami.libmpv/screenshot|screenshot@io.github.yuroyami.libmpv.Mpv(io.github.yuroyami.libmpv.ScreenshotMode;io.github.yuroyami.libmpv.ScreenshotRawFormat){}[0]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/screenshotPixels(io.github.yuroyami.libmpv/ScreenshotMode = ..., io.github.yuroyami.libmpv/ScreenshotRawFormat = ...): io.github.yuroyami.libmpv/MpvResult<io.github.yuroyami.kitecanvas.pixels/PixelBuffer> // io.github.yuroyami.libmpv/screenshotPixels|screenshotPixels@io.github.yuroyami.libmpv.Mpv(io.github.yuroyami.libmpv.ScreenshotMode;io.github.yuroyami.libmpv.ScreenshotRawFormat){}[0]
 final fun (io.github.yuroyami.libmpv/MpvNode).io.github.yuroyami.libmpv/asBoolean(): kotlin/Boolean? // io.github.yuroyami.libmpv/asBoolean|asBoolean@io.github.yuroyami.libmpv.MpvNode(){}[0]
 final fun (io.github.yuroyami.libmpv/MpvNode).io.github.yuroyami.libmpv/asBytes(): kotlin/ByteArray? // io.github.yuroyami.libmpv/asBytes|asBytes@io.github.yuroyami.libmpv.MpvNode(){}[0]
@@ -3414,3 +3414,6 @@ final fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.
 final fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/getOrThrow(): #A // io.github.yuroyami.libmpv/getOrThrow|getOrThrow@io.github.yuroyami.libmpv.MpvResult<0:0>(){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/map(kotlin/Function1<#A, #B>): io.github.yuroyami.libmpv/MpvResult<#B> // io.github.yuroyami.libmpv/map|map@io.github.yuroyami.libmpv.MpvResult<0:0>(kotlin.Function1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/onFail(kotlin/Function1<io.github.yuroyami.libmpv/MpvResult.Fail, kotlin/Unit>): io.github.yuroyami.libmpv/MpvResult<#A> // io.github.yuroyami.libmpv/onFail|onFail@io.github.yuroyami.libmpv.MpvResult<0:0>(kotlin.Function1<io.github.yuroyami.libmpv.MpvResult.Fail,kotlin.Unit>){0§<kotlin.Any?>}[0]
+
+// Targets: [apple]
+final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/screenshot(io.github.yuroyami.libmpv/ScreenshotMode = ..., io.github.yuroyami.libmpv/ScreenshotRawFormat = ...): io.github.yuroyami.libmpv/MpvResult<kotlinx.cinterop/CPointer<cnames.structs/CGImage>> // io.github.yuroyami.libmpv/screenshot|screenshot@io.github.yuroyami.libmpv.Mpv(io.github.yuroyami.libmpv.ScreenshotMode;io.github.yuroyami.libmpv.ScreenshotRawFormat){}[0]
