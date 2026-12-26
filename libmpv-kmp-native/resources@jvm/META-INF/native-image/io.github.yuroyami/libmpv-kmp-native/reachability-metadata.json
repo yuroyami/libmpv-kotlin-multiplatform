@@ -1,0 +1,26 @@
+{
+  "reflection": [
+    {
+      "type": "io.github.yuroyami.libmpv.stream.MpvStreamProvider",
+      "jniAccessible": true,
+      "methods": [
+        { "name": "open", "parameterTypes": ["java.lang.String"] }
+      ]
+    },
+    {
+      "type": "io.github.yuroyami.libmpv.stream.MpvStream",
+      "jniAccessible": true,
+      "methods": [
+        { "name": "read", "parameterTypes": ["java.nio.ByteBuffer"] },
+        { "name": "seek", "parameterTypes": ["long"] },
+        { "name": "size", "parameterTypes": [] },
+        { "name": "close", "parameterTypes": [] },
+        { "name": "cancel", "parameterTypes": [] },
+        { "name": "isSeekable", "parameterTypes": [] }
+      ]
+    }
+  ],
+  "resources": [
+    { "glob": "libmpv-kmp-native/**" }
+  ]
+}
