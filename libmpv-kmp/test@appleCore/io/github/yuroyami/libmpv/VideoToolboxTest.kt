@@ -22,7 +22,8 @@ class VideoToolboxTest {
             val shown = async { mpv.events.onSubscription { attached.complete(Unit) }.first { it == MpvEvent.PlaybackRestart } }
             attached.await()
             mpv.command(MpvCommands.loadFile(writeTestFile("h264.mp4", Base64.decode(H264_MP4)))).getOrThrow()
-            withTimeout(20_000) { shown.await() }
+            // The first decode on a simulator that just started took over a minute on a CI runner.
+            withTimeout(180_000) { shown.await() }
             assertEquals("h264", mpv[MpvProperties.CurrentTrackVideo].getOrThrow()?.codec)
             val current = mpv[MpvProperties.HwdecCurrent].getOrThrow()
             if (current == "no") {

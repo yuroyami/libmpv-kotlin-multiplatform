@@ -69,7 +69,13 @@ jobs:
         env:
           LC_ALL: de_DE.UTF-8
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p macosArm64
-      - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosSimulatorArm64
+      # The toolchain starts the simulator and does not wait until the start is complete. The binding tests start it, and
+      # the tests that decode and draw run after the start is complete.
+      - run: |
+          ./kotlin test -m libmpv-kmp-native -p iosSimulatorArm64
+          xcrun simctl bootstatus booted
+        timeout-minutes: 15
+      - run: ./kotlin test -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosSimulatorArm64
         # A test that hangs fails here, with its name as the last line, and does not use up the job.
         timeout-minutes: 30
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosArm64

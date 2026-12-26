@@ -31,7 +31,7 @@ class MpvSurfaceIosTest {
         val start = TimeSource.Monotonic.markNow()
         while (!condition()) {
             // The simulator of a CI runner needs many seconds for its first GL context.
-            assertTrue(start.elapsedNow().inWholeSeconds < 60, "waited 60 s for $what")
+            assertTrue(start.elapsedNow().inWholeSeconds < 120, "waited 120 s for $what")
             NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.05))
         }
     }
