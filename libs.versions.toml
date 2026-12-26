@@ -27,6 +27,8 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 # The atomicfu library only. The toolchain applies no atomicfu bytecode transform.
 kitecanvas-pixels = { module = "io.github.yuroyami:kitecanvas-pixels", version.ref = "kitecanvas" }
 kitecanvas-surface = { module = "io.github.yuroyami:kitecanvas-surface", version.ref = "kitecanvas" }
+kitecanvas-surface-natives-macos-arm64 = { module = "io.github.yuroyami:kitecanvas-surface-natives-macos-arm64", version.ref = "kitecanvas" }
+kitecanvas-surface-natives-linux-x64 = { module = "io.github.yuroyami:kitecanvas-surface-natives-linux-x64", version.ref = "kitecanvas" }
 kitecanvas-surface-pixels = { module = "io.github.yuroyami:kitecanvas-surface-pixels", version.ref = "kitecanvas" }
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 kitecanvas-pixels-compose = { module = "io.github.yuroyami:kitecanvas-pixels-compose", version.ref = "kitecanvas" }

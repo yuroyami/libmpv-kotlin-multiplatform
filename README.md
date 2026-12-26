@@ -171,7 +171,7 @@ Nothing else. Every core checks https certificates against the certificate autho
 - `libc++_shared.so` comes inside. If another dependency ships one too, the build stops with a merge error. That error protects you, because libmpv crashes at load with an older libc++. If you must choose one, `packaging { jniLibs { pickFirsts += "**/libc++_shared.so" } }` does it, and the copy that wins must come from NDK r29 or newer.
 - Rotation restarts playback, unless the activity declares `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` or the core lives somewhere that outlives the activity.
 - The deprecated `MPVLib` allows one core per process. `Mpv` has no such limit.
-- On the desktop JVM, macOS and iOS, `MpvView` and `MpvCanvas` show frames that mpv draws on the CPU. mpv does not draw with the GPU there yet. `MpvSurface` is Android only.
+- On the desktop JVM, macOS and iOS, `MpvCanvas` shows frames that mpv draws on the CPU. `MpvView` draws with the GPU on macOS, iOS and Linux with X11, and falls back to the CPU elsewhere. `MpvSurface` is Android only.
 - For an https URL with an IP address instead of a host name, only the certificate chain is checked, not the name. FFmpeg gives Mbed TLS no name for an IP address.
 - On Linux, the JNI library needs `libatomic.so.1`, `libz.so.1` and `libstdc++.so.6` from the system. Most desktop distributions have them; on Debian and Ubuntu, a minimal install may need the `libatomic1` package. Audio goes through ALSA and reads the system's ALSA configuration and plugins, so PulseAudio and PipeWire work through their ALSA plugins.
 

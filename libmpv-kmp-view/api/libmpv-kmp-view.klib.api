@@ -7,6 +7,32 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.yuroyami:libmpv-kmp-view>
+final enum class io.github.yuroyami.libmpv.view/MpvViewRenderer : kotlin/Enum<io.github.yuroyami.libmpv.view/MpvViewRenderer> { // io.github.yuroyami.libmpv.view/MpvViewRenderer|null[0]
+    enum entry OpenGl // io.github.yuroyami.libmpv.view/MpvViewRenderer.OpenGl|null[0]
+    enum entry Pixels // io.github.yuroyami.libmpv.view/MpvViewRenderer.Pixels|null[0]
+
+    final val entries // io.github.yuroyami.libmpv.view/MpvViewRenderer.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.libmpv.view/MpvViewRenderer> // io.github.yuroyami.libmpv.view/MpvViewRenderer.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.libmpv.view/MpvViewRenderer // io.github.yuroyami.libmpv.view/MpvViewRenderer.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.libmpv.view/MpvViewRenderer> // io.github.yuroyami.libmpv.view/MpvViewRenderer.values|values#static(){}[0]
+}
+
+final class io.github.yuroyami.libmpv.view/MpvGlClient : io.github.yuroyami.kitecanvas.surface/GlSurfaceClient { // io.github.yuroyami.libmpv.view/MpvGlClient|null[0]
+    constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.kitecanvas.surface.pixels/FrameScale = ...) // io.github.yuroyami.libmpv.view/MpvGlClient.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.kitecanvas.surface.pixels.FrameScale){}[0]
+
+    final val mpv // io.github.yuroyami.libmpv.view/MpvGlClient.mpv|{}mpv[0]
+        final fun <get-mpv>(): io.github.yuroyami.libmpv/Mpv // io.github.yuroyami.libmpv.view/MpvGlClient.mpv.<get-mpv>|<get-mpv>(){}[0]
+    final val stats // io.github.yuroyami.libmpv.view/MpvGlClient.stats|{}stats[0]
+        final fun <get-stats>(): kotlinx.coroutines.flow/StateFlow<io.github.yuroyami.libmpv.view/MpvViewStats> // io.github.yuroyami.libmpv.view/MpvGlClient.stats.<get-stats>|<get-stats>(){}[0]
+
+    final fun onContextFailed(kotlin/Throwable) // io.github.yuroyami.libmpv.view/MpvGlClient.onContextFailed|onContextFailed(kotlin.Throwable){}[0]
+    final fun onContextGone(io.github.yuroyami.kitecanvas.surface/GlSurface, kotlin/Boolean) // io.github.yuroyami.libmpv.view/MpvGlClient.onContextGone|onContextGone(io.github.yuroyami.kitecanvas.surface.GlSurface;kotlin.Boolean){}[0]
+    final fun onContextReady(io.github.yuroyami.kitecanvas.surface/GlSurface) // io.github.yuroyami.libmpv.view/MpvGlClient.onContextReady|onContextReady(io.github.yuroyami.kitecanvas.surface.GlSurface){}[0]
+    final fun onDrawFrame(io.github.yuroyami.kitecanvas.surface/GlSurface): kotlin/Boolean // io.github.yuroyami.libmpv.view/MpvGlClient.onDrawFrame|onDrawFrame(io.github.yuroyami.kitecanvas.surface.GlSurface){}[0]
+    final fun onSurfaceResized(io.github.yuroyami.kitecanvas.surface/GlSurface) // io.github.yuroyami.libmpv.view/MpvGlClient.onSurfaceResized|onSurfaceResized(io.github.yuroyami.kitecanvas.surface.GlSurface){}[0]
+}
+
 final class io.github.yuroyami.libmpv.view/MpvPixelClient : io.github.yuroyami.kitecanvas.surface/SurfaceClient, kotlin/AutoCloseable { // io.github.yuroyami.libmpv.view/MpvPixelClient|null[0]
     constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.kitecanvas.surface.pixels/FrameScale = ...) // io.github.yuroyami.libmpv.view/MpvPixelClient.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.kitecanvas.surface.pixels.FrameScale){}[0]
 
@@ -25,33 +51,41 @@ final class io.github.yuroyami.libmpv.view/MpvPixelClient : io.github.yuroyami.k
 }
 
 final class io.github.yuroyami.libmpv.view/MpvView : kotlin/AutoCloseable { // io.github.yuroyami.libmpv.view/MpvView|null[0]
-    constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.kitecanvas.surface.pixels/FrameScale = ...) // io.github.yuroyami.libmpv.view/MpvView.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.kitecanvas.surface.pixels.FrameScale){}[0]
-
     final val mpv // io.github.yuroyami.libmpv.view/MpvView.mpv|{}mpv[0]
         final fun <get-mpv>(): io.github.yuroyami.libmpv/Mpv // io.github.yuroyami.libmpv.view/MpvView.mpv.<get-mpv>|<get-mpv>(){}[0]
     final val stats // io.github.yuroyami.libmpv.view/MpvView.stats|{}stats[0]
         final fun <get-stats>(): kotlinx.coroutines.flow/StateFlow<io.github.yuroyami.libmpv.view/MpvViewStats> // io.github.yuroyami.libmpv.view/MpvView.stats.<get-stats>|<get-stats>(){}[0]
     final val view // io.github.yuroyami.libmpv.view/MpvView.view|{}view[0]
         // Targets: [ios]
-        final fun <get-view>(): io.github.yuroyami.kitecanvas.surface/KiteSurfaceUIView // io.github.yuroyami.libmpv.view/MpvView.view.<get-view>|<get-view>(){}[0]
+        final fun <get-view>(): platform.UIKit/UIView // io.github.yuroyami.libmpv.view/MpvView.view.<get-view>|<get-view>(){}[0]
 
         // Targets: [macosArm64]
-        final fun <get-view>(): io.github.yuroyami.kitecanvas.surface/KiteSurfaceNSView // io.github.yuroyami.libmpv.view/MpvView.view.<get-view>|<get-view>(){}[0]
+        final fun <get-view>(): platform.AppKit/NSView // io.github.yuroyami.libmpv.view/MpvView.view.<get-view>|<get-view>(){}[0]
 
     final fun close() // io.github.yuroyami.libmpv.view/MpvView.close|close(){}[0]
+
+    // Targets: [ios]
+    constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.kitecanvas.surface.pixels/FrameScale = ..., io.github.yuroyami.libmpv.view/MpvViewRenderer = ..., kotlin/Boolean = ...) // io.github.yuroyami.libmpv.view/MpvView.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.kitecanvas.surface.pixels.FrameScale;io.github.yuroyami.libmpv.view.MpvViewRenderer;kotlin.Boolean){}[0]
+
+    // Targets: [macosArm64]
+    constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.kitecanvas.surface.pixels/FrameScale = ..., io.github.yuroyami.libmpv.view/MpvViewRenderer = ...) // io.github.yuroyami.libmpv.view/MpvView.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.kitecanvas.surface.pixels.FrameScale;io.github.yuroyami.libmpv.view.MpvViewRenderer){}[0]
 }
 
 final class io.github.yuroyami.libmpv.view/MpvViewStats { // io.github.yuroyami.libmpv.view/MpvViewStats|null[0]
-    constructor <init>(kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/String? = ...) // io.github.yuroyami.libmpv.view/MpvViewStats.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.String?){}[0]
+    constructor <init>(kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/String? = ..., io.github.yuroyami.libmpv.view/MpvViewRenderer = ..., kotlin/String? = ...) // io.github.yuroyami.libmpv.view/MpvViewStats.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.String?;io.github.yuroyami.libmpv.view.MpvViewRenderer;kotlin.String?){}[0]
 
     final val failure // io.github.yuroyami.libmpv.view/MpvViewStats.failure|{}failure[0]
         final fun <get-failure>(): kotlin/String? // io.github.yuroyami.libmpv.view/MpvViewStats.failure.<get-failure>|<get-failure>(){}[0]
+    final val fallbackReason // io.github.yuroyami.libmpv.view/MpvViewStats.fallbackReason|{}fallbackReason[0]
+        final fun <get-fallbackReason>(): kotlin/String? // io.github.yuroyami.libmpv.view/MpvViewStats.fallbackReason.<get-fallbackReason>|<get-fallbackReason>(){}[0]
     final val framesShown // io.github.yuroyami.libmpv.view/MpvViewStats.framesShown|{}framesShown[0]
         final fun <get-framesShown>(): kotlin/Long // io.github.yuroyami.libmpv.view/MpvViewStats.framesShown.<get-framesShown>|<get-framesShown>(){}[0]
     final val framesSkipped // io.github.yuroyami.libmpv.view/MpvViewStats.framesSkipped|{}framesSkipped[0]
         final fun <get-framesSkipped>(): kotlin/Long // io.github.yuroyami.libmpv.view/MpvViewStats.framesSkipped.<get-framesSkipped>|<get-framesSkipped>(){}[0]
     final val height // io.github.yuroyami.libmpv.view/MpvViewStats.height|{}height[0]
         final fun <get-height>(): kotlin/Int // io.github.yuroyami.libmpv.view/MpvViewStats.height.<get-height>|<get-height>(){}[0]
+    final val renderer // io.github.yuroyami.libmpv.view/MpvViewStats.renderer|{}renderer[0]
+        final fun <get-renderer>(): io.github.yuroyami.libmpv.view/MpvViewRenderer // io.github.yuroyami.libmpv.view/MpvViewStats.renderer.<get-renderer>|<get-renderer>(){}[0]
     final val width // io.github.yuroyami.libmpv.view/MpvViewStats.width|{}width[0]
         final fun <get-width>(): kotlin/Int // io.github.yuroyami.libmpv.view/MpvViewStats.width.<get-width>|<get-width>(){}[0]
 
@@ -60,7 +94,9 @@ final class io.github.yuroyami.libmpv.view/MpvViewStats { // io.github.yuroyami.
     final fun component3(): kotlin/Int // io.github.yuroyami.libmpv.view/MpvViewStats.component3|component3(){}[0]
     final fun component4(): kotlin/Int // io.github.yuroyami.libmpv.view/MpvViewStats.component4|component4(){}[0]
     final fun component5(): kotlin/String? // io.github.yuroyami.libmpv.view/MpvViewStats.component5|component5(){}[0]
-    final fun copy(kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/String? = ...): io.github.yuroyami.libmpv.view/MpvViewStats // io.github.yuroyami.libmpv.view/MpvViewStats.copy|copy(kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.String?){}[0]
+    final fun component6(): io.github.yuroyami.libmpv.view/MpvViewRenderer // io.github.yuroyami.libmpv.view/MpvViewStats.component6|component6(){}[0]
+    final fun component7(): kotlin/String? // io.github.yuroyami.libmpv.view/MpvViewStats.component7|component7(){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/String? = ..., io.github.yuroyami.libmpv.view/MpvViewRenderer = ..., kotlin/String? = ...): io.github.yuroyami.libmpv.view/MpvViewStats // io.github.yuroyami.libmpv.view/MpvViewStats.copy|copy(kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.String?;io.github.yuroyami.libmpv.view.MpvViewRenderer;kotlin.String?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.libmpv.view/MpvViewStats.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.libmpv.view/MpvViewStats.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.libmpv.view/MpvViewStats.toString|toString(){}[0]

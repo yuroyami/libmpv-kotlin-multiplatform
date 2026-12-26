@@ -41,10 +41,10 @@ Pick `MpvView` in a Swing or AWT app and `MpvCanvas` in a Compose app.
 
 | | Hardware decoding | HDR | In Compose | Source |
 |---|---|---|---|---|
-| `MpvView` | macOS: with a copy. Linux and Windows: none | SDR only | Not a composable. It covers the Swing components that overlap it | `MpvViewJvmTest` |
-| `MpvCanvas` | macOS: with a copy. Linux and Windows: none | SDR only | Clip it, fade it, draw over it, blur it | `PixelRendererTest`, `MpvCanvasSceneTest` |
+| `MpvView` | macOS and Windows: with a copy. Linux: none | SDR only | Not a composable. It covers the Swing components that overlap it | `MpvViewJvmTest` |
+| `MpvCanvas` | macOS and Windows: with a copy. Linux: none | SDR only | Clip it, fade it, draw over it, blur it | `PixelRendererTest`, `MpvCanvasSceneTest` |
 
-Outside Android, both ways draw each frame on the CPU at the size of the video. [The Compose canvas](compose-canvas.md#the-pixel-path) has the measured cost.
+Outside Android, `MpvCanvas` draws each frame on the CPU at the size of the video. [The Compose canvas](compose-canvas.md#the-pixel-path) has the measured cost. `MpvView` draws with the GPU where it can: [How MpvView draws](#how-mpvview-draws-outside-android).
 
 ## MpvView outside Android
 
@@ -62,7 +62,26 @@ mpv.command(MpvCommands.loadFile(path))
 
 Call `close()` on the view, then on the core. The view skips the frames while it is not in a window, and the picture comes back with it. `stats` counts the frames and says why the renderer stopped, if it did.
 
-For a KiteCanvas host of your own, set an `MpvPixelClient` as its client.
+### How MpvView draws outside Android
+
+`MpvView` starts with OpenGL and changes to pixel frames by itself when OpenGL does not start. `stats.renderer` names the active one, and `stats.fallbackReason` says why it changed. Pass `renderer = MpvViewRenderer.Pixels` to start with pixel frames.
+
+| | OpenGL | Pixel frames |
+|---|---|---|
+| Who draws | The GPU, at the size of the view | One CPU thread, at the size of the video |
+| macOS and iOS | Yes. iOS uses OpenGL ES | Fallback |
+| JVM on macOS, and on Linux with X11 | Yes, with the artifact `io.github.yuroyami:kitecanvas-surface-natives-<system>` in the version of KiteCanvas that this library uses | Fallback |
+| JVM on Windows, and on Linux with Wayland only | No | Always |
+
+The systems of that artifact have the same names as those of the natives artifacts, for example `macos-arm64`.
+
+For a KiteCanvas host of your own, set an `MpvGlClient` as the client of an OpenGL host, or an `MpvPixelClient` as the client of a plain one. To draw into an OpenGL context of your own, use `MpvRenderContext.createOpenGl` of `libmpv-kmp`.
+
+### The background on iOS
+
+iOS allows no drawing in the background. `MpvView` turns the video track off there, so mpv does not decode it, and turns the same track on when the app comes back. The sound goes on. Pass `decodeInBackground = true` to keep the track on.
+
+For sound in the background, the app adds `audio` to `UIBackgroundModes` in its `Info.plist` and sets the category of its `AVAudioSession` to `playback`. Without them, iOS suspends the app and the sound stops.
 
 ## The two surfaces of Android
 

@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.view
 
+import io.github.yuroyami.kitecanvas.surface.AwtGlClient
 import io.github.yuroyami.kitecanvas.surface.SurfaceSize
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.MpvProperties
@@ -72,10 +73,18 @@ class MpvViewJvmTest {
     }
 
     @Test
-    fun theViewShowsFramesInAWindowAndAfterItComesBack() {
+    fun theViewShowsPixelFramesInAWindowAndAfterItComesBack(): Unit = showInAWindow(MpvViewRenderer.Pixels)
+
+    @Test
+    fun theViewShowsOpenGlFramesInAWindowAndAfterItComesBack() {
+        if (GraphicsEnvironment.isHeadless() || !AwtGlClient.isSupported()) return println("skipped: no OpenGL host")
+        showInAWindow(MpvViewRenderer.OpenGl)
+    }
+
+    private fun showInAWindow(renderer: MpvViewRenderer) {
         if (GraphicsEnvironment.isHeadless()) return println("skipped: no display")
         playingCore().use { mpv ->
-            val view = onEdt { MpvView(mpv) }
+            val view = onEdt { MpvView(mpv, renderer = renderer) }
             val window = onEdt {
                 Frame("MpvViewJvmTest").apply {
                     focusableWindowState = false
@@ -92,6 +101,7 @@ class MpvViewJvmTest {
                 onEdt { window.add(view); window.validate() }
                 waitUntil("frames after the view came back") { view.stats.value.framesShown > before + 3 }
                 assertEquals(null, view.stats.value.failure)
+                assertEquals(renderer, view.stats.value.renderer, "fell back: ${view.stats.value.fallbackReason}")
             } finally {
                 onEdt { window.dispose(); view.close() }
             }

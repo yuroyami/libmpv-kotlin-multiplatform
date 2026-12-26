@@ -18,23 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * What an [MpvPixelClient] has done so far. [failure] says why it stopped, or is null while it works.
- *
- * @property framesShown The frames that mpv drew for the view.
- * @property framesSkipped The frames that passed while no surface was ready.
- * @property width The width of the last frame.
- * @property height The height of the last frame.
- * @property failure Why the renderer stopped.
- */
-public data class MpvViewStats(
-    val framesShown: Long = 0,
-    val framesSkipped: Long = 0,
-    val width: Int = 0,
-    val height: Int = 0,
-    val failure: String? = null,
-)
-
-/**
  * Shows the video of [mpv] on a KiteCanvas host view, from frames that mpv draws in system memory. `MpvView` puts one on a
  * host for you. Use this class for a host of your own, such as the `KiteSurface` composable.
  *
@@ -49,9 +32,15 @@ public data class MpvViewStats(
  * @property mpv The core whose video it shows.
  */
 @OptIn(InternalLibmpvKmpApi::class)
-public class MpvPixelClient(public val mpv: Mpv, scale: FrameScale = FrameScale.Fit) : SurfaceClient, AutoCloseable {
+public class MpvPixelClient internal constructor(
+    public val mpv: Mpv,
+    scale: FrameScale,
+    private val statsFlow: MutableStateFlow<MpvViewStats>,
+) : SurfaceClient, AutoCloseable {
+    /** Starts the renderer. [scale] says how a frame fills the surface. */
+    public constructor(mpv: Mpv, scale: FrameScale = FrameScale.Fit) : this(mpv, scale, MutableStateFlow(MpvViewStats()))
+
     private val pixels = PixelSurfaceClient(scale)
-    private val statsFlow = MutableStateFlow(MpvViewStats())
 
     /** The counters and the failure, updated with each frame. */
     public val stats: StateFlow<MpvViewStats> = statsFlow.asStateFlow()
