@@ -84,11 +84,10 @@ From the next release on, the JVM jar and the Apple klibs carry mpv, linked from
 
 Create a core with `Mpv.create()`, which takes no context. On Android, call `Mpv.create(context)` once first. Until then, `Mpv.create()` throws an `IllegalStateException` that says so.
 
-mpv cannot open a window of its own on these platforms yet. Show the video with `MpvView` from `libmpv-kmp-view` or `MpvCanvas` from `libmpv-kmp-canvas`, which draw frames from system memory, or set `vo=null` before `initialize` to play without video. Audio, properties, commands, events, the playback state and stream providers work as on Android.
+mpv cannot open a window of its own on these platforms, so the core starts with `vo=null`. Show the video with `MpvView` from `libmpv-kmp-view`, or in Compose with `MpvSurface` from `libmpv-kmp-compose` or `MpvCanvas` from `libmpv-kmp-canvas`. [Choosing a surface](choosing-a-surface.md) compares them. The file can start before its surface. Audio, properties, commands, events, the playback state and stream providers work as on Android.
 
 ```kotlin
 val mpv = Mpv.create()
-mpv.setOption("vo", "null").getOrThrow()
 mpv.initialize().getOrThrow()
 mpv.command(MpvCommands.loadFile("/path/to/music.flac")).getOrThrow()
 ```

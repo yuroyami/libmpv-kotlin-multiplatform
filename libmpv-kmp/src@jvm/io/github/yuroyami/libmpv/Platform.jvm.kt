@@ -13,4 +13,8 @@ internal actual fun requirePlatformReady() {}
 /** The JVM's own trusted CAs, in a temporary file with a random name: the system temp folder can be shared. */
 private val trust = DefaultTrust { TrustedCertificates.writeTemporary(TrustedCertificates.pem()) }
 
-internal actual fun applyPlatformDefaults(mpv: Mpv): Unit = trust.applyTo(mpv)
+internal actual fun applyPlatformDefaults(mpv: Mpv) {
+    // mpv has no window of its own here. The null output always opens, so a file that starts before its surface keeps its video.
+    mpv.setOption("vo", "null")
+    trust.applyTo(mpv)
+}

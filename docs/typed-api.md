@@ -23,7 +23,7 @@ mpv.close()
 
 `mpv.screenshotPixels()` returns the current frame as a KiteCanvas `PixelBuffer` on every platform, with no copy. `screenshot()` turns it into the image type of the platform: a `Bitmap` on Android, a `BufferedImage` on the desktop JVM, and a `CGImage` on macOS and iOS, which the caller releases with `CGImageRelease`.
 
-`Mpv.create()` takes no context and works on every platform. On Android it works once `Mpv.create(context)` has run in the process. On the desktop JVM, macOS and iOS, open the core with `vo=null`. `MpvView` and `MpvCanvas` set the video output they need.
+`Mpv.create()` takes no context and works on every platform. On Android it works once `Mpv.create(context)` has run in the process. On the desktop JVM, macOS and iOS, the core starts with `vo=null`, and `MpvView`, `MpvSurface` and `MpvCanvas` set the video output they need.
 
 ## Reading and writing properties
 

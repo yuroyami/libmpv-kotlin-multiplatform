@@ -632,6 +632,9 @@ public class Mpv private constructor(
          * The core checks https certificates: it starts with `tls-verify=yes` and `tls-ca-file` set to the
          * certificate authorities the platform trusts. Set `tls-verify` to `no` before [initialize] to turn
          * the check off, or set `tls-ca-file` to a PEM file of your own.
+         *
+         * Outside Android the core also starts with `vo=null`, because mpv has no window of its own there. A file that
+         * starts before its surface keeps its video, and the surface sets the output it needs.
          */
         public fun create(): Mpv {
             requirePlatformReady()

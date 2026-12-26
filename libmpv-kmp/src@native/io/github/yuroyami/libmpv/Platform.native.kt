@@ -62,6 +62,8 @@ private val caFile: String? by lazy {
 }
 
 internal actual fun applyPlatformDefaults(mpv: Mpv) {
+    // mpv has no window of its own here. The null output always opens, so a file that starts before its surface keeps its video.
+    mpv.setOption("vo", "null")
     mpv.setOption("tls-verify", "yes")
     caFile?.let { mpv.setOption("tls-ca-file", it) }
 }
