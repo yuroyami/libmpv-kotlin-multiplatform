@@ -3,7 +3,7 @@ package io.github.yuroyami.libmpv.jni
 import io.github.yuroyami.libmpv.cinterop.MPV_ERROR_INVALID_PARAMETER
 import io.github.yuroyami.libmpv.cinterop.MPV_FORMAT_NODE
 import io.github.yuroyami.libmpv.cinterop.mpv_abort_async_command
-import io.github.yuroyami.libmpv.cinterop.mpv_client_api_version
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_client_api_version
 import io.github.yuroyami.libmpv.cinterop.mpv_client_id
 import io.github.yuroyami.libmpv.cinterop.mpv_client_name
 import io.github.yuroyami.libmpv.cinterop.mpv_command
@@ -87,7 +87,7 @@ private fun CPointer<ByteVar>?.takeMpvString(): String? = this?.let { s -> s.toK
 /** The libmpv client API through cinterop, one call per function: a line-for-line port of `mpv_kmp.cpp`. */
 @MpvNativeApi
 public actual object MpvNative {
-    public actual fun clientApiVersion(): Long = mpv_client_api_version().toLong()
+    public actual fun clientApiVersion(): Long = mpv_kmp_client_api_version()
 
     public actual fun create(): Long {
         // mpv_create returns no handle under any other numeric locale, and the app can change it at any time.
