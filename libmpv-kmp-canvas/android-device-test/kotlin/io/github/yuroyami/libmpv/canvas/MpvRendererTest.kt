@@ -135,6 +135,34 @@ class MpvRendererTest {
         }
     }
 
+    /** The limit makes the buffers smaller than the canvas, also while paused, and works before and after a size. */
+    @Test
+    fun aPixelLimitMakesTheFramesSmaller(): Unit = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val mpv = Mpv.create(context)
+        MpvOptions.forCanvas().copy(ao = "null", hwdec = HwdecMode.No, keepOpen = KeepOpenMode.Yes).applyTo(mpv)
+        mpv.initialize().getOrThrow()
+        val renderer = MpvRenderer(mpv)
+        suspend fun awaitSize(width: Int, height: Int) {
+            withTimeoutOrNull(30_000) { renderer.stats.first { it.width == width && it.height == height } }
+                ?: fail("no frame of ${width}x$height, stats ${renderer.stats.value}")
+        }
+        try {
+            renderer.maxFramePixels = 160 * 120
+            renderer.requestSize(640, 480)
+            mpv[MpvProperties.Pause] = true
+            mpv.command(MpvCommands.loadFile(TestVideo.writeTo(context.cacheDir).absolutePath)).getOrThrow()
+            awaitSize(160, 120)
+            renderer.maxFramePixels = 320 * 240
+            awaitSize(320, 240)
+            renderer.maxFramePixels = Int.MAX_VALUE
+            awaitSize(640, 480)
+        } finally {
+            renderer.close()
+            mpv.close()
+        }
+    }
+
     /** With no size yet, every new frame is still handed back to mpv, so mpv never waits on the render call. */
     @Test
     fun framesBeforeTheFirstSizeDoNotStallMpv(): Unit = runBlocking {

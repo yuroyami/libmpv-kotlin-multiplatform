@@ -2227,6 +2227,7 @@ final class io.github.yuroyami.libmpv/SoftwareRenderLoop : kotlin/AutoCloseable 
     constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink) // io.github.yuroyami.libmpv/SoftwareRenderLoop.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.libmpv.SoftwareRenderLoop.Sink){}[0]
 
     final fun close() // io.github.yuroyami.libmpv/SoftwareRenderLoop.close|close(){}[0]
+    final fun redraw() // io.github.yuroyami.libmpv/SoftwareRenderLoop.redraw|redraw(){}[0]
     final fun setVisible(kotlin/Boolean) // io.github.yuroyami.libmpv/SoftwareRenderLoop.setVisible|setVisible(kotlin.Boolean){}[0]
 
     abstract interface Sink { // io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink|null[0]

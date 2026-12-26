@@ -16,6 +16,10 @@ final class io.github.yuroyami.libmpv.canvas/MpvRenderer : kotlin/AutoCloseable 
     final val stats // io.github.yuroyami.libmpv.canvas/MpvRenderer.stats|{}stats[0]
         final fun <get-stats>(): kotlinx.coroutines.flow/StateFlow<io.github.yuroyami.libmpv.canvas/MpvRendererStats> // io.github.yuroyami.libmpv.canvas/MpvRenderer.stats.<get-stats>|<get-stats>(){}[0]
 
+    final var maxFramePixels // io.github.yuroyami.libmpv.canvas/MpvRenderer.maxFramePixels|{}maxFramePixels[0]
+        final fun <get-maxFramePixels>(): kotlin/Int // io.github.yuroyami.libmpv.canvas/MpvRenderer.maxFramePixels.<get-maxFramePixels>|<get-maxFramePixels>(){}[0]
+        final fun <set-maxFramePixels>(kotlin/Int) // io.github.yuroyami.libmpv.canvas/MpvRenderer.maxFramePixels.<set-maxFramePixels>|<set-maxFramePixels>(kotlin.Int){}[0]
+
     final fun close() // io.github.yuroyami.libmpv.canvas/MpvRenderer.close|close(){}[0]
     final fun requestSize(kotlin/Int, kotlin/Int) // io.github.yuroyami.libmpv.canvas/MpvRenderer.requestSize|requestSize(kotlin.Int;kotlin.Int){}[0]
 }

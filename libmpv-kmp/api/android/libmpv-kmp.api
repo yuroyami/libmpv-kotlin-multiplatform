@@ -2381,6 +2381,7 @@ public final class io/github/yuroyami/libmpv/SettingsNamesCodec : io/github/yuro
 public final class io/github/yuroyami/libmpv/SoftwareRenderLoop : java/lang/AutoCloseable {
 	public fun <init> (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/SoftwareRenderLoop$Sink;)V
 	public fun close ()V
+	public final fun redraw ()V
 	public final fun setVisible (Z)V
 }
 

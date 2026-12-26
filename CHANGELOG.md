@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - **The Android native libraries are now an LGPL build.** An app with a closed source can ship them, if it follows the LGPL. The default build no longer has FFmpeg's GPL filters, such as `eq`, `hqdn3d`, `cropdetect` and `delogo`, a few rare game audio decoders, and mpv's DVB input. If you use one of them, switch to the new `libmpv-kmp-android-natives-gpl`, which is GPL-3.0-or-later as before. `docs/licensing.md` has the rule for Gradle, and `docs/gpl-only-parts.txt` has the full list. (#9)
+- `MpvRenderer.maxFramePixels` limits the size of the frames of `MpvCanvas`, and so their memory. The canvas scales smaller frames up. By default there is no limit. `docs/compose-canvas.md` counts the memory of each path. (#95)
 - `MpvRenderContext.createOpenGl` and `renderToFramebuffer` are new: mpv draws into a framebuffer of an OpenGL context of the app. The builds for macOS, iOS, Linux and Windows now contain mpv's OpenGL renderer. (#152, #168)
 - `MpvView` on macOS, iOS and the desktop JVM draws with OpenGL, and changes to pixel frames when OpenGL does not start. `MpvViewStats.renderer` names the active renderer. The JVM needs `kitecanvas-surface-natives-<system>` for it. `MpvGlClient` does the same on an OpenGL host of KiteCanvas of your own. (#171, #172, #173)
 - On iOS, `MpvView` turns the video track off while the app is in the background, and on again after it. `decodeInBackground` keeps it on. (#175)

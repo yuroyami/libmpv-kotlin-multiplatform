@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.unit.IntSize
 import io.github.yuroyami.kitecanvas.pixels.compose.LiveImage
 import io.github.yuroyami.libmpv.Mpv
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -72,8 +73,10 @@ private fun DrawScope.drawFitted(painter: Painter) {
     val frame = painter.intrinsicSize
     if (frame.isUnspecified) return
     val scale = min(size.width / frame.width, size.height / frame.height)
-    val width = (frame.width * scale).roundToInt()
-    val height = (frame.height * scale).roundToInt()
+    // MpvRenderer.maxFramePixels rounds each side down. A gap below one frame pixel is that rounding, not another shape.
+    val fills = max(size.width / scale - frame.width, size.height / scale - frame.height) < 1f
+    val width = (if (fills) size.width else frame.width * scale).roundToInt()
+    val height = (if (fills) size.height else frame.height * scale).roundToInt()
     if (width < size.width.roundToInt() || height < size.height.roundToInt()) drawRect(Color.Black)
     val left = ((size.width - width) / 2).roundToInt().toFloat()
     val top = ((size.height - height) / 2).roundToInt().toFloat()

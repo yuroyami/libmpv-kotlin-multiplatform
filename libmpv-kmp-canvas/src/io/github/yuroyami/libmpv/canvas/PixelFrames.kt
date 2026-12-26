@@ -9,6 +9,7 @@ import io.github.yuroyami.libmpv.MpvException
 import io.github.yuroyami.libmpv.MpvRenderContext
 import io.github.yuroyami.libmpv.MpvResult
 import io.github.yuroyami.libmpv.SoftwareRenderLoop
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -27,6 +28,16 @@ internal class PixelFrames(mpv: Mpv) : RendererFrames, SoftwareRenderLoop.Sink {
     /** The newest frame, for the canvas to draw. */
     internal val image: LiveImage = LiveImage(opaque = true)
 
+    @Volatile private var maxPixels = Int.MAX_VALUE
+    override var maxFramePixels: Int
+        get() = maxPixels
+        set(value) {
+            checkMaxFramePixels(value)
+            if (value == maxPixels) return
+            maxPixels = value
+            loop.redraw()
+        }
+
     // Last, because the first frame can come before the constructor returns.
     private val loop: SoftwareRenderLoop = try {
         SoftwareRenderLoop(mpv, this)
@@ -43,13 +54,14 @@ internal class PixelFrames(mpv: Mpv) : RendererFrames, SoftwareRenderLoop.Sink {
     override fun close(): Unit = loop.close()
 
     override fun onFrame(context: MpvRenderContext, width: Int, height: Int) {
+        val size = limitFrame(width, height, maxPixels)
         // mpv renders into the frame buffer of the image, in its byte order, so the frame is not copied again.
-        image.write(width, height) { pixels ->
+        image.write(size.width, size.height) { pixels ->
             val frame = context.render(pixels)
-            if (frame is MpvResult.Fail) error("mpv could not render a ${width}x$height frame: ${frame.error}")
+            if (frame is MpvResult.Fail) error("mpv could not render a ${size.width}x${size.height} frame: ${frame.error}")
         }
         frameNumberState.longValue += 1
-        statsFlow.value = statsFlow.value.copy(framesRendered = frameNumberState.longValue, width = width, height = height)
+        statsFlow.value = statsFlow.value.copy(framesRendered = frameNumberState.longValue, width = size.width, height = size.height)
     }
 
     override fun onFrameSkipped() {

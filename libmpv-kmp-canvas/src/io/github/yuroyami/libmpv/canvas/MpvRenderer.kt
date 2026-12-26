@@ -10,7 +10,10 @@ public data class MpvRendererStats(
     val framesRendered: Long = 0,
     /** Frames that it took from mpv without publishing them, because nothing would draw them. */
     val framesSkipped: Long = 0,
-    /** The width of the frames in pixels: the canvas size on Android, the video size elsewhere. */
+    /**
+     * The width of the frames in pixels: the canvas size on Android, the video size elsewhere, or less with
+     * [MpvRenderer.maxFramePixels].
+     */
     val width: Int = 0,
     /** The height of the frames in pixels. */
     val height: Int = 0,
@@ -46,9 +49,16 @@ public expect class MpvRenderer(mpv: Mpv) : AutoCloseable {
     public val stats: StateFlow<MpvRendererStats>
 
     /**
+     * The most pixels that one frame may have. A larger frame is drawn smaller, in the same shape, and [MpvCanvas]
+     * scales it up, so a lower value saves memory and costs sharpness. [MpvRendererStats] has the size that is used.
+     * The default is [Int.MAX_VALUE], which limits nothing. Throws [IllegalArgumentException] for 0 or less.
+     */
+    public var maxFramePixels: Int
+
+    /**
      * Asks for frames of this size. On Android the current frame is drawn again at the new size, also while paused.
      * A width or a height of 0 or less keeps the current size, and frames keep flowing. Elsewhere frames keep the
-     * size of the video, and the canvas scales them, so the call changes nothing.
+     * size of the video, and the canvas scales them, so the call changes nothing. [maxFramePixels] limits both.
      */
     public fun requestSize(width: Int, height: Int)
 

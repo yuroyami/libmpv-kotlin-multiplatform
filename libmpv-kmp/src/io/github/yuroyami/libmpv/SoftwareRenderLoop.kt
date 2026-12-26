@@ -62,10 +62,13 @@ public class SoftwareRenderLoop(private val mpv: Mpv, private val sink: Sink) : 
     public fun setVisible(visible: Boolean) {
         if (this.visible == visible) return
         this.visible = visible
-        if (visible) {
-            redraw = true
-            context.wakeUp()
-        }
+        if (visible) redraw()
+    }
+
+    /** Hands the current frame to the sink again, also while paused. */
+    public fun redraw() {
+        redraw = true
+        if (!closed.value) context.wakeUp()
     }
 
     /** Stops the render thread and frees the renderer of mpv. Safe to call twice. */

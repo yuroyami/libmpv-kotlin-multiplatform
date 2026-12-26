@@ -47,7 +47,33 @@ On API 31 and later, a buffer is written again only after the UI renderer has fi
 
 - **One extra GPU pass**, the same as a `TextureView`. The video is composited by the app, not by a hardware overlay plane.
 - **A CPU copy per frame below API 31**, because the proof that a buffer is free needs the frame metrics of API 31. `MpvRendererStats.readback` says which path a device is on.
-- **Frames of memory at canvas size**, not at video size: the renderer renders to the size the canvas asks for. From API 31 that is four GPU buffers. Below API 31 it is two buffers in CPU memory, up to two copy buffers and one bitmap, so five frames.
+- **Several frames of memory.** The next section counts them.
+
+## Memory, and how to limit it
+
+One frame takes `width * height * 4` bytes. On Android the frames have the size of the canvas, not of the video. On the pixel path they have the size of the video. A renderer keeps several frames:
+
+| Path | Frames in memory | 1280x720 | 1920x1080 | 3840x2160 |
+|---|---|---|---|---|
+| Android, API 31 and later | 4 GPU buffers | 14 MiB | 32 MiB | 127 MiB |
+| Android, API 26 to 30 | 2 buffers, up to 2 copies and 1 bitmap | 18 MiB | 40 MiB | 158 MiB |
+| The pixel path | up to 2 frames and 1 image, and 1 more on the JVM | 11 to 14 MiB | 24 to 32 MiB | 95 to 127 MiB |
+
+These numbers come from the code and the formula. They were not measured on a device. They leave out the decoder, mpv's own textures, and the padding that a GPU adds to each row. While the size changes, the old and the new buffers exist together for a moment.
+
+`maxFramePixels` limits the pixels of a frame:
+
+```kotlin
+val renderer = rememberMpvRenderer(mpv)
+renderer.maxFramePixels = 1280 * 720
+MpvCanvas(renderer, Modifier.fillMaxSize())
+```
+
+- A frame above the limit is drawn smaller, in the same shape. The canvas keeps its layout size and scales the frame up, so the picture is less sharp.
+- By default there is no limit.
+- `renderer.stats` has the size of the frames that are drawn, in `width` and `height`.
+- For several players, divide one budget between them. For example, four canvases with a limit of `960 * 540` need about as much memory as one canvas of 1920x1080.
+- A size above the texture limit of the GPU, or buffers that cannot be allocated, still stop the renderer, and `stats.failure` says why. A limit makes both less likely.
 
 ## When a surface is the better choice
 

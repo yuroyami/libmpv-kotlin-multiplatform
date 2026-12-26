@@ -8,9 +8,11 @@ public final class io/github/yuroyami/libmpv/canvas/MpvRenderer : java/lang/Auto
 	public fun <init> (Lio/github/yuroyami/libmpv/Mpv;)V
 	public fun close ()V
 	public final fun getFrameNumber ()Landroidx/compose/runtime/State;
+	public final fun getMaxFramePixels ()I
 	public final fun getMpv ()Lio/github/yuroyami/libmpv/Mpv;
 	public final fun getStats ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun requestSize (II)V
+	public final fun setMaxFramePixels (I)V
 }
 
 public final class io/github/yuroyami/libmpv/canvas/MpvRendererException : java/lang/RuntimeException {

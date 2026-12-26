@@ -12,6 +12,7 @@ public actual class MpvRenderer actual constructor(public actual val mpv: Mpv) :
     internal val frames: PixelFrames = PixelFrames(mpv)
     public actual val frameNumber: State<Long> get() = frames.frameNumber
     public actual val stats: StateFlow<MpvRendererStats> get() = frames.stats
+    public actual var maxFramePixels: Int by frames::maxFramePixels
     public actual fun requestSize(width: Int, height: Int): Unit = frames.requestSize(width, height)
     internal actual fun setVisible(visible: Boolean): Unit = frames.setVisible(visible)
     actual override fun close(): Unit = frames.close()

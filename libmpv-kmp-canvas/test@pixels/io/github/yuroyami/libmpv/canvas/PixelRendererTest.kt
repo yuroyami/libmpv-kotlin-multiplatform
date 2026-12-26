@@ -65,6 +65,37 @@ class PixelRendererTest {
         }
     }
 
+    /** A new limit draws the current frame again while paused, smaller and in the same shape, and taking it away undoes that. */
+    @Test
+    fun aPixelLimitMakesTheFramesSmaller(): Unit = runBlocking {
+        val mpv = start("pause" to "yes")
+        val renderer = MpvRenderer(mpv)
+        try {
+            assertFailsWith<IllegalArgumentException> { renderer.maxFramePixels = 0 }
+            mpv.command(MpvCommand.of("loadfile", writeTestFile("colour-limit.y4m", TestClip.bytes()))).getOrThrow()
+            while (!TestClip.near(TestClip.ARGB, centreAfterFrames(renderer, after = 0))) delay(20)
+            renderer.maxFramePixels = 32 * 24
+            awaitWidth(renderer, 32)
+            assertEquals(24, renderer.stats.value.height)
+            val small = assertNotNull(frame(renderer))
+            assertEquals(32 to 24, small.width to small.height)
+            assertTrue(TestClip.near(TestClip.ARGB, small.argbAt(16, 12)), "the smaller frame shows the clip")
+            renderer.maxFramePixels = Int.MAX_VALUE
+            awaitWidth(renderer, 64)
+        } finally {
+            renderer.close()
+            mpv.close()
+        }
+    }
+
+    private suspend fun awaitWidth(renderer: MpvRenderer, width: Int) {
+        val start = TimeSource.Monotonic.markNow()
+        while (renderer.stats.value.width != width) {
+            if (start.elapsedNow().inWholeSeconds >= 20) fail("no frame of width $width, stats ${renderer.stats.value}")
+            delay(20)
+        }
+    }
+
     @Test
     fun aClosedCoreIsRefusedAndClosingTheCoreStopsTheRenderer() {
         val closed = Mpv.create().also { it.close() }

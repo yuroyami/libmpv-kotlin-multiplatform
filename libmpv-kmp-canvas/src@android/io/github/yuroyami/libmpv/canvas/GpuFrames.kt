@@ -34,7 +34,21 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
     @Volatile private var startError: Throwable? = null
     @Volatile private var beforeClose: DisposableHandle? = null
 
-    /** The size the canvas asked for; 0 until it asks. Frames are drawn only once it is set. */
+    /** The size the canvas asked for, before [maxFramePixels]. 0 until it asks. Main thread only. */
+    private var askedWidth = 0
+    private var askedHeight = 0
+
+    @Volatile private var maxPixels = Int.MAX_VALUE
+    override var maxFramePixels: Int
+        get() = maxPixels
+        set(value) {
+            checkMaxFramePixels(value)
+            if (value == maxPixels) return
+            maxPixels = value
+            onMain { requestSize(askedWidth, askedHeight) }
+        }
+
+    /** The size of the frames; 0 until the canvas asks for one. Frames are drawn only once it is set. */
     @Volatile private var width = 0
     @Volatile private var height = 0
 
@@ -72,11 +86,18 @@ internal class GpuFrames(private val mpv: Mpv) : RendererFrames {
     }
 
     override fun requestSize(width: Int, height: Int) {
-        if (Looper.myLooper() !== Looper.getMainLooper()) {
-            main.post { requestSize(width, height) }
-            return
-        }
-        if (closed.get() || width <= 0 || height <= 0) return
+        onMain { resize(width, height) }
+    }
+
+    private fun onMain(action: () -> Unit) {
+        if (Looper.myLooper() === Looper.getMainLooper()) action() else main.post(action)
+    }
+
+    private fun resize(askedWidth: Int, askedHeight: Int) {
+        if (closed.get() || askedWidth <= 0 || askedHeight <= 0) return
+        this.askedWidth = askedWidth
+        this.askedHeight = askedHeight
+        val (width, height) = limitFrame(askedWidth, askedHeight, maxPixels)
         if (maxSize in 1 until maxOf(width, height)) {
             statsFlow.value = statsFlow.value.copy(failure = "${width}x$height is above the GPU's texture limit of $maxSize")
             close()
