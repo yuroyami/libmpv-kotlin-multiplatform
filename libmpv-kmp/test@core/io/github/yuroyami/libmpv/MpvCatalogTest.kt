@@ -15,24 +15,9 @@ import kotlinx.coroutines.withTimeout
  */
 class MpvCatalogTest {
 
-    private fun start(): Mpv = createTestCore().apply {
-        setOption("vo", "null").getOrThrow(); setOption("ao", "null").getOrThrow(); setOption("idle", "yes").getOrThrow()
-        initialize().getOrThrow()
-    }
-
-    /** A started core when it is the pinned mpv, or null after it printed why the test skips. */
-    private fun startPinned(): Mpv? {
-        val mpv = start()
-        val found = mpv.getString("mpv-version").orEmpty()
-        if (BuildInfo.MPV in found) return mpv
-        mpv.close()
-        println("skipped: $found is not the pinned mpv ${BuildInfo.MPV}")
-        return null
-    }
-
     @Test
     fun everyPropertyExists() {
-        val mpv = startPinned() ?: return
+        val mpv = startPinnedCore() ?: return
         try {
             val known = mpv[MpvProperties.PropertyList].getOrThrow().toSet()
             val expected = when {
@@ -52,7 +37,7 @@ class MpvCatalogTest {
      */
     @Test
     fun everyKeyHasTheKindMpvGivesIt() {
-        val mpv = startPinned() ?: return
+        val mpv = startPinnedCore() ?: return
         try {
             val known = mpv[MpvProperties.PropertyList].getOrThrow().toSet()
             val unavailable = CatalogAvailability.notInStaticTrees + CatalogAvailability.withoutLua
@@ -73,7 +58,7 @@ class MpvCatalogTest {
 
     @Test
     fun everyCommandExists() {
-        val mpv = startPinned() ?: return
+        val mpv = startPinnedCore() ?: return
         try {
             val known = mpv[MpvProperties.CommandList].getOrThrow().map { it.name }.toSet()
             val missing = MpvCommands.all.map { it.first }.filter { it !in known }
@@ -83,7 +68,7 @@ class MpvCatalogTest {
 
     @Test
     fun everyChoiceValueIsAccepted() {
-        val mpv = startPinned() ?: return
+        val mpv = startPinnedCore() ?: return
         try {
             val problems = mutableListOf<String>()
             var checked = 0
@@ -109,7 +94,7 @@ class MpvCatalogTest {
     /** Every property reads back in the type the catalog gives it, with a file loaded. Unavailable is fine; a type mismatch is not. */
     @Test
     fun everyPropertyDecodesWhatMpvSends(): Unit = runBlocking {
-        val mpv = startPinned() ?: return@runBlocking
+        val mpv = startPinnedCore() ?: return@runBlocking
         val wav = writeTestFile("catalog.wav", SilentWav.bytes(seconds = 2))
         try {
             val attached = CompletableDeferred<Unit>()

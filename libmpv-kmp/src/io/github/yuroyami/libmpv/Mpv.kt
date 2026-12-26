@@ -371,6 +371,10 @@ public class Mpv private constructor(
      * allows it. A core that shuts down first gives a [MpvResult.Fail].
      */
     public suspend fun commandAsync(cmd: MpvCommand): MpvResult<MpvNode> {
+    /** Runs [cmd] and answers its result as a Kotlin value. An answer of another shape is a [MpvResult.Fail] that names the command. */
+    public fun <T> command(cmd: MpvTypedCommand<T>): MpvResult<T> = cmd.decode(command(cmd as MpvCommand))
+
+    /** Runs a command from plain strings and drops its result. */
         val bytes = NodeCodec.encode(cmd.toNode())
         val reply = when (val r = await(cmd.toString(), abortable = true) { id -> MpvNative.commandNodeAsync(handle, id, bytes) }) {
             is MpvResult.Fail -> return r
@@ -389,6 +393,9 @@ public class Mpv private constructor(
         val id = replyIds.getAndIncrement()
         val r = gate.call {
             hooks[id] = handler
+    /** [commandAsync] with the result as a Kotlin value, decoded as [command] decodes it. */
+    public suspend fun <T> commandAsync(cmd: MpvTypedCommand<T>): MpvResult<T> = cmd.decode(commandAsync(cmd as MpvCommand))
+
             MpvNative.hookAdd(handle, id, name, priority)
         }
         if (r < 0) hooks.remove(id)

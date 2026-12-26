@@ -1,4 +1,7 @@
 package io.github.yuroyami.libmpv
 
-public fun Mpv.expandText(text: String): MpvResult<String> = command(MpvCommands.expandText(text)).map { it.asString().orEmpty() }
-public fun Mpv.expandPath(path: String): MpvResult<String> = command(MpvCommands.expandPath(path)).map { it.asString().orEmpty() }
+/** [text] with mpv's property templates filled in, such as `${time-pos}`. */
+public fun Mpv.expandText(text: String): MpvResult<String> = command(MpvCommands.expandText(text))
+
+/** [path] with `~~/` and mpv's other path prefixes filled in. */
+public fun Mpv.expandPath(path: String): MpvResult<String> = command(MpvCommands.expandPath(path))

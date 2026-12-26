@@ -261,7 +261,8 @@ public sealed interface VideoRotation {
         }
 
         override fun decode(node: MpvNode): VideoRotation {
-            if ((node as? MpvNode.Str)?.value == "no") return No
+            // mpv answers "no" as a flag, which would also read as the number 0.
+            if (node.asString() == "no") return No
             val v = node.asLong() ?: mismatch("a rotation or no", node)
             return if (v < 0) No else Degrees(v.toInt())
         }

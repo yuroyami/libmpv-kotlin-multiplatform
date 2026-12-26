@@ -72,8 +72,8 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
         installSurfaceChild()
     }
 
-    /** Starts [pathOrUrl]. Fine before the surface exists: the core starts with `vo=null`, and the surface brings the picture. */
-    public fun playFile(pathOrUrl: String, mode: LoadFileMode = LoadFileMode.Replace): MpvResult<MpvNode> =
+    /** Starts [pathOrUrl] and answers the id of its playlist entry. Fine before the surface exists: the core starts with `vo=null`, and the surface brings the picture. */
+    public fun playFile(pathOrUrl: String, mode: LoadFileMode = LoadFileMode.Replace): MpvResult<Long> =
         checkNotNull(mpv) { "initialize() first" }.command(MpvCommands.loadFile(pathOrUrl, mode))
 
     /** Detaches the surface, removes the child, and closes the core on a thread of its own. Safe to call twice. */
@@ -132,7 +132,8 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
     public val hwdecActive: String get() = core()[MpvProperties.HwdecCurrent].getOrNull() ?: "no"
     public val playback: StateFlow<MpvPlaybackState>? get() = mpv?.playback
 
-    public fun seek(seconds: Double, mode: SeekMode = SeekMode.Relative, precision: SeekPrecision = SeekPrecision.Exact): MpvResult<MpvNode> =
+    /** Seeks by [seconds], or to them, as [mode] says. */
+    public fun seek(seconds: Double, mode: SeekMode = SeekMode.Relative, precision: SeekPrecision = SeekPrecision.Exact): MpvResult<Unit> =
         core().command(MpvCommands.seek(seconds, mode, precision))
 
     public fun screenshot(): MpvResult<Bitmap> = core().screenshot()

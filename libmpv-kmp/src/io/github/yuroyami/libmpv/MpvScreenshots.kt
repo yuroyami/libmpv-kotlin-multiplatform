@@ -18,20 +18,11 @@ public fun Mpv.screenshotPixels(
     mode: ScreenshotMode = ScreenshotMode.Subtitles,
     format: ScreenshotRawFormat = ScreenshotRawFormat.Bgr0,
 ): MpvResult<PixelBuffer> {
-    val node = when (val r = command(MpvCommands.screenshotRaw(mode, format))) {
+    val image = when (val r = command(MpvCommands.screenshotRaw(mode, format))) {
         is MpvResult.Fail -> return r
         is MpvResult.Ok -> r.value
     }
-    val m = node.asMap()
-    val w = m?.get("w")?.asLong()?.toInt()
-    val h = m?.get("h")?.asLong()?.toInt()
-    val stride = m?.get("stride")?.asLong()?.toInt()
-    val data = m?.get("data")?.asBytes()
-    val pixelFormat = m?.get("format")?.asString()
-    if (w == null || h == null || stride == null || data == null || pixelFormat == null) {
-        return MpvResult.Fail(MpvError.PROPERTY_FORMAT, "screenshot-raw answered $node")
-    }
-    return screenshotBuffer(data, w, h, stride, pixelFormat)
+    return screenshotBuffer(image.data, image.width, image.height, image.stride, image.format.mpvName)
 }
 
 /** Wraps a `screenshot-raw` image. Internal so the common tests can call it with synthetic data. */

@@ -50,6 +50,7 @@ class CatalogTypesTest {
     @Test
     fun videoRotateNoIsAString() {
         assertEquals<Any?>(VideoRotation.No, MpvProperties.VideoRotate.decode(MpvNode.Str("no")))
+        assertEquals<Any?>(VideoRotation.No, MpvProperties.VideoRotate.decode(MpvNode.Flag(false)))
         assertEquals(MpvNode.Str("no"), MpvProperties.VideoRotate.encode(VideoRotation.No))
     }
 

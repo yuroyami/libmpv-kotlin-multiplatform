@@ -648,8 +648,10 @@ public final class io/github/yuroyami/libmpv/Mpv : java/lang/AutoCloseable {
 	public static final field Companion Lio/github/yuroyami/libmpv/Mpv$Companion;
 	public fun close ()V
 	public final fun command (Lio/github/yuroyami/libmpv/MpvCommand;)Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun command (Lio/github/yuroyami/libmpv/MpvTypedCommand;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun command ([Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun commandAsync (Lio/github/yuroyami/libmpv/MpvCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun commandAsync (Lio/github/yuroyami/libmpv/MpvTypedCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createClient (Ljava/lang/String;)Lio/github/yuroyami/libmpv/Mpv;
 	public final fun delete (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun get (Lio/github/yuroyami/libmpv/MpvReadable;)Lio/github/yuroyami/libmpv/MpvResult;
@@ -777,7 +779,7 @@ public final class io/github/yuroyami/libmpv/MpvCodecs {
 	public final fun getStr ()Lio/github/yuroyami/libmpv/MpvCodec;
 }
 
-public final class io/github/yuroyami/libmpv/MpvCommand {
+public class io/github/yuroyami/libmpv/MpvCommand {
 	public static final field Companion Lio/github/yuroyami/libmpv/MpvCommand$Companion;
 	public fun <init> (Ljava/util/List;)V
 	public final fun getArgs ()Ljava/util/List;
@@ -834,114 +836,117 @@ public final class io/github/yuroyami/libmpv/MpvCommandInfo$ListCodec : io/githu
 
 public final class io/github/yuroyami/libmpv/MpvCommands {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvCommands;
-	public final fun abLoop ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun abLoopAlignCache ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun abLoopDumpCache (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun add (Ljava/lang/String;D)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun add$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;DILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun af (Lio/github/yuroyami/libmpv/FilterOperation;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun afCommand (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun afCommand$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun applyProfile (Ljava/lang/String;Lio/github/yuroyami/libmpv/ApplyProfileMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun applyProfile$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/ApplyProfileMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun audioAdd (Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun audioAdd$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun audioReload (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun audioReload$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun audioRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun audioRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun changeList (Ljava/lang/String;Lio/github/yuroyami/libmpv/ChangeListOp;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun cycle (Ljava/lang/String;Lio/github/yuroyami/libmpv/CycleDirection;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun cycle$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/CycleDirection;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun cycleValues (Ljava/lang/String;Ljava/util/List;Z)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun cycleValues$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/util/List;ZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun del (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun deleteWatchLaterConfig (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun deleteWatchLaterConfig$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun dropBuffers ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun dumpCache (DDLjava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun escapeAss (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun expandPath (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun expandText (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun frameBackStep ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun frameStep (ILio/github/yuroyami/libmpv/FrameStepMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun frameStep$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/FrameStepMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun ignore ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun keybind (Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun keydown (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun keypress (Ljava/lang/String;Ljava/lang/Double;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun keypress$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/Double;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun keyup (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun keyup$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun loadConfigFile (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun loadFile (Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadFileMode;Ljava/lang/Integer;Ljava/util/Map;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun loadFile$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadFileMode;Ljava/lang/Integer;Ljava/util/Map;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun loadInputConf (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun loadList (Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadListMode;Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun loadList$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadListMode;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun loadScript (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun multiply (Ljava/lang/String;D)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun osdOverlay (ILio/github/yuroyami/libmpv/OsdOverlayFormat;Ljava/lang/String;IIIZZ)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun osdOverlay$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/OsdOverlayFormat;Ljava/lang/String;IIIZZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistClear ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistMove (II)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistNext (Lio/github/yuroyami/libmpv/PlaylistNextMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun playlistNext$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/PlaylistNextMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistNextPlaylist ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistPlayIndex (Lio/github/yuroyami/libmpv/PlaylistIndex;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistPrev (Lio/github/yuroyami/libmpv/PlaylistNextMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun playlistPrev$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/PlaylistNextMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistPrevPlaylist ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistRemove (Lio/github/yuroyami/libmpv/PlaylistIndex;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistShuffle ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun playlistUnshuffle ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun printText (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun quit (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun quit$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun quitWatchLater (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun quitWatchLater$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun rescanExternalFiles (Lio/github/yuroyami/libmpv/RescanMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun rescanExternalFiles$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/RescanMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun revertSeek (Lio/github/yuroyami/libmpv/RevertSeekMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun revertSeek$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/RevertSeekMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun screenshot (Lio/github/yuroyami/libmpv/ScreenshotMode;Z)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun screenshot$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/ScreenshotMode;ZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun screenshotRaw (Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun screenshotRaw$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun screenshotToFile (Ljava/lang/String;Lio/github/yuroyami/libmpv/ScreenshotMode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun screenshotToFile$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/ScreenshotMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun scriptBinding (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun scriptMessage ([Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun scriptMessageTo (Ljava/lang/String;[Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun seek (DLio/github/yuroyami/libmpv/SeekMode;Lio/github/yuroyami/libmpv/SeekPrecision;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun seek$default (Lio/github/yuroyami/libmpv/MpvCommands;DLio/github/yuroyami/libmpv/SeekMode;Lio/github/yuroyami/libmpv/SeekPrecision;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun set (Lio/github/yuroyami/libmpv/MpvWritable;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun set (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun showProgress ()Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun showText (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun showText$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun stop (Z)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun stop$default (Lio/github/yuroyami/libmpv/MpvCommands;ZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun subAdd (Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun subAdd$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun subReload (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun subReload$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun subRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun subRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun subSeek (ILio/github/yuroyami/libmpv/SubtitleSlot;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun subSeek$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/SubtitleSlot;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun subStep (ILio/github/yuroyami/libmpv/SubtitleSlot;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun subStep$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/SubtitleSlot;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun vf (Lio/github/yuroyami/libmpv/FilterOperation;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun vfCommand (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun vfCommand$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun videoAdd (Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun videoAdd$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun videoReload (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun videoReload$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun videoRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public static synthetic fun videoRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvCommand;
-	public final fun writeWatchLaterConfig ()Lio/github/yuroyami/libmpv/MpvCommand;
+	public final fun abLoop ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun abLoopAlignCache ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun abLoopDumpCache (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun add (Ljava/lang/String;D)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun add$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;DILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun af (Lio/github/yuroyami/libmpv/FilterOperation;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun afCommand (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun afCommand$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun applyProfile (Ljava/lang/String;Lio/github/yuroyami/libmpv/ApplyProfileMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun applyProfile$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/ApplyProfileMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun audioAdd (Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun audioAdd$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun audioReload (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun audioReload$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun audioRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun audioRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun changeList (Ljava/lang/String;Lio/github/yuroyami/libmpv/ChangeListOp;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun cycle (Ljava/lang/String;Lio/github/yuroyami/libmpv/CycleDirection;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun cycle$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/CycleDirection;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun cycleValues (Ljava/lang/String;Ljava/util/List;Z)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun cycleValues$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/util/List;ZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun del (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun deleteWatchLaterConfig (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun deleteWatchLaterConfig$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun dropBuffers ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun dumpCache (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun escapeAss (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun expandPath (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun expandText (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun frameBackStep ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun frameStep (ILio/github/yuroyami/libmpv/FrameStepMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun frameStep$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/FrameStepMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun ignore ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun keybind (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun keybind$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun keydown (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun keypress (Ljava/lang/String;Ljava/lang/Double;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun keypress$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/Double;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun keyup (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun keyup$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun loadConfigFile (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun loadFile (Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadFileMode;Ljava/lang/Integer;Ljava/util/Map;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun loadFile$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadFileMode;Ljava/lang/Integer;Ljava/util/Map;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun loadInputConf (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun loadList (Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadListMode;Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun loadList$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/LoadListMode;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun loadScript (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun multiply (Ljava/lang/String;D)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun osdOverlay (ILio/github/yuroyami/libmpv/OsdOverlayFormat;Ljava/lang/String;IIIZZ)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun osdOverlay$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/OsdOverlayFormat;Ljava/lang/String;IIIZZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistClear ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistMove (II)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistNext (Lio/github/yuroyami/libmpv/PlaylistNextMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun playlistNext$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/PlaylistNextMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistNextPlaylist ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistPlayIndex (Lio/github/yuroyami/libmpv/PlaylistIndex;Ljava/lang/Boolean;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun playlistPlayIndex$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/PlaylistIndex;Ljava/lang/Boolean;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistPrev (Lio/github/yuroyami/libmpv/PlaylistNextMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun playlistPrev$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/PlaylistNextMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistPrevPlaylist ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistRemove (Lio/github/yuroyami/libmpv/PlaylistIndex;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistShuffle ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun playlistUnshuffle ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun printText (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun quit (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun quit$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun quitWatchLater (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun quitWatchLater$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun rescanExternalFiles (Lio/github/yuroyami/libmpv/RescanMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun rescanExternalFiles$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/RescanMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun revertSeek (Lio/github/yuroyami/libmpv/RevertSeekMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun revertSeek$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/RevertSeekMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun screenshot (Lio/github/yuroyami/libmpv/ScreenshotMode;Z)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun screenshot$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/ScreenshotMode;ZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun screenshotRaw (Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun screenshotRaw$default (Lio/github/yuroyami/libmpv/MpvCommands;Lio/github/yuroyami/libmpv/ScreenshotMode;Lio/github/yuroyami/libmpv/ScreenshotRawFormat;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun screenshotToFile (Ljava/lang/String;Lio/github/yuroyami/libmpv/ScreenshotMode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun screenshotToFile$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/ScreenshotMode;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun scriptBinding (Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun scriptBinding$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun scriptMessage ([Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun scriptMessageTo (Ljava/lang/String;[Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun seek (DLio/github/yuroyami/libmpv/SeekMode;Lio/github/yuroyami/libmpv/SeekPrecision;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun seek$default (Lio/github/yuroyami/libmpv/MpvCommands;DLio/github/yuroyami/libmpv/SeekMode;Lio/github/yuroyami/libmpv/SeekPrecision;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun set (Lio/github/yuroyami/libmpv/MpvWritable;Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun set (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun showProgress ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun showText (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun showText$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun stop (Z)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun stop$default (Lio/github/yuroyami/libmpv/MpvCommands;ZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun subAdd (Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun subAdd$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun subReload (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun subReload$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun subRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun subRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun subSeek (ILio/github/yuroyami/libmpv/SubtitleSlot;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun subSeek$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/SubtitleSlot;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun subStep (ILio/github/yuroyami/libmpv/SubtitleSlot;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun subStep$default (Lio/github/yuroyami/libmpv/MpvCommands;ILio/github/yuroyami/libmpv/SubtitleSlot;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun vf (Lio/github/yuroyami/libmpv/FilterOperation;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun vfCommand (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun vfCommand$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun videoAdd (Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun videoAdd$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/String;Lio/github/yuroyami/libmpv/SubAddMode;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun videoReload (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun videoReload$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun videoRemove (Ljava/lang/Integer;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public static synthetic fun videoRemove$default (Lio/github/yuroyami/libmpv/MpvCommands;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvTypedCommand;
+	public final fun writeWatchLaterConfig ()Lio/github/yuroyami/libmpv/MpvTypedCommand;
 }
 
 public abstract interface class io/github/yuroyami/libmpv/MpvDecoder {
@@ -1197,6 +1202,25 @@ public abstract interface class io/github/yuroyami/libmpv/MpvKey {
 	public abstract fun getName ()Ljava/lang/String;
 }
 
+public final class io/github/yuroyami/libmpv/MpvLoadedList {
+	public fun <init> (Ljava/lang/Long;I)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()I
+	public final fun copy (Ljava/lang/Long;I)Lio/github/yuroyami/libmpv/MpvLoadedList;
+	public static synthetic fun copy$default (Lio/github/yuroyami/libmpv/MpvLoadedList;Ljava/lang/Long;IILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvLoadedList;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntryCount ()I
+	public final fun getFirstEntryId ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/libmpv/MpvLoadedList$Codec : io/github/yuroyami/libmpv/MpvDecoder {
+	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvLoadedList$Codec;
+	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvLoadedList;
+	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
+}
+
 public final class io/github/yuroyami/libmpv/MpvLogLevel : java/lang/Enum, io/github/yuroyami/libmpv/MpvChoice {
 	public static final field Debug Lio/github/yuroyami/libmpv/MpvLogLevel;
 	public static final field Error Lio/github/yuroyami/libmpv/MpvLogLevel;
@@ -1313,6 +1337,29 @@ public final class io/github/yuroyami/libmpv/MpvNodeKt {
 }
 
 public abstract interface class io/github/yuroyami/libmpv/MpvOption : io/github/yuroyami/libmpv/MpvWritable {
+}
+
+public final class io/github/yuroyami/libmpv/MpvOverlayBounds {
+	public fun <init> (DDDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun copy (DDDD)Lio/github/yuroyami/libmpv/MpvOverlayBounds;
+	public static synthetic fun copy$default (Lio/github/yuroyami/libmpv/MpvOverlayBounds;DDDDILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvOverlayBounds;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottom ()D
+	public final fun getLeft ()D
+	public final fun getRight ()D
+	public final fun getTop ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/libmpv/MpvOverlayBounds$Codec : io/github/yuroyami/libmpv/MpvDecoder {
+	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvOverlayBounds$Codec;
+	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvOverlayBounds;
+	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
 }
 
 public final class io/github/yuroyami/libmpv/MpvPlaybackState {
@@ -1856,6 +1903,22 @@ public final class io/github/yuroyami/libmpv/MpvProperty$Typed : io/github/yuroy
 	public fun encode (Ljava/lang/Object;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
+public final class io/github/yuroyami/libmpv/MpvRawImage {
+	public fun <init> (IIILio/github/yuroyami/libmpv/ScreenshotRawFormat;[B)V
+	public final fun getData ()[B
+	public final fun getFormat ()Lio/github/yuroyami/libmpv/ScreenshotRawFormat;
+	public final fun getHeight ()I
+	public final fun getStride ()I
+	public final fun getWidth ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/libmpv/MpvRawImage$Codec : io/github/yuroyami/libmpv/MpvDecoder {
+	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvRawImage$Codec;
+	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Lio/github/yuroyami/libmpv/MpvRawImage;
+	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
+}
+
 public final class io/github/yuroyami/libmpv/MpvReadOnlyProperty : io/github/yuroyami/libmpv/MpvReadable {
 	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/libmpv/MpvDecoder;)V
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
@@ -2023,6 +2086,10 @@ public final class io/github/yuroyami/libmpv/MpvTrack$ListCodec : io/github/yuro
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/MpvTrack$ListCodec;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;
 	public fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/util/List;
+}
+
+public final class io/github/yuroyami/libmpv/MpvTypedCommand : io/github/yuroyami/libmpv/MpvCommand {
+	public fun <init> (Lio/github/yuroyami/libmpv/MpvCommand;Lio/github/yuroyami/libmpv/MpvDecoder;)V
 }
 
 public abstract interface class io/github/yuroyami/libmpv/MpvWritable : io/github/yuroyami/libmpv/MpvEncoder, io/github/yuroyami/libmpv/MpvKey {
