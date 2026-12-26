@@ -10,6 +10,7 @@ set -euo pipefail
 platform="${1:?platform, e.g. macos-arm64}"
 cd "$(dirname "$0")/.."
 . buildscripts/include/depinfo.sh
+. buildscripts/include/build-info.sh
 
 tree="buildscripts/prefix/$platform"
 [ -f "$tree/lib/pkgconfig/mpv.pc" ] || { echo "::error::$tree has no mpv; run buildscripts/buildall.sh --platform $platform first" >&2; exit 1; }
@@ -34,25 +35,7 @@ if grep -rl "$PWD" "$out/lib/pkgconfig"; then
   exit 1
 fi
 
-{
-  echo "libmpv-kmp=$(sed -n 's/^    version:[[:space:]]*//p' library.module-template.yaml | tr -d '[:space:]')"
-  echo "platform=$platform"
-  echo "licence=LGPL-3.0-or-later"
-  deps=(mpv ffmpeg libass libplacebo dav1d mbedtls harfbuzz freetype2 fribidi unibreak lua libxml2)
-  [[ "$platform" == linux-* ]] && deps+=(fontconfig alsa)
-  [ "$platform" == windows-x64 ] && deps+=(zlib)
-  for dep in "${deps[@]}"; do
-    ver_key="v_${dep/freetype2/freetype}"
-    commit="$(cat "buildscripts/deps/$dep/.libmpv-kmp-commit" 2>/dev/null || echo unknown)"
-    echo "$dep=${!ver_key} $commit"
-  done
-  # alsa-lib reads its configuration and plugins from these system folders at run time.
-  if [[ "$platform" == linux-* ]]; then
-    triple=$([ "$platform" == linux-x64 ] && echo x86_64-linux-gnu || echo aarch64-linux-gnu)
-    echo "alsa-configdir=/usr/share/alsa"
-    echo "alsa-plugindir=/usr/lib/$triple/alsa-lib"
-  fi
-} > "$out/BUILD-INFO.txt"
+write_build_info "$platform" > "$out/BUILD-INFO.txt"
 ( cd "$out" && find lib -type f | LC_ALL=C sort > MANIFEST.txt )
 
 find "$out" -exec touch -h -t 200001010000 {} +

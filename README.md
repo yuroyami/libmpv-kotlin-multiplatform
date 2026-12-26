@@ -63,6 +63,8 @@ Versions 0.3.0 and older are not on Maven Central. They stay in the old reposito
 
 Your app needs compile SDK 35 or newer and Kotlin targeting JVM 11 or newer. Gradle does not check the compile SDK for you. You need no ProGuard rules on Android: the artifacts bring their own.
 
+Apps in C, C++ or Swift can use the same mpv build without Kotlin: [mpv for C and Swift](docs/c-and-swift.md).
+
 ## Show a video
 
 ### Android View

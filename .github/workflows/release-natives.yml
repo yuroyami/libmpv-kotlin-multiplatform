@@ -76,6 +76,11 @@ jobs:
           pattern: tree-*
           path: dist
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: shared-*
+          path: dist
+          merge-multiple: true
 
       # The source offer: the exact mpv, FFmpeg and alsa-lib sources, beside the binaries, for as long
       # as the binaries are distributed. Every other library is named with its tag and commit.
@@ -120,6 +125,9 @@ jobs:
           subject-path: |
             dist/*.zip
             dist/libmpv-kmp-tree-*.tar.gz
+            dist/libmpv-macos-*.tar.gz
+            dist/libmpv-linux-*.tar.gz
+            dist/libmpv-windows-*.tar.gz
 
       - name: Publish to the ${{ github.event.inputs.tag }} release
         uses: softprops/action-gh-release@v3
@@ -129,7 +137,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           overwrite_files: false
           name: libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}
-          body: "Native libraries for libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}. The natives jars on Maven Central are assembled from exactly the libmpv-kmp-natives zips. Each libmpv-kmp-symbols zip holds the unstripped copies of the same libraries, with the same build ids, for crash symbolication. Each libmpv-kmp-tree tarball is the static LGPL mpv tree that the desktop and Apple artifacts link. SOURCES.txt and the source tarballs are the source offer for the binaries."
+          body: "Native libraries for libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}. The natives jars on Maven Central are assembled from exactly the libmpv-kmp-natives zips. Each libmpv-kmp-symbols zip holds the unstripped copies of the same libraries, with the same build ids, for crash symbolication. Each libmpv-kmp-tree tarball is the static LGPL mpv tree that the desktop and Apple artifacts link. The libmpv-macos, libmpv-linux and libmpv-windows tarballs hold mpv as one shared library for apps in C. Libmpv.xcframework.zip holds it for Xcode. SOURCES.txt and the source tarballs are the source offer for the binaries."
           fail_on_unmatched_files: true
           files: |
             dist/*.zip

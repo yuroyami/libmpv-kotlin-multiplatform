@@ -1,0 +1,4 @@
+# scripts/check-xcframework.sh puts the framework here.
+Libmpv.xcframework
+.build/
+.swiftpm/

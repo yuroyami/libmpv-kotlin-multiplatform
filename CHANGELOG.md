@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On iOS, `MpvView` turns the video track off while the app is in the background, and on again after it. `decodeInBackground` keeps it on. (#175)
 - `libmpv-kmp-compose` also builds for the desktop JVM, iOS and macOS. `MpvSurface(mpv, modifier, overlay)` and `rememberMpv { core -> }` work in common code. On Android, the `MpvSurface` overload with `vo`, `isOpaque` and `zOrder` now needs its `surfaceType`. (#174)
 - `libmpv-kmp-native` and `libmpv-kmp` also build for Kotlin/Native on Linux (`linuxX64` and `linuxArm64`). The core trusts the CA file of the system there. (#162)
+- Each release also holds mpv as one shared library with C headers, for macOS arm64, Linux x64 and arm64, and Windows x64, with a pkg-config file and a CMake package. (#159, #183)
+- Each release also holds `Libmpv.xcframework.zip` for macOS, iOS and the iOS simulator, so a Swift app can use the C API of mpv. (#177)
 - Outside Android, a new core starts with `vo=null`. Before, a file that started before its surface lost its video. (#174)
 - The Windows build decodes with Direct3D 11 through `hwdec=d3d11va-copy`. (#154)
 - The Android artifact no longer ships `libavdevice.so`, which held no devices. It has nine libraries per ABI. An app that names the libraries, for example in a packaging exclusion, drops that name. (#15)

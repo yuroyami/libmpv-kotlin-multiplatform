@@ -24,6 +24,8 @@ The desktop JNI libraries (macOS, Linux and Windows) and the Apple klibs link a 
 
 The combination can be redistributed under LGPL-3.0-or-later. An app may keep its own code under any licence. Because the libraries are linked statically, the LGPL asks one thing more: the app must let its users relink it against a changed version of the library, for example by offering its object files.
 
+The shared libraries for C and the XCFramework come from the same trees, under the same licence. An app that loads one of them does not need to offer object files, because a user can replace that one file. [mpv for C and Swift](c-and-swift.md) describes these files.
+
 ## The source offer
 
 Every GitHub release carries the mpv, FFmpeg and alsa-lib source tarballs for the exact tags that were built. `SOURCES.txt` names the tag of every other library, and `BUILD-INFO.txt` inside each zip and each tree names its commit. The POM of every published version declares the licences.

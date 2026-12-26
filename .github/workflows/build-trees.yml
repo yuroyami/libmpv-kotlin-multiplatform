@@ -120,6 +120,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # mpv as one shared library with headers for apps in C, and as a framework for Xcode.
+      - name: Pack the shared library
+        run: |
+          buildscripts/package-shared.sh ${{ matrix.platform }}
+          # An artifact upload follows links, and a macOS framework has them.
+          if [ -d "build/apple/${{ matrix.platform }}" ]; then tar -C build/apple -czf framework.tar.gz ${{ matrix.platform }}; fi
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !startsWith(matrix.platform, 'ios-') }}
+        with:
+          name: shared-${{ matrix.platform }}
+          path: dist/libmpv-${{ matrix.platform }}.tar.gz*
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ startsWith(matrix.platform, 'ios-') || startsWith(matrix.platform, 'macos-') }}
+        with:
+          name: framework-${{ matrix.platform }}
+          path: framework.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Link the JNI library from the tree
         if: matrix.jni
         run: |
@@ -134,5 +157,51 @@ jobs:
         with:
           name: jni-${{ matrix.platform }}
           path: jni/
+          if-no-files-found: error
+          retention-days: 7
+
+  shared:
+    name: C app on ${{ matrix.platform }}
+    needs: trees
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos-arm64, runner: macos-26 }
+          - { platform: linux-x64, runner: ubuntu-26.04 }
+          - { platform: linux-arm64, runner: ubuntu-26.04-arm }
+          - { platform: windows-x64, runner: windows-2025 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: shared-${{ matrix.platform }}
+          path: dist
+      - run: scripts/check-shared-library.sh ${{ matrix.platform }}
+        shell: bash
+
+  xcframework:
+    name: XCFramework and Swift app
+    needs: trees
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: framework-*
+          path: frameworks
+      - name: Pack the XCFramework
+        run: |
+          mkdir -p build/apple
+          for framework in frameworks/*/framework.tar.gz; do tar -xzf "$framework" -C build/apple; done
+          buildscripts/package-xcframework.sh
+      - run: scripts/check-xcframework.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shared-xcframework
+          path: dist/Libmpv.xcframework.zip*
           if-no-files-found: error
           retention-days: 7

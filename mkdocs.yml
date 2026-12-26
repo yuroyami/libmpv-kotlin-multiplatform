@@ -71,6 +71,7 @@ nav:
   - Choosing a surface: choosing-a-surface.md
   - The Compose canvas: compose-canvas.md
   - Packaging a desktop app: desktop-packaging.md
+  - mpv for C and Swift: c-and-swift.md
   - Building the natives: building-natives.md
   - Releasing: releasing.md
   - Licensing: licensing.md
