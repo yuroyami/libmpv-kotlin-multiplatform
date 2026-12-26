@@ -28,6 +28,13 @@ dependencies:
 test-dependencies:
   - $libs.kotlinx.coroutines.test
 
+# The JVM tests load the library of the host.
+test-dependencies@jvm:
+  - //libmpv-kmp-macos-arm64-natives
+  - //libmpv-kmp-linux-x64-natives
+  - //libmpv-kmp-linux-arm64-natives
+  - //libmpv-kmp-windows-x64-natives
+
 settings:
   kotlin:
     freeCompilerArgs: [ -Xexpect-actual-classes ]

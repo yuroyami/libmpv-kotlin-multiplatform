@@ -123,7 +123,7 @@ jobs:
       - name: Link the JNI library from the tree
         if: matrix.jni
         run: |
-          ./kotlin build -m libmpv-kmp-native -p jvm
+          ./kotlin build -m libmpv-kmp-${{ matrix.platform }}-natives
           library="$(find build -path "*libmpv-kmp-native/${{ matrix.platform }}/manifest.txt" | head -1)"
           [ -n "$library" ] || { echo "::error::the build linked no ${{ matrix.platform }} library"; exit 1; }
           if head -1 "$library" | grep -q '^# dev'; then echo "::error::${{ matrix.platform }} linked Homebrew's mpv, not the tree"; exit 1; fi

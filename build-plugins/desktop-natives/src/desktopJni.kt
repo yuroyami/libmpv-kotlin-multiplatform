@@ -1,4 +1,4 @@
-package io.github.yuroyami.libmpv.buildplugins.mpvnatives
+package io.github.yuroyami.libmpv.buildplugins.desktopnatives
 
 import io.github.yuroyami.libmpv.buildtools.DESKTOP_RESOURCE_ROOT
 import io.github.yuroyami.libmpv.buildtools.DEV_MARKER
@@ -11,7 +11,6 @@ import io.github.yuroyami.libmpv.buildtools.desktopLinkCommand
 import io.github.yuroyami.libmpv.buildtools.desktopMpv
 import io.github.yuroyami.libmpv.buildtools.jdkIncludeDir
 import io.github.yuroyami.libmpv.buildtools.jniPlatformHeader
-import io.github.yuroyami.libmpv.buildtools.mpvHeaderDifferences
 import org.jetbrains.amper.plugins.ExecutionAvoidance
 import org.jetbrains.amper.plugins.Input
 import org.jetbrains.amper.plugins.Output
@@ -78,22 +77,10 @@ fun linkDesktopJni(
     log("$platform: linked ${library.length() / 1024} KiB")
 }
 
-/** Fails when a platform has no library, has a dev link, or exports more than the JNI functions. */
+/** Fails when the library of [platform] is missing, is a dev link, or exports more than the JNI functions. */
 @TaskAction(ExecutionAvoidance.Disabled)
-fun checkDesktopJni(platforms: List<String>, @Input resourcesDirs: List<Path>) {
-    val problems = desktopJniProblems(platforms, resourcesDirs.map { it.toFile() })
-    check(problems.isEmpty()) { "The desktop JNI libraries are not ready for a release:\n" + problems.joinToString("\n") { "- $it" } }
-    log("desktop JNI libraries complete for ${platforms.joinToString()}")
-}
-
-/** Fails when the vendored mpv headers differ from the mpv checkout. Passes without a checkout. */
-@TaskAction(ExecutionAvoidance.Disabled)
-fun checkMpvHeaders(@Input vendored: Path, @Input(inferTaskDependency = false) checkout: Path) {
-    if (!checkout.toFile().isDirectory) {
-        log("no mpv checkout at $checkout, so the vendored headers are not compared")
-        return
-    }
-    val different = mpvHeaderDifferences(vendored.toFile(), checkout.toFile())
-    check(different.isEmpty()) { "These vendored mpv headers differ from $checkout: ${different.joinToString()}. Copy them again." }
-    log("the vendored mpv headers match $checkout")
+fun checkDesktopJni(platform: String, @Input resourcesDir: Path) {
+    val problems = desktopJniProblems(listOf(platform), listOf(resourcesDir.toFile()))
+    check(problems.isEmpty()) { "The $platform JNI library is not ready for a release:\n" + problems.joinToString("\n") { "- $it" } }
+    log("the $platform JNI library is complete")
 }

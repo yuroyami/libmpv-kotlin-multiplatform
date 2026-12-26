@@ -5,6 +5,7 @@ modules:
   - build-plugins/android-natives
   - build-plugins/build-info
   - build-plugins/build-support
+  - build-plugins/desktop-natives
   - build-plugins/dokka
   - build-plugins/mpv-natives
   - libmpv-kmp
@@ -12,8 +13,12 @@ modules:
   - libmpv-kmp-canvas
   - libmpv-kmp-canvas-android-natives
   - libmpv-kmp-compose
+  - libmpv-kmp-linux-arm64-natives
+  - libmpv-kmp-linux-x64-natives
+  - libmpv-kmp-macos-arm64-natives
   - libmpv-kmp-native
   - libmpv-kmp-view
+  - libmpv-kmp-windows-x64-natives
   - sample
   - sample-desktop
 
@@ -22,5 +27,6 @@ plugins:
   - //build-plugins/android-abi-check
   - //build-plugins/android-natives
   - //build-plugins/build-info
+  - //build-plugins/desktop-natives
   - //build-plugins/dokka
   - //build-plugins/mpv-natives

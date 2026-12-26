@@ -22,6 +22,13 @@ apply:
 dependencies@android:
   - //libmpv-kmp-android-natives
 
+# The JVM tests load the library of the host. An app picks the natives artifact itself.
+test-dependencies@jvm:
+  - //libmpv-kmp-macos-arm64-natives
+  - //libmpv-kmp-linux-x64-natives
+  - //libmpv-kmp-linux-arm64-natives
+  - //libmpv-kmp-windows-x64-natives
+
 settings:
   kotlin:
     freeCompilerArgs: [ -Xexpect-actual-classes ]
@@ -32,7 +39,7 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp-native
-      description: "The native half of libmpv-kotlin-multiplatform: mpv, FFmpeg, libass, libplacebo, dav1d and their dependencies, prebuilt for the four Android ABIs with 16 KB page alignment, linked into a JNI library for macOS, Linux and Windows, and into the macOS and iOS klibs, with MpvNative, the raw binding. The Android native libraries are GPL, the others LGPL."
+      description: "The native half of libmpv-kotlin-multiplatform: mpv, FFmpeg, libass, libplacebo, dav1d and their dependencies, prebuilt for the four Android ABIs with 16 KB page alignment, and linked into the macOS and iOS klibs, with MpvNative, the raw binding. The JVM needs one more artifact for its system, such as libmpv-kmp-macos-arm64-natives. The Android native libraries are GPL, the others LGPL."
 
 # -Xexport-kdoc keeps the KDoc in the native klibs.
 settings@native:
@@ -79,7 +86,7 @@ plugins:
     templatesDir: ../dokka-templates
     footerMessage: Apache-2.0 wrapper, GPL and LGPL native libraries.
     sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp-native/src
-  # The desktop JNI library in the JVM jar, linked from buildscripts/prefix/<platform>. See build-plugins/mpv-natives.
+  # The cinterop definitions of the Apple targets, from buildscripts/prefix/<platform>. See build-plugins/mpv-natives.
   mpv-natives: enabled
   abi-check:
     enabled: true

@@ -1,51 +1,7 @@
-# Tasks of libmpv-kmp-native. The link and interop tasks read the static mpv trees in buildscripts/prefix/
+# Tasks of libmpv-kmp-native. The interop tasks read the static mpv trees in buildscripts/prefix/
 # and never build them.
 
 tasks:
-  jniMacosArm64:
-    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.linkDesktopJni
-      platform: macos-arm64
-      homebrewPrefix: ${pluginSettings.homebrewPrefix}
-      kotlinVersion: ${pluginSettings.kotlinVersion}
-      jniSources: ${module.rootDir}/native/jni
-      mpvHeaders: ${module.rootDir}/native/include
-      prefixTree: ${project.rootDir}/buildscripts/prefix/macos-arm64
-      workDir: ${taskOutputDir}/work
-      resourcesDir: ${taskOutputDir}/resources
-
-  jniLinuxX64:
-    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.linkDesktopJni
-      platform: linux-x64
-      homebrewPrefix: ${pluginSettings.homebrewPrefix}
-      kotlinVersion: ${pluginSettings.kotlinVersion}
-      jniSources: ${module.rootDir}/native/jni
-      mpvHeaders: ${module.rootDir}/native/include
-      prefixTree: ${project.rootDir}/buildscripts/prefix/linux-x64
-      workDir: ${taskOutputDir}/work
-      resourcesDir: ${taskOutputDir}/resources
-
-  jniLinuxArm64:
-    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.linkDesktopJni
-      platform: linux-arm64
-      homebrewPrefix: ${pluginSettings.homebrewPrefix}
-      kotlinVersion: ${pluginSettings.kotlinVersion}
-      jniSources: ${module.rootDir}/native/jni
-      mpvHeaders: ${module.rootDir}/native/include
-      prefixTree: ${project.rootDir}/buildscripts/prefix/linux-arm64
-      workDir: ${taskOutputDir}/work
-      resourcesDir: ${taskOutputDir}/resources
-
-  jniWindowsX64:
-    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.linkDesktopJni
-      platform: windows-x64
-      homebrewPrefix: ${pluginSettings.homebrewPrefix}
-      kotlinVersion: ${pluginSettings.kotlinVersion}
-      jniSources: ${module.rootDir}/native/jni
-      mpvHeaders: ${module.rootDir}/native/include
-      prefixTree: ${project.rootDir}/buildscripts/prefix/windows-x64
-      workDir: ${taskOutputDir}/work
-      resourcesDir: ${taskOutputDir}/resources
-
   mpvInteropMacosArm64:
     action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeMpvInterop
       konanTarget: macos_arm64
@@ -80,15 +36,6 @@ tasks:
         - ${tasks.mpvInteropIosArm64.action.defFile}
         - ${tasks.mpvInteropIosSimulatorArm64.action.defFile}
 
-  desktopJni:
-    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.checkDesktopJni
-      platforms: [ macos-arm64, linux-x64, linux-arm64, windows-x64 ]
-      resourcesDirs:
-        - ${tasks.jniMacosArm64.action.resourcesDir}
-        - ${tasks.jniLinuxX64.action.resourcesDir}
-        - ${tasks.jniLinuxArm64.action.resourcesDir}
-        - ${tasks.jniWindowsX64.action.resourcesDir}
-
   crossToolchains:
     action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeCrossToolchains
       platforms: [ linux-x64, linux-arm64 ]
@@ -105,7 +52,6 @@ tasks:
       vendored: ${module.rootDir}/native/include
       checkout: ${project.rootDir}/buildscripts/deps/mpv/include/mpv
 
-# The JNI libraries go into the JVM jar under libmpv-kmp-native/<platform>/.
 generated:
   # The cinterop binding of mpv's client API and render API, one def per Apple target.
   cinteropDefinitions:
@@ -115,15 +61,6 @@ generated:
       fragment: "@iosArm64"
     - defFile: ${tasks.mpvInteropIosSimulatorArm64.action.defFile}
       fragment: "@iosSimulatorArm64"
-  resources:
-    - directory: ${tasks.jniMacosArm64.action.resourcesDir}
-      fragment: "@jvm"
-    - directory: ${tasks.jniLinuxX64.action.resourcesDir}
-      fragment: "@jvm"
-    - directory: ${tasks.jniLinuxArm64.action.resourcesDir}
-      fragment: "@jvm"
-    - directory: ${tasks.jniWindowsX64.action.resourcesDir}
-      fragment: "@jvm"
 
 checks:
   # The vendored mpv headers match buildscripts/deps/mpv when that checkout exists.
@@ -131,9 +68,6 @@ checks:
     performedBy: headers
 
 commands:
-  # The release gate: every platform has a library linked from a static tree.
-  - name: checkDesktopJni
-    performedBy: desktopJni
   # The Kotlin/Native compilers and sysroots of the Linux trees, as env files for buildscripts/.
   - name: crossToolchains
     performedBy: crossToolchains

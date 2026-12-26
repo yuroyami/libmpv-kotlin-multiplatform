@@ -43,8 +43,12 @@ test-dependencies:
   - $libs.kotlinx.coroutines.test
 
 # The scene test renders a composition with Skia. A module file has no host condition, so every desktop
-# runtime is listed, and Skiko loads the one of the host.
+# runtime is listed, and Skiko loads the one of the host. The mpv libraries work the same way.
 test-dependencies@jvm:
+  - //libmpv-kmp-macos-arm64-natives
+  - //libmpv-kmp-linux-x64-natives
+  - //libmpv-kmp-linux-arm64-natives
+  - //libmpv-kmp-windows-x64-natives
   - $libs.skiko.awt.runtime.macos.arm64
   - $libs.skiko.awt.runtime.linux.x64
   - $libs.skiko.awt.runtime.linux.arm64

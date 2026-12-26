@@ -22,6 +22,14 @@ class JniLibraryTest {
     }
 
     @Test
+    fun aMissingLibraryNamesItsArtifact() {
+        for (platform in listOf("macos-arm64", "linux-x64", "linux-arm64", "windows-x64")) {
+            assertTrue("io.github.yuroyami:libmpv-kmp-$platform-natives" in JniLibrary.missingLibraryMessage(platform))
+        }
+        assertTrue("-natives" !in JniLibrary.missingLibraryMessage("macos-x64"))
+    }
+
+    @Test
     fun aMissingPlatformNamesItselfAndTheOverrides() {
         val message = JniLibrary.missingLibraryMessage("macos-x64")
         assertTrue("macos-x64" in message)

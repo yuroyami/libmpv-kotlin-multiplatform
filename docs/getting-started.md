@@ -101,9 +101,18 @@ The JNI library is `mpv_kmp_jni`. On the JVM, the library tries three places, in
 
 1. The file that the system property `libmpv-kmp.jni.path` names, for example `-Dlibmpv-kmp.jni.path=/opt/app/libmpv_kmp_jni.so`.
 2. `System.loadLibrary("mpv_kmp_jni")`, which searches `java.library.path`. Use this when a packager ships its own copy.
-3. The copy in the `libmpv-kmp-native` jar, under `libmpv-kmp-native/<platform>/`. The library extracts it to a temporary folder first.
+3. The copy of a natives artifact on the class path, under `libmpv-kmp-native/<platform>/`. The library extracts it to a temporary folder first.
 
-The jar has a folder for `macos-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. On any other machine, an Intel Mac for example, the error names the platform and both overrides.
+`libmpv-kmp` does not bring a natives artifact by itself, so your app does not carry the libraries of systems it never runs on. Add the ones you need, in the version of `libmpv-kmp`:
+
+| System | Artifact | Size of the jar |
+|---|---|---|
+| macOS on Apple silicon | `io.github.yuroyami:libmpv-kmp-macos-arm64-natives` | 13 MB |
+| Linux x64 | `io.github.yuroyami:libmpv-kmp-linux-x64-natives` | 16 MB |
+| Linux arm64 | `io.github.yuroyami:libmpv-kmp-linux-arm64-natives` | 13 MB |
+| Windows x64 | `io.github.yuroyami:libmpv-kmp-windows-x64-natives` | 15 MB |
+
+Without one, the first use of mpv fails with an error that names the artifact for the system. On a system without an artifact, an Intel Mac for example, the error names the platform and both overrides.
 
 On Linux, the library needs `libatomic.so.1`, `libz.so.1` and `libstdc++.so.6` from the system; a minimal Debian or Ubuntu install may need the `libatomic1` package. Audio goes through ALSA, with the system's ALSA configuration, so PulseAudio and PipeWire play through their ALSA plugins. On Windows, the library needs only system DLLs, and the Universal C Runtime that Windows 10 and newer include.
 

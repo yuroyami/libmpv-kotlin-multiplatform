@@ -32,6 +32,8 @@ There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Ma
 | Compose Multiplatform on any platform | `libmpv-kmp-canvas` |
 | Sound only, or your own renderer | `libmpv-kmp` |
 
+A desktop JVM app also adds the natives artifact of each system it runs on: [Where the JVM finds the native library](getting-started.md#where-the-jvm-finds-the-native-library).
+
 [Choosing a surface](choosing-a-surface.md) compares the ways to show video. [Getting started](getting-started.md) has the first steps.
 
 ## Licence of the native libraries

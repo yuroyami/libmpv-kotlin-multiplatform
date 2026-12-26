@@ -92,7 +92,7 @@ The platforms are `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `linux-x64`
 
 ### The tasks
 
-- `jniMacosArm64`, `jniLinuxX64`, `jniLinuxArm64` and `jniWindowsX64` link the JNI library of one platform. The output goes into the JVM jar under `libmpv-kmp-native/<platform>/`, beside a `manifest.txt`. The macOS link uses `xcrun clang++`, the Linux links the clang of Kotlin/Native, and the Windows link the llvm-mingw that built its tree.
+- `link` runs in each desktop natives module, such as `libmpv-kmp-linux-x64-natives`, and links the JNI library of its platform. The output goes into the jar of that module under `libmpv-kmp-native/<platform>/`, beside a `manifest.txt`. The macOS link uses `xcrun clang++`, the Linux links the clang of Kotlin/Native, and the Windows link the llvm-mingw that built its tree.
 - `mpvInteropMacosArm64`, `mpvInteropIosArm64` and `mpvInteropIosSimulatorArm64` write the cinterop definition of one Apple target.
 - A platform without a tree still builds. Its JNI library is missing, and its klib has the headers only, so an app that uses that klib does not link.
 

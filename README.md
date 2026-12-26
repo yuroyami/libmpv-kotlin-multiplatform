@@ -23,7 +23,7 @@ The native libraries are built in public CI from pinned upstream versions. Each 
 | Platform | What carries mpv | Licence | State |
 |---|---|---|---|
 | Android 5.0 and newer | `libmpv-kmp-android-natives`: ten libraries per ABI | GPL-3.0-or-later | Ready |
-| Desktop JVM on macOS arm64, Linux x64, Linux arm64 and Windows x64 | `mpv_kmp_jni` inside the `libmpv-kmp-native` jar, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
+| Desktop JVM on macOS arm64, Linux x64, Linux arm64 and Windows x64 | `libmpv-kmp-<system>-natives`: `mpv_kmp_jni`, one file with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | macOS arm64, iOS simulator arm64 | the `libmpv-kmp-native` klibs, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | iOS arm64 | the same klibs | LGPL-3.0-or-later | Built. A device test needs signing, which CI does not have. |
 
@@ -167,7 +167,7 @@ Nothing else. Every core checks https certificates against the certificate autho
 ## Limits
 
 - The Android native libraries are GPL, so an Android app that ships them falls under GPL-3.0-or-later as a whole. The desktop and Apple libraries are LGPL-3.0-or-later and linked statically, so an app that ships them must let its users relink it. [Licensing](docs/licensing.md) explains both.
-- The native libraries are about 59 MB. Each ABI adds 31 to 41 MB to an APK before compression, so ship an app bundle: each phone then downloads only its own ABI.
+- The Android native libraries are about 59 MB. Each ABI adds 31 to 41 MB to an APK before compression, so ship an app bundle: each phone then downloads only its own ABI.
 - `libc++_shared.so` comes inside. If another dependency ships one too, the build stops with a merge error. That error protects you, because libmpv crashes at load with an older libc++. If you must choose one, `packaging { jniLibs { pickFirsts += "**/libc++_shared.so" } }` does it, and the copy that wins must come from NDK r29 or newer.
 - Rotation restarts playback, unless the activity declares `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` or the core lives somewhere that outlives the activity.
 - The deprecated `MPVLib` allows one core per process. `Mpv` has no such limit.

@@ -89,6 +89,7 @@ jobs:
           command -v gpg > /dev/null || brew install gnupg
           scripts/stage-verification-maven.sh libmpv-kmp-native libmpv-kmp-android-natives libmpv-kmp \
             libmpv-kmp-view libmpv-kmp-compose libmpv-kmp-canvas libmpv-kmp-canvas-android-natives
+          scripts/check-jvm-jar.sh "$(find build/verification-maven -name 'libmpv-kmp-native-jvm-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar')"
       - uses: actions/upload-artifact@v7
         with:
           name: verification-maven

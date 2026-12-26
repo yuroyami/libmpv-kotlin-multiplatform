@@ -1,0 +1,18 @@
+product: jvm/amper-plugin
+
+description: Links the desktop JNI library of one platform from its static mpv tree, and checks it.
+
+pluginInfo:
+  settingsClass: io.github.yuroyami.libmpv.buildplugins.desktopnatives.DesktopNativesSettings
+
+dependencies:
+  - //build-plugins/build-support
+
+settings:
+  kotlin:
+    version: 2.5.0
+  jvm:
+    jdk:
+      version: 25
+    # The bytecode target it had on JDK 21.
+    release: 21

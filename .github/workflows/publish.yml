@@ -60,7 +60,8 @@ env:
   # Every module that publishes. The natives jars publish beside the modules that depend on them.
   PUBLISHED_MODULES: >-
     libmpv-kmp-native libmpv-kmp-android-natives libmpv-kmp libmpv-kmp-view libmpv-kmp-compose
-    libmpv-kmp-canvas libmpv-kmp-canvas-android-natives
+    libmpv-kmp-canvas libmpv-kmp-canvas-android-natives libmpv-kmp-macos-arm64-natives
+    libmpv-kmp-linux-x64-natives libmpv-kmp-linux-arm64-natives libmpv-kmp-windows-x64-natives
 
 jobs:
   check-version:
@@ -203,6 +204,7 @@ jobs:
             echo "::error::these files have no signature: $unsigned" >&2
             exit 1
           fi
+          scripts/check-jvm-jar.sh "$repo/libmpv-kmp-native-jvm/$VERSION/libmpv-kmp-native-jvm-$VERSION.jar"
           # shellcheck disable=SC2086
           scripts/check-release-size.sh "$repo" "$VERSION" $PUBLISHED_MODULES
 

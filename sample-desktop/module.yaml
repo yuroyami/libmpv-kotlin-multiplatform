@@ -8,3 +8,8 @@ apply:
 
 dependencies:
   - //libmpv-kmp
+  # An app of your own needs only the natives of the systems it runs on.
+  - //libmpv-kmp-macos-arm64-natives
+  - //libmpv-kmp-linux-x64-natives
+  - //libmpv-kmp-linux-arm64-natives
+  - //libmpv-kmp-windows-x64-natives

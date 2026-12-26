@@ -8,7 +8,8 @@ import java.nio.file.StandardCopyOption
  * Finds and loads `mpv_kmp_jni` on a desktop JVM. Three sources, in this order:
  * 1. The path in the system property [PATH_PROPERTY].
  * 2. `System.loadLibrary`, which reads `java.library.path`. A packager that ships its own copy uses this.
- * 3. The copy in this jar under `libmpv-kmp-native/<platform>/`, extracted to a temporary directory.
+ * 3. The copy under `libmpv-kmp-native/<platform>/` on the class path, extracted to a temporary directory. It
+ *    comes from the artifact `libmpv-kmp-<platform>-natives`.
  */
 internal object JniLibrary {
     const val PATH_PROPERTY: String = "libmpv-kmp.jni.path"
@@ -71,8 +72,17 @@ internal object JniLibrary {
         else -> "lib$LIBRARY_NAME.so"
     }
 
-    fun missingLibraryMessage(platform: String): String =
-        "libmpv-kotlin-multiplatform has no native library for $platform in this jar. " +
-            "Put ${libraryFileName(platform)} on java.library.path, " +
+    /** The platforms that have a natives artifact. */
+    private val publishedPlatforms = setOf("macos-arm64", "linux-x64", "linux-arm64", "windows-x64")
+
+    fun missingLibraryMessage(platform: String): String {
+        val first = if (platform in publishedPlatforms) {
+            "Add io.github.yuroyami:libmpv-kmp-$platform-natives in the version of libmpv-kmp, put"
+        } else {
+            "libmpv-kotlin-multiplatform has no artifact for this platform. Put"
+        }
+        return "There is no native library of mpv for $platform on the class path. " +
+            "$first ${libraryFileName(platform)} on java.library.path, " +
             "or pass its full path with -D$PATH_PROPERTY=<path>."
+    }
 }

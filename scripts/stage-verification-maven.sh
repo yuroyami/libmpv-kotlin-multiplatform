@@ -32,7 +32,9 @@ while todo:
         continue
     seen.add(module)
     text = (root / module / "module.yaml").read_text()
-    todo += re.findall(r"^\s*-\s*//(libmpv-kmp[a-z0-9-]*)", text, re.M)
+    # The desktop natives are test dependencies, which no published module needs.
+    todo += [m for m in re.findall(r"^\s*-\s*//(libmpv-kmp[a-z0-9-]*)", text, re.M)
+             if not re.search(r"-(macos|linux|windows)-[a-z0-9]+-natives$", m)]
 print(" ".join(sorted(seen)))
 PY
 )

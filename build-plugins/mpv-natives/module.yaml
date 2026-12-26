@@ -1,6 +1,6 @@
 product: jvm/amper-plugin
 
-description: Links the desktop JNI library of libmpv-kmp-native from a static mpv tree, and checks it.
+description: Writes the cinterop definitions of libmpv-kmp-native from the static mpv trees, and checks the trees and the vendored headers.
 
 pluginInfo:
   settingsClass: io.github.yuroyami.libmpv.buildplugins.mpvnatives.MpvNativesSettings

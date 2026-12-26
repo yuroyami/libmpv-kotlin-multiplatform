@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** The JNI library in this jar loads and starts a core. Run it under a German locale too: mpv needs C numbers. */
+/** The JNI library of the natives artifact loads and starts a core. Run it under a German locale too: mpv needs C numbers. */
 @OptIn(MpvNativeApi::class)
 class DesktopLibraryTest {
     @Test

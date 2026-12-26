@@ -1,0 +1,18 @@
+# The JNI library of libmpv-kmp-native for Windows x64, with mpv linked in, in a plain jar. A desktop app adds the
+# natives artifact of each system it runs on. libmpv-kmp-native names it when the library is missing.
+product: jvm/lib
+
+apply:
+  - //libmpv-kmp.module-template.yaml
+  - //library.module-template.yaml
+
+settings:
+  publishing:
+    pom:
+      name: libmpv-kmp-windows-x64-natives
+      description: "The native library of libmpv-kmp-native for the JVM on Windows x64: mpv, FFmpeg and their dependencies in one file. Add it beside libmpv-kmp in a desktop app. Use the same version as libmpv-kmp. The native library is LGPL."
+
+plugins:
+  desktop-natives:
+    enabled: true
+    platform: windows-x64

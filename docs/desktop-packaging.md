@@ -10,28 +10,27 @@ The first use of mpv loads the library. It looks in three places, in this order:
 
 1. The full path in the system property `libmpv-kmp.jni.path`.
 2. The folders of `java.library.path`.
-3. The copy inside `libmpv-kmp-native-jvm.jar`, which it extracts to a temporary folder.
+3. The copy inside a natives jar on the class path, such as `libmpv-kmp-macos-arm64-natives.jar`. It extracts the copy to a temporary folder.
 
 During development the third way needs no setup. For a packaged app, use the second way and take the library out of the jar:
 
 - The app starts faster, because it does not extract about 30 MB at each start.
-- The library of the other systems does not ship with your app.
 - On macOS, the library is signed with the rest of the app.
 
-| System | Folder in the jar | File |
-|---|---|---|
-| macOS, Apple silicon | `libmpv-kmp-native/macos-arm64` | `libmpv_kmp_jni.dylib` |
-| Linux, x64 | `libmpv-kmp-native/linux-x64` | `libmpv_kmp_jni.so` |
-| Linux, arm64 | `libmpv-kmp-native/linux-arm64` | `libmpv_kmp_jni.so` |
-| Windows, x64 | `libmpv-kmp-native/windows-x64` | `mpv_kmp_jni.dll` |
+| System | Jar | Folder in the jar | File |
+|---|---|---|---|
+| macOS, Apple silicon | `libmpv-kmp-macos-arm64-natives` | `libmpv-kmp-native/macos-arm64` | `libmpv_kmp_jni.dylib` |
+| Linux, x64 | `libmpv-kmp-linux-x64-natives` | `libmpv-kmp-native/linux-x64` | `libmpv_kmp_jni.so` |
+| Linux, arm64 | `libmpv-kmp-linux-arm64-natives` | `libmpv-kmp-native/linux-arm64` | `libmpv_kmp_jni.so` |
+| Windows, x64 | `libmpv-kmp-windows-x64-natives` | `libmpv-kmp-native/windows-x64` | `mpv_kmp_jni.dll` |
 
 ## jpackage
 
-Put all jars of your app in one folder, here `input`. Then move the library of your system out of the jar. This example is for macOS:
+Put all jars of your app in one folder, here `input`. Then replace the natives jar of your system with the library inside it. This example is for macOS:
 
 ```bash
-unzip -j input/libmpv-kmp-native-jvm.jar 'libmpv-kmp-native/macos-arm64/libmpv_kmp_jni.dylib' -d input
-zip -d input/libmpv-kmp-native-jvm.jar 'libmpv-kmp-native/*'
+unzip -j input/libmpv-kmp-macos-arm64-natives-*.jar 'libmpv-kmp-native/macos-arm64/libmpv_kmp_jni.dylib' -d input
+rm input/libmpv-kmp-macos-arm64-natives-*.jar
 ```
 
 Build the package. `$APPDIR` is a word that the app launcher replaces with its own folder, so keep the single quotes:
@@ -69,7 +68,7 @@ compose.desktop {
 }
 ```
 
-`$APPDIR` exists only in a packaged app. With `./gradlew run`, the loader does not find the folder and uses the copy in the jar.
+`$APPDIR` exists only in a packaged app. With `./gradlew run`, the loader does not find the folder and uses the natives jar, so keep that dependency.
 
 ## Signing on macOS
 

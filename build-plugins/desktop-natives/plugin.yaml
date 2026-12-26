@@ -1,0 +1,29 @@
+# Tasks of the desktop natives modules, one module per platform. The link reads the static mpv tree in
+# buildscripts/prefix/<platform> and never builds it.
+
+tasks:
+  link:
+    action: !io.github.yuroyami.libmpv.buildplugins.desktopnatives.linkDesktopJni
+      platform: ${pluginSettings.platform}
+      homebrewPrefix: ${pluginSettings.homebrewPrefix}
+      kotlinVersion: ${pluginSettings.kotlinVersion}
+      jniSources: ${project.rootDir}/libmpv-kmp-native/native/jni
+      mpvHeaders: ${project.rootDir}/libmpv-kmp-native/native/include
+      prefixTree: ${project.rootDir}/buildscripts/prefix/${pluginSettings.platform}
+      workDir: ${taskOutputDir}/work
+      resourcesDir: ${taskOutputDir}/resources
+
+  check:
+    action: !io.github.yuroyami.libmpv.buildplugins.desktopnatives.checkDesktopJni
+      platform: ${pluginSettings.platform}
+      resourcesDir: ${tasks.link.action.resourcesDir}
+
+# The JNI library goes into the jar under libmpv-kmp-native/<platform>/, where JniLibrary looks.
+generated:
+  resources:
+    - directory: ${tasks.link.action.resourcesDir}
+
+commands:
+  # The release gate: the library exists and is linked from a static tree. Runs for every platform.
+  - name: checkDesktopJni
+    performedBy: check
