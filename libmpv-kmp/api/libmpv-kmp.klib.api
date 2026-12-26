@@ -2033,12 +2033,14 @@ final class io.github.yuroyami.libmpv/MpvRenderContext : kotlin/AutoCloseable { 
 
     final fun close() // io.github.yuroyami.libmpv/MpvRenderContext.close|close(){}[0]
     final fun render(io.github.yuroyami.kitecanvas.pixels/PixelBuffer): io.github.yuroyami.libmpv/MpvResult<io.github.yuroyami.kitecanvas.pixels/PixelBuffer> // io.github.yuroyami.libmpv/MpvRenderContext.render|render(io.github.yuroyami.kitecanvas.pixels.PixelBuffer){}[0]
+    final fun renderToFramebuffer(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Boolean = ...): io.github.yuroyami.libmpv/MpvResult<kotlin/Unit> // io.github.yuroyami.libmpv/MpvRenderContext.renderToFramebuffer|renderToFramebuffer(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Boolean){}[0]
     final fun reportSwap() // io.github.yuroyami.libmpv/MpvRenderContext.reportSwap|reportSwap(){}[0]
     final fun skipFrame(): io.github.yuroyami.libmpv/MpvResult<kotlin/Unit> // io.github.yuroyami.libmpv/MpvRenderContext.skipFrame|skipFrame(){}[0]
     final fun waitForFrame(kotlin/Int): kotlin/Boolean // io.github.yuroyami.libmpv/MpvRenderContext.waitForFrame|waitForFrame(kotlin.Int){}[0]
     final fun wakeUp() // io.github.yuroyami.libmpv/MpvRenderContext.wakeUp|wakeUp(){}[0]
 
     final object Companion { // io.github.yuroyami.libmpv/MpvRenderContext.Companion|null[0]
+        final fun createOpenGl(io.github.yuroyami.libmpv/Mpv): io.github.yuroyami.libmpv/MpvRenderContext // io.github.yuroyami.libmpv/MpvRenderContext.Companion.createOpenGl|createOpenGl(io.github.yuroyami.libmpv.Mpv){}[0]
         final fun createSoftware(io.github.yuroyami.libmpv/Mpv): io.github.yuroyami.libmpv/MpvRenderContext // io.github.yuroyami.libmpv/MpvRenderContext.Companion.createSoftware|createSoftware(io.github.yuroyami.libmpv.Mpv){}[0]
     }
 }

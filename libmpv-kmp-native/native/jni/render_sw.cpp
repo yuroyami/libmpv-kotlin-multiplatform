@@ -9,12 +9,26 @@
 
 static mpv_kmp_sw_render *R(jlong r) { return reinterpret_cast<mpv_kmp_sw_render *>((uintptr_t) r); }
 
-FN(jlong, renderCreate)(JNIEnv *, jobject, jlong handle) {
-    int error = 0;
-    mpv_kmp_sw_render *r = mpv_kmp_sw_create(reinterpret_cast<mpv_handle *>(handle), &error);
+static jlong context_or_error(mpv_kmp_sw_render *r, int error) {
     // mpv's error codes are small negative ints. Android arm64 tags the top byte of heap addresses, so an address
     // can be negative as a jlong too, but never inside the int range; Kotlin tells them apart by that range.
     return r ? (jlong) (uintptr_t) r : (jlong) error;
+}
+
+FN(jlong, renderCreate)(JNIEnv *, jobject, jlong handle) {
+    int error = 0;
+    mpv_kmp_sw_render *r = mpv_kmp_sw_create(reinterpret_cast<mpv_handle *>(handle), &error);
+    return context_or_error(r, error);
+}
+
+FN(jlong, renderCreateGl)(JNIEnv *, jobject, jlong handle) {
+    int error = 0;
+    mpv_kmp_sw_render *r = mpv_kmp_gl_create(reinterpret_cast<mpv_handle *>(handle), &error);
+    return context_or_error(r, error);
+}
+
+FN(jint, renderFramebuffer)(JNIEnv *, jobject, jlong r, jint framebuffer, jint width, jint height, jboolean flip) {
+    return mpv_kmp_gl_render(R(r), framebuffer, width, height, flip ? 1 : 0);
 }
 
 FN(void, renderFree)(JNIEnv *, jobject, jlong r) { mpv_kmp_sw_free(R(r)); }

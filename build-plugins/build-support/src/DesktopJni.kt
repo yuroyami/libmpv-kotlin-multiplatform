@@ -133,7 +133,7 @@ fun desktopJniProblems(platforms: List<String>, resourcesDirs: List<File>): List
 }
 
 /** The headers of mpv that `native/include/mpv/` holds: the client API, the stream callbacks and the render API. */
-val VENDORED_MPV_HEADERS: List<String> = listOf("client.h", "stream_cb.h", "render.h")
+val VENDORED_MPV_HEADERS: List<String> = listOf("client.h", "stream_cb.h", "render.h", "render_gl.h")
 
 /** The vendored headers that differ from the mpv checkout in [checkout], or that it lacks. Empty when they match. */
 fun mpvHeaderDifferences(vendored: File, checkout: File): List<String> = VENDORED_MPV_HEADERS.filter { name ->

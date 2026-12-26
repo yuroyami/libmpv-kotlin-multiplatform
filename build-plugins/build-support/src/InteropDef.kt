@@ -22,8 +22,8 @@ const val INTEROP_SOURCE_MARKER: String = "# libmpv-kmp-source:"
  */
 fun renderInteropDef(headersDir: File, source: InteropSource, renderHelper: String): String = buildString {
     appendLine("package = io.github.yuroyami.libmpv.cinterop")
-    appendLine("headers = mpv/client.h mpv/render.h mpv/stream_cb.h")
-    appendLine("headerFilter = mpv/client.h mpv/render.h mpv/stream_cb.h")
+    appendLine("headers = mpv/client.h mpv/render.h mpv/render_gl.h mpv/stream_cb.h")
+    appendLine("headerFilter = mpv/client.h mpv/render.h mpv/render_gl.h mpv/stream_cb.h")
     appendLine("compilerOpts = -I${headersDir.absolutePath}")
     // Plain constants, so a format or an event id is an Int-like value, as on the JNI side.
     appendLine("nonStrictEnums = mpv_error mpv_format mpv_event_id mpv_log_level mpv_end_file_reason")

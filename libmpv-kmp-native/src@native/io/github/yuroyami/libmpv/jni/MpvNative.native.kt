@@ -42,6 +42,8 @@ import io.github.yuroyami.libmpv.cinterop.mpv_terminate_destroy
 import io.github.yuroyami.libmpv.cinterop.mpv_unobserve_property
 import io.github.yuroyami.libmpv.cinterop.mpv_wait_event
 import io.github.yuroyami.libmpv.cinterop.mpv_wakeup
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_gl_create
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_gl_render
 import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_create
 import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_free
 import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_render
@@ -204,6 +206,14 @@ public actual object MpvNative {
         val error = alloc<IntVar>()
         mpv_kmp_sw_create(h(handle), error.ptr)?.toLong() ?: error.value.toLong()
     }
+
+    public actual fun renderCreateGl(handle: Long): Long = memScoped {
+        val error = alloc<IntVar>()
+        mpv_kmp_gl_create(h(handle), error.ptr)?.toLong() ?: error.value.toLong()
+    }
+
+    public actual fun renderFramebuffer(render: Long, framebuffer: Int, width: Int, height: Int, flip: Boolean): Int =
+        mpv_kmp_gl_render(sw(render), framebuffer, width, height, if (flip) 1 else 0)
 
     public actual fun renderFree(render: Long): Unit = mpv_kmp_sw_free(sw(render))
     public actual fun renderWait(render: Long, timeoutMs: Int): Long = mpv_kmp_sw_wait(sw(render), timeoutMs).toLong()

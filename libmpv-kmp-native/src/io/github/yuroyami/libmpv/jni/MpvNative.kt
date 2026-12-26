@@ -99,10 +99,22 @@ public expect object MpvNative {
     /** mpv's name for an `mpv_event_id`. */
     public fun eventName(eventId: Int): String
 
-    // The software render context of `render.h`. Every function but [renderWake] runs on one thread at a time.
+    // The render context of `render.h`. Every function but [renderWake] runs on one thread at a time.
 
     /** Creates a software render context on the core of [handle]. Returns the context, or a negative `mpv_error` code in the `Int` range. A context address can be negative too (Android tags the top byte), but never in that range. */
     public fun renderCreate(handle: Long): Long
+
+    /**
+     * Creates a render context on the core of [handle] for the OpenGL context that is current on this thread. The answer
+     * is as in [renderCreate]. With no current context it is `MPV_ERROR_UNSUPPORTED`.
+     */
+    public fun renderCreateGl(handle: Long): Long
+
+    /**
+     * Draws the current frame into [framebuffer] of the OpenGL context of [render], which must be current. [flip] is true
+     * when the origin of the framebuffer is its lower left corner. Returns the `mpv_error` code.
+     */
+    public fun renderFramebuffer(render: Long, framebuffer: Int, width: Int, height: Int, flip: Boolean): Int
 
     /** Frees [render]. No call on it may run at the same time or come after. */
     public fun renderFree(render: Long)

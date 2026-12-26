@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `MpvRenderContext.createOpenGl` and `renderToFramebuffer` are new: mpv draws into a framebuffer of an OpenGL context of the app. The builds for macOS, iOS, Linux and Windows now contain mpv's OpenGL renderer. (#152, #168)
 - The Windows build decodes with Direct3D 11 through `hwdec=d3d11va-copy`. (#154)
 - The Android artifact no longer ships `libavdevice.so`, which held no devices. It has nine libraries per ABI. An app that names the libraries, for example in a packaging exclusion, drops that name. (#15)
 - The native libraries of the desktop JVM have one artifact per system: `libmpv-kmp-macos-arm64-natives`, `libmpv-kmp-linux-x64-natives`, `libmpv-kmp-linux-arm64-natives` and `libmpv-kmp-windows-x64-natives`. A desktop app adds the ones it needs. Without one, the error at the first use names the artifact. (#164)

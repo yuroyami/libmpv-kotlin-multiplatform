@@ -54,6 +54,8 @@ public actual object MpvNative {
     public actual external fun eventName(eventId: Int): String
 
     public actual external fun renderCreate(handle: Long): Long
+    public actual external fun renderCreateGl(handle: Long): Long
+    public actual external fun renderFramebuffer(render: Long, framebuffer: Int, width: Int, height: Int, flip: Boolean): Int
     public actual external fun renderFree(render: Long)
     public actual external fun renderWait(render: Long, timeoutMs: Int): Long
     public actual external fun renderWake(render: Long)

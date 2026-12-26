@@ -9,16 +9,19 @@ import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.DisposableHandle
 
 /**
- * mpv's render API on one core: mpv draws each video frame into pixels that the caller owns.
+ * mpv's render API on one core: mpv draws each video frame into a target that the caller owns.
  *
- * This is mpv's software renderer, which every build of the library has. It needs no window and no GPU.
- * It is slow: colour conversion, scaling and subtitles run on one CPU thread. Use it for a first picture,
- * a fallback, a thumbnail or a test.
+ * There are two kinds. Create one after [Mpv.initialize]:
+ * - [createSoftware] draws into pixels in memory with [render]. Every build has it, and it needs no window and no GPU.
+ *   It is slow: colour conversion, scaling and subtitles run on one CPU thread. Use it for a first picture, a fallback,
+ *   a thumbnail or a test.
+ * - [createOpenGl] draws into a framebuffer of an OpenGL context of the app with [renderToFramebuffer]. The GPU does the
+ *   work.
  *
- * Create it with [createSoftware] after [Mpv.initialize]. It sets `vo` to `libmpv`, and [close] sets `vo`
- * back to `null` before it frees the context. Free it before the core, or let [Mpv.close] close it first.
+ * Both set `vo` to `libmpv`, and [close] sets `vo` back to `null` before it frees the context. Free it before the core,
+ * or let [Mpv.close] close it first.
  *
- * A typical render loop runs on one thread of its own:
+ * A typical software render loop runs on one thread of its own:
  * ```kotlin
  * val context = MpvRenderContext.createSoftware(mpv)
  * val frame = PixelBuffer.ofBytes(ByteArray(w * h * 4), w, h, PixelLayout.BgraBytes, AlphaKind.Opaque)
@@ -32,7 +35,8 @@ import kotlinx.coroutines.DisposableHandle
  * ```
  *
  * [waitForFrame], [render], [skipFrame] and [reportSwap] run on one thread at a time. [wakeUp] and [close]
- * run on any thread. A call after [close] throws [IllegalStateException], except [waitForFrame].
+ * run on any thread. With OpenGL, [waitForFrame] can run on a second thread while the GL thread draws, and [close]
+ * belongs on the GL thread. A call after [close] throws [IllegalStateException], except [waitForFrame].
  */
 @OptIn(MpvNativeApi::class, InternalLibmpvKmpApi::class)
 public class MpvRenderContext private constructor(private val mpv: Mpv, private val render: Long) : AutoCloseable {
@@ -108,6 +112,22 @@ public class MpvRenderContext private constructor(private val mpv: Mpv, private 
         return MpvResult.Ok(frame)
     }
 
+    /**
+     * Draws the current frame into the framebuffer object [framebuffer] of the OpenGL context that was current in
+     * [createOpenGl]. The same context must be current now. [framebuffer] 0 is the default framebuffer of the context.
+     *
+     * mpv scales the video to [width] by [height] pixels, which is the size of the framebuffer, and adds black bars when
+     * the aspect ratio differs. Leave [originAtBottom] true for a framebuffer that you show as OpenGL does, with its first
+     * row at the bottom. False writes the first row of the video first. The call waits for the display time of the frame.
+     * mpv changes the GL state, which `render_gl.h` describes, so set the state that your own drawing needs after it.
+     *
+     * A software context, another current context or no current context gives [MpvError.UNSUPPORTED].
+     */
+    public fun renderToFramebuffer(framebuffer: Int, width: Int, height: Int, originAtBottom: Boolean = true): MpvResult<Unit> {
+        if (width <= 0 || height <= 0) return MpvResult.Fail(MpvError.INVALID_PARAMETER, "a framebuffer of ${width}x$height")
+        return gate.call { unitResult(MpvNative.renderFramebuffer(render, framebuffer, width, height, originAtBottom)) }
+    }
+
     /** Takes the new frame without drawing it, for a frame that has nowhere to go. */
     public fun skipFrame(): MpvResult<Unit> = gate.call { unitResult(MpvNative.renderSkip(render)) }
 
@@ -119,6 +139,9 @@ public class MpvRenderContext private constructor(private val mpv: Mpv, private 
     /**
      * Sets `vo` to `null`, then frees the context. It waits for a call that runs on another thread, and wakes a
      * [waitForFrame] first. Freeing the context while `vo` is `libmpv` would make mpv drop the video track.
+     *
+     * Close an OpenGL context on its GL thread, with the GL context current, so mpv frees its GL objects. Anywhere else
+     * the close is safe, and those objects stay until the GL context goes.
      */
     override fun close() {
         if (!closing.compareAndSet(expect = false, update = true)) return
@@ -139,10 +162,24 @@ public class MpvRenderContext private constructor(private val mpv: Mpv, private 
          * video here. Throws [IllegalStateException] when [mpv] is not initialised or is closed, and
          * [MpvException] when mpv refuses the context, for example while another one exists on the core.
          */
-        public fun createSoftware(mpv: Mpv): MpvRenderContext {
+        public fun createSoftware(mpv: Mpv): MpvRenderContext = create(mpv) { MpvNative.renderCreate(it) }
+
+        /**
+         * Creates an OpenGL render context on [mpv] and sets `vo` to `libmpv`. Call it on the thread where the GL context
+         * of the app is current. mpv finds the GL functions of the system by itself: OpenGL on macOS, Linux and Windows,
+         * and OpenGL ES on iOS and Android.
+         *
+         * mpv needs OpenGL 2.1 or OpenGL ES 2.0 or newer. On macOS, use a core profile of 3.2 or newer.
+         *
+         * Throws as [createSoftware] does. [MpvError.UNSUPPORTED] means that no GL context is current, or that mpv
+         * cannot use it.
+         */
+        public fun createOpenGl(mpv: Mpv): MpvRenderContext = create(mpv) { MpvNative.renderCreateGl(it) }
+
+        private fun create(mpv: Mpv, open: (Long) -> Long): MpvRenderContext {
             check(mpv.isInitialized) { "initialize() this Mpv before it renders" }
             val context = mpv.withNativeHandle { core ->
-                val render = MpvNative.renderCreate(core)
+                val render = open(core)
                 // A tagged Android address is negative too, but far below the Int range of mpv's error codes (#194).
                 if (render in Int.MIN_VALUE.toLong()..-1L) {
                     throw MpvException(MpvError.of(render.toInt()), "mpv_render_context_create")

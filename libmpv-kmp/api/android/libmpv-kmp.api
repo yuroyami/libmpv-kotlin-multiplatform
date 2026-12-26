@@ -1934,6 +1934,8 @@ public final class io/github/yuroyami/libmpv/MpvRenderContext : java/lang/AutoCl
 	public fun close ()V
 	public final fun isClosed ()Z
 	public final fun render (Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;)Lio/github/yuroyami/libmpv/MpvResult;
+	public final fun renderToFramebuffer (IIIZ)Lio/github/yuroyami/libmpv/MpvResult;
+	public static synthetic fun renderToFramebuffer$default (Lio/github/yuroyami/libmpv/MpvRenderContext;IIIZILjava/lang/Object;)Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun reportSwap ()V
 	public final fun skipFrame ()Lio/github/yuroyami/libmpv/MpvResult;
 	public final fun waitForFrame (I)Z
@@ -1941,6 +1943,7 @@ public final class io/github/yuroyami/libmpv/MpvRenderContext : java/lang/AutoCl
 }
 
 public final class io/github/yuroyami/libmpv/MpvRenderContext$Companion {
+	public final fun createOpenGl (Lio/github/yuroyami/libmpv/Mpv;)Lio/github/yuroyami/libmpv/MpvRenderContext;
 	public final fun createSoftware (Lio/github/yuroyami/libmpv/Mpv;)Lio/github/yuroyami/libmpv/MpvRenderContext;
 }
 

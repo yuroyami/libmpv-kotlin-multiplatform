@@ -139,6 +139,8 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - The trees build mpv's OpenGL renderer with `plain-gl`, which has no window code. macOS has no `videotoolbox-gl`: it needs
   `gl-cocoa`, whose Swift sources use `MetalLayer`, which mpv compiles only with Vulkan (mpv 0.42.0). So macOS uses
   `videotoolbox-copy`.
+- `MpvRenderContext.createOpenGl` leaves mpv's advanced control off. With it on, mpv waits for the render thread, and a
+  core call on that thread deadlocks.
 - `ao_coreaudio` needs the `cfstr_*` helpers of `osdep/utils-mac.c`, which mpv compiles only with cocoa, and cocoa
   needs Swift. `mpv.sh` compiles that one file into the macOS `libmpv.a`.
 - The Windows tree has Direct3D decoding with no Direct3D output, a combination mpv does not build by itself (mpv 0.42.0).

@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MpvHeadersTest {
-    private val names = listOf("client.h", "stream_cb.h", "render.h")
+    private val names = listOf("client.h", "stream_cb.h", "render.h", "render_gl.h")
 
     @Test
     fun theRenderHeaderIsComparedWithTheCheckout() {
