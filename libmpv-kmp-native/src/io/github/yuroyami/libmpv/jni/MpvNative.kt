@@ -1,5 +1,7 @@
 package io.github.yuroyami.libmpv.jni
 
+import io.github.yuroyami.libmpv.stream.MpvStreamProvider
+
 /**
  * The libmpv client API, one function per call, every handle a `Long`.
  *
@@ -89,6 +91,10 @@ public expect object MpvNative {
     public fun renderFrameInts(render: Long, width: Int, height: Int, format: String, pixels: IntArray, offset: Int, stride: Int): Int
 
     /** Takes the current frame without drawing it. Returns the `mpv_error` code. */
+    /** Registers [provider] for `protocol://` URIs on this core. The provider is held for the life of the core. */
+    public fun streamCbAddRo(handle: Long, protocol: String, provider: MpvStreamProvider): Int
+
+    /** mpv's text for an `mpv_error` code. */
     public fun renderSkip(render: Long): Int
 
     /** Tells mpv that the last rendered frame is on screen now. */

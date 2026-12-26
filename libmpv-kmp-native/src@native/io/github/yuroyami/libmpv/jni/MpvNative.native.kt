@@ -50,6 +50,7 @@ import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_report_swap
 import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_skip
 import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_wait
 import io.github.yuroyami.libmpv.cinterop.mpv_kmp_sw_wake
+import io.github.yuroyami.libmpv.stream.MpvStreamProvider
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.CPointerVar
@@ -89,16 +90,27 @@ public actual object MpvNative {
     public actual fun create(): Long {
         // mpv_create returns no handle under any other numeric locale, and the app can change it at any time.
         setlocale(LC_NUMERIC, "C")
-        return mpv_create().toLong()
+        return mpv_create().toLong().also { if (it != 0L) streamOwnerCreated(it) }
     }
 
-    public actual fun createClient(handle: Long, name: String?): Long = mpv_create_client(h(handle), name).toLong()
-    public actual fun createWeakClient(handle: Long, name: String?): Long = mpv_create_weak_client(h(handle), name).toLong()
+    public actual fun createClient(handle: Long, name: String?): Long = clientOf(handle, mpv_create_client(h(handle), name).toLong())
+    public actual fun createWeakClient(handle: Long, name: String?): Long = clientOf(handle, mpv_create_weak_client(h(handle), name).toLong())
+    private fun clientOf(parent: Long, client: Long): Long = client.also { if (it != 0L) streamClientCreated(parent, it) }
     public actual fun clientName(handle: Long): String = mpv_client_name(h(handle))?.toKString().orEmpty()
     public actual fun clientId(handle: Long): Long = mpv_client_id(h(handle))
     public actual fun initialize(handle: Long): Int = mpv_initialize(h(handle))
-    public actual fun destroy(handle: Long): Unit = mpv_destroy(h(handle))
-    public actual fun terminateDestroy(handle: Long): Unit = mpv_terminate_destroy(h(handle))
+    public actual fun destroy(handle: Long) {
+        // Before mpv frees the handle: a new one can get the same address at once.
+        streamHandleDestroyed(handle)
+        mpv_destroy(h(handle))
+    }
+
+    public actual fun terminateDestroy(handle: Long) {
+        val streams = streamOwnerTerminating(handle)
+        mpv_terminate_destroy(h(handle))
+        streams?.free()
+    }
+
     public actual fun loadConfigFile(handle: Long, path: String): Int = mpv_load_config_file(h(handle), path)
     public actual fun timeUs(handle: Long): Long = mpv_get_time_us(h(handle))
 
@@ -184,6 +196,7 @@ public actual object MpvNative {
         mpv_hook_add(h(handle), replyId.toULong(), name, priority)
 
     public actual fun hookContinue(handle: Long, hookId: Long): Int = mpv_hook_continue(h(handle), hookId.toULong())
+    public actual fun streamCbAddRo(handle: Long, protocol: String, provider: MpvStreamProvider): Int = registerStreamProvider(handle, protocol, provider)
     public actual fun errorString(code: Int): String = mpv_error_string(code)?.toKString().orEmpty()
     public actual fun eventName(eventId: Int): String = mpv_event_name(eventId.toUInt())?.toKString().orEmpty()
 

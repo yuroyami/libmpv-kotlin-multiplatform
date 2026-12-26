@@ -15,8 +15,8 @@ class InteropDefTest {
 
     private fun common(def: String) {
         assertTrue("package = io.github.yuroyami.libmpv.cinterop" in def)
-        assertTrue("headers = mpv/client.h mpv/render.h" in def.lines())
-        assertTrue("headerFilter = mpv/client.h mpv/render.h" in def.lines())
+        assertTrue("headers = mpv/client.h mpv/render.h mpv/stream_cb.h" in def.lines())
+        assertTrue("headerFilter = mpv/client.h mpv/render.h mpv/stream_cb.h" in def.lines())
         assertTrue("compilerOpts = -I/repo/libmpv-kmp-native/native/include" in def)
     }
 

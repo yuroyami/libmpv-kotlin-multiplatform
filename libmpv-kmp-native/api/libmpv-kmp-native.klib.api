@@ -10,6 +10,29 @@ open annotation class io.github.yuroyami.libmpv.jni/MpvNativeApi : kotlin/Annota
     constructor <init>() // io.github.yuroyami.libmpv.jni/MpvNativeApi.<init>|<init>(){}[0]
 }
 
+abstract interface io.github.yuroyami.libmpv.stream/MpvStream { // io.github.yuroyami.libmpv.stream/MpvStream|null[0]
+    abstract val isSeekable // io.github.yuroyami.libmpv.stream/MpvStream.isSeekable|{}isSeekable[0]
+        abstract fun <get-isSeekable>(): kotlin/Boolean // io.github.yuroyami.libmpv.stream/MpvStream.isSeekable.<get-isSeekable>|<get-isSeekable>(){}[0]
+
+    abstract fun close() // io.github.yuroyami.libmpv.stream/MpvStream.close|close(){}[0]
+    abstract fun read(io.github.yuroyami.libmpv.stream/MpvStreamBuffer): kotlin/Int // io.github.yuroyami.libmpv.stream/MpvStream.read|read(io.github.yuroyami.libmpv.stream.MpvStreamBuffer){}[0]
+    abstract fun seek(kotlin/Long): kotlin/Long // io.github.yuroyami.libmpv.stream/MpvStream.seek|seek(kotlin.Long){}[0]
+    abstract fun size(): kotlin/Long // io.github.yuroyami.libmpv.stream/MpvStream.size|size(){}[0]
+    open fun cancel() // io.github.yuroyami.libmpv.stream/MpvStream.cancel|cancel(){}[0]
+}
+
+abstract interface io.github.yuroyami.libmpv.stream/MpvStreamProvider { // io.github.yuroyami.libmpv.stream/MpvStreamProvider|null[0]
+    abstract fun open(kotlin/String): io.github.yuroyami.libmpv.stream/MpvStream? // io.github.yuroyami.libmpv.stream/MpvStreamProvider.open|open(kotlin.String){}[0]
+}
+
+abstract class io.github.yuroyami.libmpv.stream/MpvStreamBuffer { // io.github.yuroyami.libmpv.stream/MpvStreamBuffer|null[0]
+    final val address // io.github.yuroyami.libmpv.stream/MpvStreamBuffer.address|{}address[0]
+        final fun <get-address>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/ByteVarOf<kotlin/Byte>> // io.github.yuroyami.libmpv.stream/MpvStreamBuffer.address.<get-address>|<get-address>(){}[0]
+
+    final fun remaining(): kotlin/Int // io.github.yuroyami.libmpv.stream/MpvStreamBuffer.remaining|remaining(){}[0]
+    open fun put(kotlin/ByteArray, kotlin/Int, kotlin/Int): io.github.yuroyami.libmpv.stream/MpvStreamBuffer // io.github.yuroyami.libmpv.stream/MpvStreamBuffer.put|put(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+}
+
 final object io.github.yuroyami.libmpv.jni/MpvNative { // io.github.yuroyami.libmpv.jni/MpvNative|null[0]
     final fun abortAsyncCommand(kotlin/Long, kotlin/Long) // io.github.yuroyami.libmpv.jni/MpvNative.abortAsyncCommand|abortAsyncCommand(kotlin.Long;kotlin.Long){}[0]
     final fun clientApiVersion(): kotlin/Long // io.github.yuroyami.libmpv.jni/MpvNative.clientApiVersion|clientApiVersion(){}[0]
@@ -51,6 +74,7 @@ final object io.github.yuroyami.libmpv.jni/MpvNative { // io.github.yuroyami.lib
     final fun setPropertyAsync(kotlin/Long, kotlin/Long, kotlin/String, kotlin/ByteArray): kotlin/Int // io.github.yuroyami.libmpv.jni/MpvNative.setPropertyAsync|setPropertyAsync(kotlin.Long;kotlin.Long;kotlin.String;kotlin.ByteArray){}[0]
     final fun setPropertyNode(kotlin/Long, kotlin/String, kotlin/ByteArray): kotlin/Int // io.github.yuroyami.libmpv.jni/MpvNative.setPropertyNode|setPropertyNode(kotlin.Long;kotlin.String;kotlin.ByteArray){}[0]
     final fun setPropertyString(kotlin/Long, kotlin/String, kotlin/String): kotlin/Int // io.github.yuroyami.libmpv.jni/MpvNative.setPropertyString|setPropertyString(kotlin.Long;kotlin.String;kotlin.String){}[0]
+    final fun streamCbAddRo(kotlin/Long, kotlin/String, io.github.yuroyami.libmpv.stream/MpvStreamProvider): kotlin/Int // io.github.yuroyami.libmpv.jni/MpvNative.streamCbAddRo|streamCbAddRo(kotlin.Long;kotlin.String;io.github.yuroyami.libmpv.stream.MpvStreamProvider){}[0]
     final fun terminateDestroy(kotlin/Long) // io.github.yuroyami.libmpv.jni/MpvNative.terminateDestroy|terminateDestroy(kotlin.Long){}[0]
     final fun timeUs(kotlin/Long): kotlin/Long // io.github.yuroyami.libmpv.jni/MpvNative.timeUs|timeUs(kotlin.Long){}[0]
     final fun unobserveProperty(kotlin/Long, kotlin/Long): kotlin/Int // io.github.yuroyami.libmpv.jni/MpvNative.unobserveProperty|unobserveProperty(kotlin.Long;kotlin.Long){}[0]

@@ -62,6 +62,5 @@ public actual object MpvNative {
     public actual external fun renderSkip(render: Long): Int
     public actual external fun renderReportSwap(render: Long)
 
-    /** Registers [provider] for `protocol://` URIs on this core. The provider is held for the life of the core. */
-    public external fun streamCbAddRo(handle: Long, protocol: String, provider: MpvStreamProvider): Int
+    public actual external fun streamCbAddRo(handle: Long, protocol: String, provider: MpvStreamProvider): Int
 }
