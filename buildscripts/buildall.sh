@@ -11,6 +11,7 @@ depsonly=0
 target=
 arch=arm64
 platform=
+licence=lgpl
 
 getdeps () {
 	varname="dep_${1//-/_}[*]"
@@ -49,10 +50,13 @@ loadarch () {
 		echo "Invalid architecture" >&2
 		exit 1
 	fi
-	export prefix_dir="$PWD/prefix/$prefix_name"
-	export dir_suffix=$ndk_suffix
+	# The LGPL build is the default. The GPL build has its own folders, so the two never mix.
+	local variant=
+	[ "$licence" == "gpl" ] && variant=-gpl
+	export prefix_dir="$PWD/prefix/$prefix_name$variant"
+	export dir_suffix=$ndk_suffix$variant
 	export host_triple=$ndk_triple
-	export target_os=android link_mode=shared licence=gpl
+	export target_os=android link_mode=shared licence
 	export CC=$cc_triple-clang
 	export CXX=$cc_triple-clang++
 	# 16 KB page alignment on every shared library, as Google's page-size guidance asks.
@@ -143,6 +147,7 @@ usage () {
 		"--deps-only    Build everything mpv needs, then stop (CI caches this)" \
 		"--clean        Clean build dirs before compiling" \
 		"--arch <arch>  Build for specified architecture (default: $arch; supported: armv7l, arm64, x86, x86_64)" \
+		"--gpl          Build the GPL variant of the Android libraries. The default is LGPL" \
 		"--platform <p> Build a static LGPL mpv tree instead (macos-arm64, ios-arm64, ios-simulator-arm64, ios-simulator-x64, tvos-arm64, tvos-simulator-arm64, linux-x64, linux-arm64, windows-x64). The default target is then mpv"
 	exit 0
 }
@@ -161,6 +166,9 @@ while [ $# -gt 0 ]; do
 		--arch)
 		shift
 		arch=$1
+		;;
+		--gpl)
+		licence=gpl
 		;;
 		--platform)
 		shift
@@ -181,6 +189,10 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -n "$platform" ]; then
+	if [ "$licence" == "gpl" ]; then
+		echo "--gpl is for the Android libraries. A platform tree is always LGPL." >&2
+		exit 1
+	fi
 	loadplatform $platform
 	setup_platform_prefix
 	target=${target:-mpv}

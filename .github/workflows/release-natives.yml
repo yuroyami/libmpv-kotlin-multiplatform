@@ -1,4 +1,4 @@
-# Builds the four ABIs and the six static mpv trees and attaches them, with their checksums and the
+# Builds the four ABIs in both licence variants and the nine static mpv trees and attaches them, with their checksums and the
 # source offer, to the GitHub release for the tag. Started by hand. publish.yml then assembles the
 # natives jars from the ABI zips and links the desktop and Apple artifacts from the trees, so what is
 # on Maven Central is what anyone can inspect on the release page.
@@ -50,6 +50,12 @@ jobs:
   natives:
     needs: check-tag
     uses: ./.github/workflows/build-natives.yml
+    with:
+      builds: >-
+        [{"arch":"arm64","abi":"arm64-v8a"},{"arch":"armv7l","abi":"armeabi-v7a"},{"arch":"x86_64","abi":"x86_64"},
+        {"arch":"x86","abi":"x86"},{"arch":"arm64","abi":"arm64-v8a","variant":"gpl"},
+        {"arch":"armv7l","abi":"armeabi-v7a","variant":"gpl"},{"arch":"x86_64","abi":"x86_64","variant":"gpl"},
+        {"arch":"x86","abi":"x86","variant":"gpl"}]
 
   trees:
     needs: check-tag
@@ -180,7 +186,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           overwrite_files: false
           name: libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}
-          body: "Native libraries for libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}. The natives jars on Maven Central are assembled from exactly the libmpv-kmp-natives zips. Each libmpv-kmp-symbols zip holds the unstripped copies of the same libraries, with the same build ids, for crash symbolication. Each libmpv-kmp-tree tarball is the static LGPL mpv tree that the desktop and Apple artifacts link. The libmpv-macos, libmpv-linux and libmpv-windows tarballs hold mpv as one shared library for apps in C. Libmpv.xcframework.zip holds it for Xcode. LibmpvKmp.xcframework.zip holds the typed Kotlin API and mpv for Swift. SOURCES.txt and the source tarballs are the source offer for the binaries."
+          body: "Native libraries for libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}. The natives jars on Maven Central are assembled from exactly the libmpv-kmp-natives zips. The zips with gpl in their name are the GPL variant. Each libmpv-kmp-symbols zip holds the unstripped copies of the same libraries, with the same build ids, for crash symbolication. Each libmpv-kmp-tree tarball is the static LGPL mpv tree that the desktop and Apple artifacts link. The libmpv-macos, libmpv-linux and libmpv-windows tarballs hold mpv as one shared library for apps in C. Libmpv.xcframework.zip holds it for Xcode. LibmpvKmp.xcframework.zip holds the typed Kotlin API and mpv for Swift. SOURCES.txt and the source tarballs are the source offer for the binaries."
           fail_on_unmatched_files: true
           files: |
             dist/*.zip

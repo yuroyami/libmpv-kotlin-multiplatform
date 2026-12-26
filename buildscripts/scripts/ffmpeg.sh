@@ -47,9 +47,11 @@ if [ "$target_os" == "android" ]; then
 		--extra-ldflags="-L$prefix_dir/lib -Wl,--build-id=sha1"
 
 		--enable-{jni,mediacodec,mbedtls,libdav1d,libxml2} --disable-vulkan
-		--disable-static --enable-shared --enable-{gpl,version3}
+		# mbedtls is in FFmpeg's version3 list, so the LGPL build is LGPL-3.0-or-later.
+		--disable-static --enable-shared --enable-version3
 		"${lean[@]}"
 	)
+	[ "$licence" == "gpl" ] && args+=(--enable-gpl)
 else
 	case "$target_os" in
 		macos|ios*|tvos*) ffmpeg_os=darwin ;;

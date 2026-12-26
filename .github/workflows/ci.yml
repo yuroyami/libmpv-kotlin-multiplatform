@@ -114,13 +114,19 @@ jobs:
         with:
           name: natives-x86_64
           path: dist
-      - run: LIBMPV_KMP_NATIVES_BASE="file://$PWD/dist" .github/scripts/fetch-natives.sh local x86_64
+      - uses: actions/download-artifact@v8
+        with:
+          name: natives-gpl-x86_64
+          path: dist
+      - run: |
+          LIBMPV_KMP_NATIVES_BASE="file://$PWD/dist" .github/scripts/fetch-natives.sh local x86_64
+          LIBMPV_KMP_NATIVES_BASE="file://$PWD/dist" .github/scripts/fetch-natives.sh local gpl x86_64
       - name: Stage the artifacts for the device tests
         env:
           LIBMPV_KMP_ABIS: x86_64
         run: |
           command -v gpg > /dev/null || brew install gnupg
-          scripts/stage-verification-maven.sh libmpv-kmp-native libmpv-kmp-android-natives libmpv-kmp \
+          scripts/stage-verification-maven.sh libmpv-kmp-native libmpv-kmp-android-natives libmpv-kmp-android-natives-gpl libmpv-kmp \
             libmpv-kmp-view libmpv-kmp-compose libmpv-kmp-canvas libmpv-kmp-canvas-android-natives
           scripts/check-jvm-jar.sh "$(find build/verification-maven -name 'libmpv-kmp-native-jvm-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar')"
       - uses: actions/upload-artifact@v7
@@ -259,12 +265,20 @@ jobs:
       - name: Put the libraries in place through the same path a release uses
         run: LIBMPV_KMP_NATIVES_BASE="file://$PWD/dist" .github/scripts/fetch-natives.sh local
 
-      # Every check on the four ABIs: the files, the 16 KB alignment, the JNI symbol, the libc++.
+      # Every check on the four ABIs: the files, the 16 KB alignment, the JNI symbol, the libc++, the licence.
       - name: Check the native libraries
         run: |
           # `do` is a command of the kotlin script here, not the shell keyword.
           # shellcheck disable=SC1010
-          ./kotlin do checkAndroidNatives
+          ./kotlin do checkAndroidNatives -m libmpv-kmp-android-natives -m libmpv-kmp-canvas-android-natives
+      - name: Check the GPL variant and what it adds
+        env:
+          LIBMPV_KMP_ABIS: x86_64
+        run: |
+          LIBMPV_KMP_NATIVES_BASE="file://$PWD/dist" .github/scripts/fetch-natives.sh local gpl x86_64
+          # shellcheck disable=SC1010
+          ./kotlin do checkAndroidNatives -m libmpv-kmp-android-natives-gpl
+          scripts/gpl-only-parts.sh --check x86_64
 
       - name: Build the natives jars
         run: ./kotlin build -m libmpv-kmp-android-natives -m libmpv-kmp-canvas-android-natives
@@ -276,7 +290,7 @@ jobs:
           mkdir -p build/ci-artifacts
           check_jar() {
             local name="$1" libs="$2" rules="$3" jar
-            jar="$(find build -name "$name*.jar" ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -1)"
+            jar="$(find build -name "$name*.jar" ! -name '*-gpl*' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -1)"
             [ -n "$jar" ] || { echo "::error::the build made no $name jar"; exit 1; }
             count="$(unzip -l "$jar" | grep -cE ' lib/[^/]+/[^/]+\.so$' || true)"
             if [ "$count" -ne "$libs" ]; then
@@ -316,7 +330,7 @@ jobs:
           retention-days: 7
 
   emulator:
-    name: device tests on API ${{ matrix.api }}
+    name: device tests on API ${{ matrix.api }}${{ matrix.gpl && ' with the GPL libraries' || '' }}
     needs: desktop
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -330,6 +344,10 @@ jobs:
         include:
           - api: 35
             tasks: ""
+          # The GPL variant is another build of mpv and FFmpeg, so the core tests run on it once.
+          - api: 35
+            gpl: true
+            tasks: "-PlibmpvKmpGpl=true :native:connectedAndroidDeviceTest :core:connectedAndroidDeviceTest"
           - api: 28
             tasks: ""
           - api: 21
@@ -375,7 +393,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: device-test-report-api-${{ matrix.api }}
+          name: device-test-report-api-${{ matrix.api }}${{ matrix.gpl && '-gpl' || '' }}
           path: |
             verification/device-tests/*/build/reports/androidTests
             verification/device-tests/*/build/outputs/androidTest-results

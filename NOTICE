@@ -34,18 +34,23 @@ License:
   THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-The native libraries inside the published AAR
+The native libraries inside the published artifacts
 --------------------------------------------------------------------------------
 
-The AAR redistributes compiled copies of the projects below, built from
+The artifacts redistribute compiled copies of the projects below, built from
 unmodified release sources at the tags named in buildscripts/include/depinfo.sh.
-They are NOT covered by libmpv-kotlin-multiplatform's Apache-2.0 licence. Because mpv is GPL and
-FFmpeg is configured with --enable-gpl --enable-version3, the AAR as a whole can
-only be redistributed under the GNU General Public License, version 3 or later.
-An application that ships it is bound by that licence.
+They are NOT covered by libmpv-kotlin-multiplatform's Apache-2.0 licence. mpv is
+built with -Dgpl=false and FFmpeg with --enable-version3 and without --enable-gpl,
+so the combination is under the GNU Lesser General Public License, version 3 or later.
 
-  mpv           GPL-2.0-or-later      https://mpv.io
-  FFmpeg        GPL-3.0-or-later      https://ffmpeg.org  (as configured; LGPL by default)
+One artifact differs: libmpv-kmp-android-natives-gpl. There, mpv is built with
+-Dgpl=true (GPL-2.0-or-later) and FFmpeg with --enable-gpl --enable-version3
+(GPL-3.0-or-later). That artifact can only be redistributed under the GNU General
+Public License, version 3 or later. An application that ships it is bound by that
+licence.
+
+  mpv           LGPL-2.1-or-later     https://mpv.io
+  FFmpeg        LGPL-3.0-or-later     https://ffmpeg.org  (as configured)
   libass        ISC                   https://github.com/libass/libass
   libplacebo    LGPL-2.1-or-later     https://code.videolan.org/videolan/libplacebo
   dav1d         BSD-2-Clause          https://code.videolan.org/videolan/dav1d
@@ -70,5 +75,5 @@ Mozilla's list of trusted certificate authorities
 libmpv-kmp/src@mozillaCa/io/github/yuroyami/libmpv/MozillaCaBundle.kt holds the
 certificates of curl's cacert.pem (https://curl.se/docs/caextract.html), which
 curl extracts from Mozilla's NSS. The list is licensed under the Mozilla Public
-License, version 2.0 (https://www.mozilla.org/MPL/2.0/). The macOS and iOS klibs
-carry it.
+License, version 2.0 (https://www.mozilla.org/MPL/2.0/). The macOS, iOS, tvOS and
+Windows klibs carry it.

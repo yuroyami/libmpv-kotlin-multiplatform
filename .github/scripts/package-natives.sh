@@ -6,18 +6,27 @@
 # It also packages dist/libmpv-kmp-symbols-<abi>.zip: the unstripped copies of the same libraries,
 # for a crash reporter or ndk-stack. Each one must carry the build id of its packaged copy.
 #
+# COMPONENTS.txt in the first zip lists the parts of FFmpeg and mpv that the build turned on.
+# With --gpl it packages the GPL variant, as libmpv-kmp-natives-gpl-<abi>.zip and libmpv-kmp-symbols-gpl-<abi>.zip.
+# That variant has no libmpv_kmp_render.so, because the one of the LGPL build fits it.
+#
 #   .github/scripts/package-natives.sh arm64-v8a
+#   .github/scripts/package-natives.sh --gpl arm64-v8a
 set -euo pipefail
+
+variant=""
+licence="LGPL-3.0-or-later"
+if [ "${1:-}" = --gpl ]; then variant="-gpl"; licence="GPL-3.0-or-later"; shift; fi
 
 abi="${1:?abi, e.g. arm64-v8a}"
 cd "$(dirname "$0")/../.."
 . buildscripts/include/depinfo.sh
 
-src="libmpv-kmp-native/native-libs/$abi"
+src="libmpv-kmp-native/native-libs$variant/$abi"
 # The canvas module's own library travels in the same zip, under the same ABI directory.
 render="libmpv-kmp-canvas/native-libs/$abi"
 [ -d "$src" ] || { echo "::error::$src does not exist; run buildscripts/buildall.sh first" >&2; exit 1; }
-[ -f "$render/libmpv_kmp_render.so" ] || { echo "::error::$render/libmpv_kmp_render.so is missing" >&2; exit 1; }
+[ -n "$variant" ] || [ -f "$render/libmpv_kmp_render.so" ] || { echo "::error::$render/libmpv_kmp_render.so is missing" >&2; exit 1; }
 for lib in libavcodec libavfilter libavformat libavutil libswresample libswscale libmpv libmpv_kmp_jni libc++_shared; do
   [ -f "$src/$lib.so" ] || { echo "::error::$src/$lib.so is missing" >&2; exit 1; }
 done
@@ -26,7 +35,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/$abi" dist
 cp "$src"/*.so "$work/$abi/"
-cp "$render"/libmpv_kmp_render.so "$work/$abi/"
+[ -n "$variant" ] || cp "$render"/libmpv_kmp_render.so "$work/$abi/"
 
 # settings.publishing.version, as buildscripts/package-tree.sh reads it for the trees.
 version="$(sed -n 's/^    version:[[:space:]]*//p' library.module-template.yaml | tr -d '[:space:]')"
@@ -35,6 +44,7 @@ version="$(sed -n 's/^    version:[[:space:]]*//p' library.module-template.yaml 
 {
   echo "libmpv-kmp=$version"
   echo "abi=$abi"
+  echo "licence=$licence"
   echo "ndk=$v_ndk"
   echo "api=21"
   for dep in mpv ffmpeg libass libplacebo dav1d mbedtls harfbuzz freetype2 fribidi unibreak lua libxml2 fontconfig; do
@@ -44,16 +54,29 @@ version="$(sed -n 's/^    version:[[:space:]]*//p' library.module-template.yaml 
   done
 } > "$work/BUILD-INFO.txt"
 
+# docs/gpl-only-parts.txt comes from this file: scripts/gpl-only-parts.sh.
+case "$abi" in
+  arm64-v8a) suffix=-arm64 ;;
+  armeabi-v7a) suffix= ;;
+  x86_64) suffix=-x64 ;;
+  x86) suffix=-x86 ;;
+esac
+{
+  sed -n 's/^#define CONFIG_\([A-Z0-9_]*\) 1$/ffmpeg \1/p' "buildscripts/deps/ffmpeg/_build$suffix$variant/config_components.h"
+  sed -n 's/^#define HAVE_\([A-Z0-9_]*\) 1$/mpv \1/p' "buildscripts/deps/mpv/_build$suffix$variant/config.h"
+} | tr '[:upper:]' '[:lower:]' | LC_ALL=C sort > "$work/COMPONENTS.txt"
+grep -q '^ffmpeg ' "$work/COMPONENTS.txt" && grep -q '^mpv ' "$work/COMPONENTS.txt" || { echo "::error::no component list from the build folders" >&2; exit 1; }
+
 find "$work" -exec touch -t 200001010000 {} +
-out="$PWD/dist/libmpv-kmp-natives-$abi.zip"
+out="$PWD/dist/libmpv-kmp-natives$variant-$abi.zip"
 rm -f "$out"
-( cd "$work" && { echo BUILD-INFO.txt; find "$abi" -type f | sort; } | zip -X -q "$out" -@ )
-( cd dist && shasum -a 256 "libmpv-kmp-natives-$abi.zip" > "libmpv-kmp-natives-$abi.zip.sha256" )
-ls -l dist/libmpv-kmp-natives-$abi.zip*
+( cd "$work" && { echo BUILD-INFO.txt; echo COMPONENTS.txt; find "$abi" -type f | sort; } | zip -X -q "$out" -@ )
+( cd dist && shasum -a 256 "libmpv-kmp-natives$variant-$abi.zip" > "libmpv-kmp-natives$variant-$abi.zip.sha256" )
+ls -l dist/libmpv-kmp-natives$variant-$abi.zip*
 
 # The unstripped copies: ndk-build keeps one of every library it installs, the prebuilt ones too,
 # under its object directory, before it strips what goes into native-libs.
-objects="build/ndk-obj/core/local/$abi"
+objects="build/ndk-obj$variant/core/local/$abi"
 render_objects="build/ndk-obj/render/local/$abi"
 readelf_bin="$(command -v readelf || command -v llvm-readelf || true)"
 [ -n "$readelf_bin" ] || { echo "::error::no readelf to read build ids with" >&2; exit 1; }
@@ -76,8 +99,8 @@ done
 cp "$work/BUILD-INFO.txt" "$symbols/"
 
 find "$symbols" -exec touch -t 200001010000 {} +
-symbols_out="$PWD/dist/libmpv-kmp-symbols-$abi.zip"
+symbols_out="$PWD/dist/libmpv-kmp-symbols$variant-$abi.zip"
 rm -f "$symbols_out"
 ( cd "$symbols" && { echo BUILD-INFO.txt; find "$abi" -type f | sort; } | zip -X -q "$symbols_out" -@ )
-( cd dist && shasum -a 256 "libmpv-kmp-symbols-$abi.zip" > "libmpv-kmp-symbols-$abi.zip.sha256" )
-ls -l dist/libmpv-kmp-symbols-$abi.zip*
+( cd dist && shasum -a 256 "libmpv-kmp-symbols$variant-$abi.zip" > "libmpv-kmp-symbols$variant-$abi.zip.sha256" )
+ls -l dist/libmpv-kmp-symbols$variant-$abi.zip*

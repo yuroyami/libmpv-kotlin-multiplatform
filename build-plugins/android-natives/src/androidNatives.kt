@@ -32,11 +32,12 @@ fun checkAndroidNatives(
     jniLib: String?,
     @Input(inferTaskDependency = false) jniSources: List<Path>,
     libcxxMarker: String?,
+    licence: String?,
 ) {
     val abis = AndroidNativeChecks.requiredAbis(System.getenv("LIBMPV_KMP_ABIS"))
     val jniSymbols = jniSources.flatMap { JniNames.declared(it.readText()) }
     check(jniSources.isEmpty() || jniSymbols.isNotEmpty()) { "$jniSources declare no external fun" }
-    val problems = AndroidNativeChecks.findProblems(nativeLibsDir.toFile(), abis, files, minApi, jniLib, jniSymbols, libcxxMarker)
+    val problems = AndroidNativeChecks.findProblems(nativeLibsDir.toFile(), abis, files, minApi, jniLib, jniSymbols, libcxxMarker, licence)
     check(problems.isEmpty()) { AndroidNativeChecks.failureMessage(problems) }
     log("${files.size} native files per ABI and ${jniSymbols.size} JNI functions complete in $nativeLibsDir for ${abis.joinToString()}")
 }

@@ -15,5 +15,5 @@ implementation("io.github.yuroyami:libmpv-kmp:0.4.0")
 - [mpv for C and Swift](c-and-swift.md): the same mpv build for apps that are not in Kotlin.
 - [Building the natives](building-natives.md): the scripts, the pins, the cache, and how CI runs them.
 - [Releasing](releasing.md): how a version reaches Maven Central.
-- [Licensing](licensing.md): what is Apache-2.0, what is GPL, what is LGPL, and what that means for an app.
+- [Licensing](licensing.md): what is Apache-2.0, what is LGPL, the GPL variant for Android, and what that means for an app.
 - [API reference](https://yuroyami.github.io/libmpv-kotlin-multiplatform/api/): every public declaration.

@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Downloads the native library zips of a libmpv-kotlin-multiplatform GitHub release into libmpv-kmp-native/native-libs/,
-# verifying each against its .sha256. Default: all four ABIs. The word trees fetches the six static mpv trees
-# instead, into buildscripts/prefix/<platform>/; `./kotlin do checkTrees` then checks them.
+# verifying each against its .sha256. Default: all four ABIs. The word trees fetches the nine static mpv trees
+# instead, into buildscripts/prefix/<platform>/; `./kotlin do checkTrees` then checks them. The word gpl, before any ABI,
+# fetches the GPL variant into libmpv-kmp-native/native-libs-gpl/.
 #
 #   .github/scripts/fetch-natives.sh v0.1.0
 #   .github/scripts/fetch-natives.sh v0.1.0 x86_64
 #   .github/scripts/fetch-natives.sh v0.1.0 trees
+#   .github/scripts/fetch-natives.sh v0.4.0 gpl
 #
 # LIBMPV_KMP_NATIVES_BASE overrides where the files come from; a file:// URL works, which is how
 # CI feeds its own artifacts through the same path as a release.
@@ -15,6 +17,8 @@ set -euo pipefail
 
 tag="${1:?release tag, e.g. v0.1.0}"
 shift
+variant=""
+if [ "${1:-}" = gpl ]; then variant="-gpl"; shift; fi
 abis=("$@")
 [ ${#abis[@]} -eq 0 ] && abis=(arm64-v8a armeabi-v7a x86 x86_64)
 
@@ -45,13 +49,20 @@ if [ "${abis[*]}" = trees ]; then
 fi
 
 for abi in "${abis[@]}"; do
-  asset="libmpv-kmp-natives-$abi.zip"
+  asset="libmpv-kmp-natives$variant-$abi.zip"
   fetch "$asset"
   unpacked="$work/$abi.unpacked/$abi"
   mkdir -p "$work/$abi.unpacked"
   unzip -q "$work/$asset" -d "$work/$abi.unpacked"
   # Check the whole archive before anything is replaced, so a bad one leaves the installed libraries alone.
   [ -f "$unpacked/libmpv.so" ] || { echo "$asset has no $abi/libmpv.so" >&2; exit 1; }
+  if [ -n "$variant" ]; then
+    rm -rf "libmpv-kmp-native/native-libs$variant/$abi"
+    mkdir -p "libmpv-kmp-native/native-libs$variant"
+    mv "$unpacked" "libmpv-kmp-native/native-libs$variant/$abi"
+    echo "fetched the GPL variant for $abi"
+    continue
+  fi
   if [ ! -f "$unpacked/libmpv_kmp_render.so" ] && [ "${LIBMPV_KMP_CORE_ONLY:-}" != 1 ]; then
     echo "$asset has no $abi/libmpv_kmp_render.so. Set LIBMPV_KMP_CORE_ONLY=1 to install the core alone and remove the canvas library." >&2
     exit 1

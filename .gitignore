@@ -16,6 +16,7 @@ captures/
 buildscripts/deps/
 buildscripts/prefix/
 libmpv-kmp-native/native-libs/
+libmpv-kmp-native/native-libs-gpl/
 libmpv-kmp-canvas/native-libs/
 dist/
 

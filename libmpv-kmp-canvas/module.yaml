@@ -119,7 +119,7 @@ plugins:
     platformSourceDirs: [ src@jvmAndAndroid ]
     customStyleSheets: [ ../docs/api-theme/kite.css ]
     templatesDir: ../dokka-templates
-    footerMessage: Apache-2.0 wrapper, GPL and LGPL native libraries.
+    footerMessage: Apache-2.0 wrapper, LGPL native libraries.
     sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp-canvas/src
   abi-check:
     enabled: true

@@ -19,9 +19,10 @@ The scripts build the Android libraries, and the static mpv trees that the deskt
 cd buildscripts
 ./download-deps.sh                  # every upstream at its pinned tag, into deps/
 ./buildall.sh --arch arm64          # dependencies, mpv, then the JNI library, for one ABI
+./buildall.sh --arch arm64 --gpl    # the same for the GPL variant
 ```
 
-Architectures: `arm64`, `armv7l`, `x86`, `x86_64`. Each takes between ten minutes and an hour the first time, depending on the machine; a CI runner is at the slow end. The output lands in `libmpv-kmp-native/native-libs/<abi>/`, ten files per ABI. Then:
+Architectures: `arm64`, `armv7l`, `x86`, `x86_64`. Each takes between ten minutes and an hour the first time, depending on the machine; a CI runner is at the slow end. The output lands in `libmpv-kmp-native/native-libs/<abi>/`, or in `native-libs-gpl/<abi>/` with `--gpl`, ten files per ABI. Then:
 
 ```bash
 LIBMPV_KMP_ABIS=arm64-v8a ./kotlin do checkAndroidNatives

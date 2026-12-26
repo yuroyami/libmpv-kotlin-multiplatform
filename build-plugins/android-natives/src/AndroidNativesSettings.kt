@@ -25,4 +25,7 @@ interface AndroidNativesSettings {
 
     /** A text that libc++_shared.so must contain, or null for no such check. */
     val libcxxMarker: String?
+
+    /** `LGPL` or `GPL`: the licence that FFmpeg and mpv must be built under. Null for a module that holds neither. */
+    val licence: String? get() = null
 }

@@ -12,7 +12,7 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp-android-natives
-      description: "The Android libraries of libmpv-kmp-native: mpv, FFmpeg and the JNI library for arm64-v8a, armeabi-v7a, x86 and x86_64. It comes with libmpv-kmp-native; never add it yourself. The native libraries are GPL."
+      description: "The Android libraries of libmpv-kmp-native: mpv, FFmpeg and the JNI library for arm64-v8a, armeabi-v7a, x86 and x86_64. It comes with libmpv-kmp-native; never add it yourself. The native libraries are LGPL."
 
 plugins:
   android-natives:
@@ -36,3 +36,5 @@ plugins:
       - ../libmpv-kmp-native/src@android/io/github/yuroyami/libmpv/jni/MpvAndroidNative.kt
     # The libc++ of NDK r29 and newer has __from_chars_floating_point. An older one crashes libmpv at load.
     libcxxMarker: from_chars_floating
+    # The build option and the text that FFmpeg and mpv must carry.
+    licence: LGPL

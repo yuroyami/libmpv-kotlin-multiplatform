@@ -154,6 +154,33 @@ class AndroidNativeChecksTest {
         assertEquals(21, Elf.androidApiLevel(header))
     }
 
+    /** An LGPL jar must never carry a GPL build. "LGPL version 3" holds the text "GPL version 3", so both ways are tested. */
+    @Test
+    fun eachLibraryMustSayTheLicenceOfItsModule() {
+        fun tree(ffmpeg: String, mpv: String): File = root().also { root ->
+            completeAbi(root, "arm64-v8a", is64 = true, align = 16384)
+            for (lib in Core.files) {
+                val payload = when {
+                    lib == "libmpv.so" -> mpv
+                    lib.startsWith("libav") || lib.startsWith("libsw") -> ffmpeg
+                    else -> continue
+                }
+                File(root, "arm64-v8a/$lib").writeBytes(
+                    fakeElf(true, listOf(16384L, 16384L), payload, apiLevel = Core.MIN_API, machine = 183),
+                )
+            }
+        }
+        fun problems(root: File, licence: String) = AndroidNativeChecks.findProblems(
+            root, listOf("arm64-v8a"), Core.files, Core.MIN_API, AndroidNativeChecks.JNI_LIB, jniSymbols, Core.MARKER, licence,
+        )
+        val lgpl = tree("libavutil license: LGPL version 3 or later", "-Dlua=enabled -Dgpl=false")
+        val gpl = tree("libavutil license: GPL version 3 or later", "-Dlua=enabled -Dgpl=true")
+        assertEquals(emptyList(), problems(lgpl, "LGPL"))
+        assertEquals(emptyList(), problems(gpl, "GPL"))
+        assertEquals(7, problems(gpl, "LGPL").size)
+        assertEquals(7, problems(lgpl, "GPL").size)
+    }
+
     @Test
     fun aCompleteAlignedTreePasses() {
         val root = root()

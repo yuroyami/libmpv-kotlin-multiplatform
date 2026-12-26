@@ -64,6 +64,8 @@ Each line is something that bit someone. Delete a line when it stops being true.
   the stuck thread instead of eating the CI job's hour (#71).
 - `MpvOptions` defaults `keep-open` to Yes, which holds the last frame and never ends the file. A
   test that waits for the end has to ask for No.
+- `buildall.sh --gpl` builds the GPL variant into its own prefix and build folders. `checkAndroidNatives` reads the licence out of
+  FFmpeg and mpv, so one variant cannot ship as the other. `gpl-only-parts.txt` lists the difference, and CI compares it.
 - `libmpv_kmp_render.so` belongs to `libmpv-kmp-canvas` alone. `jni.sh` moves it there after
   ndk-build, and `fetch-natives.sh` does the same after unpacking a release, because the same
   file in two artifacts makes AGP refuse to merge an app that uses both. The canvas packs it into

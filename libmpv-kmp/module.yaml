@@ -49,7 +49,7 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp
-      description: "The typed Kotlin API for libmpv on Android, the desktop JVM, macOS, iOS, tvOS, Linux and Windows: Mpv, one class per mpv core. It brings libmpv-kmp-native, which holds mpv, FFmpeg, libass, dav1d and their dependencies, prebuilt for each platform. The Android native libraries are GPL, the others LGPL."
+      description: "The typed Kotlin API for libmpv on Android, the desktop JVM, macOS, iOS, tvOS, Linux and Windows: Mpv, one class per mpv core. It brings libmpv-kmp-native, which holds mpv, FFmpeg, libass, dav1d and their dependencies, prebuilt for each platform. The native libraries are LGPL."
 
 # -Xexport-kdoc keeps the KDoc in the native klibs.
 settings@native:
@@ -142,7 +142,7 @@ plugins:
     platformSourceDirs: [ src@jvmAndAndroid, src@android ]
     customStyleSheets: [ ../docs/api-theme/kite.css ]
     templatesDir: ../dokka-templates
-    footerMessage: Apache-2.0 wrapper, GPL and LGPL native libraries.
+    footerMessage: Apache-2.0 wrapper, LGPL native libraries.
     sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp/src
     # `./kotlin do dokkaSite` merges the pages of these modules into build/dokka/html.
     siteName: libmpv-kotlin-multiplatform

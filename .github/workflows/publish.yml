@@ -59,7 +59,7 @@ env:
   KOTLIN_CLI_NO_WELCOME_BANNER: "1"
   # Every module that publishes. The natives jars publish beside the modules that depend on them.
   PUBLISHED_MODULES: >-
-    libmpv-kmp-native libmpv-kmp-android-natives libmpv-kmp libmpv-kmp-view libmpv-kmp-compose
+    libmpv-kmp-native libmpv-kmp-android-natives libmpv-kmp-android-natives-gpl libmpv-kmp libmpv-kmp-view libmpv-kmp-compose
     libmpv-kmp-canvas libmpv-kmp-canvas-android-natives libmpv-kmp-macos-arm64-natives
     libmpv-kmp-linux-x64-natives libmpv-kmp-linux-arm64-natives libmpv-kmp-windows-x64-natives
 
@@ -127,7 +127,9 @@ jobs:
       - name: Fetch the release's native libraries
         env:
           VERSION: ${{ github.event.inputs.version }}
-        run: .github/scripts/fetch-natives.sh "v$VERSION"
+        run: |
+          .github/scripts/fetch-natives.sh "v$VERSION"
+          .github/scripts/fetch-natives.sh "v$VERSION" gpl
 
       - name: Check them
         run: |

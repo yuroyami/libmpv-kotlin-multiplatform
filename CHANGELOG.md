@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- **The Android native libraries are now an LGPL build.** An app with a closed source can ship them, if it follows the LGPL. The default build no longer has FFmpeg's GPL filters, such as `eq`, `hqdn3d`, `cropdetect` and `delogo`, a few rare game audio decoders, and mpv's DVB input. If you use one of them, switch to the new `libmpv-kmp-android-natives-gpl`, which is GPL-3.0-or-later as before. `docs/licensing.md` has the rule for Gradle, and `docs/gpl-only-parts.txt` has the full list. (#9)
 - `MpvRenderContext.createOpenGl` and `renderToFramebuffer` are new: mpv draws into a framebuffer of an OpenGL context of the app. The builds for macOS, iOS, Linux and Windows now contain mpv's OpenGL renderer. (#152, #168)
 - `MpvView` on macOS, iOS and the desktop JVM draws with OpenGL, and changes to pixel frames when OpenGL does not start. `MpvViewStats.renderer` names the active renderer. The JVM needs `kitecanvas-surface-natives-<system>` for it. `MpvGlClient` does the same on an OpenGL host of KiteCanvas of your own. (#171, #172, #173)
 - On iOS, `MpvView` turns the video track off while the app is in the background, and on again after it. `decodeInBackground` keeps it on. (#175)
@@ -72,8 +73,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Stream providers (`addStreamProtocol`, `MpvStreamProvider`, `MpvStream`) work on the desktop JVM.
 - A desktop app that shrinks its build with ProGuard keeps `MpvNative` and the stream types itself. `docs/getting-started.md` has the rules. The Android artifacts bring the same rules by themselves.
 - `sample-desktop` plays a file in a window, or with `--console` prints each change of the playback state. `sample-ios` is new. Both show the Compose screen of `sample-shared`, which the Android sample shows too. (#185)
-- The JVM jar and the Apple klibs carry mpv, linked from static mpv trees that CI builds for `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `ios-simulator-x64`, `tvos-arm64`, `tvos-simulator-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. Each release attaches the six trees as `libmpv-kmp-tree-<platform>.tar.gz`.
-- The trees are LGPL builds: mpv with `-Dgpl=false`, and FFmpeg without `--enable-gpl`. The desktop and Apple libraries are therefore LGPL-3.0-or-later, while the Android natives stay GPL-3.0-or-later. The POM names both licences. `docs/licensing.md` explains what each means for an app.
+- The JVM jar and the Apple klibs carry mpv, linked from static mpv trees that CI builds for `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `ios-simulator-x64`, `tvos-arm64`, `tvos-simulator-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. Each release attaches the nine trees as `libmpv-kmp-tree-<platform>.tar.gz`.
+- The trees are LGPL builds: mpv with `-Dgpl=false`, and FFmpeg without `--enable-gpl`. The desktop and Apple libraries are therefore LGPL-3.0-or-later. The POM names the licence. `docs/licensing.md` explains what each means for an app.
 - The Linux libraries play audio through a static alsa-lib 1.2.16.1, which reads the system's ALSA configuration and plugins. `BuildInfo.ALSA_LIB` names its version.
 - The Windows library is built with llvm-mingw and links a zlib 1.4 of its own. `BuildInfo.ZLIB` names its version. The DLL needs only Windows system DLLs and the Universal C Runtime.
 - The iOS trees have no Lua, so the Lua properties and the scripts are missing there.

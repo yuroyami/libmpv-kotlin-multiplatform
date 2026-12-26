@@ -1,4 +1,5 @@
-# Builds the four ABIs, one job each, and uploads dist/ as the natives-<abi> artifacts.
+# Builds the Android libraries, one job for each ABI and variant, and uploads dist/ as the natives-<abi> or
+# natives-gpl-<abi> artifacts.
 # Called by ci.yml on every push and by release-natives.yml on demand; the only difference is
 # what the caller does with the artifacts.
 #
@@ -10,20 +11,28 @@ name: Build natives
 
 on:
   workflow_call:
+    inputs:
+      # The LGPL build is the default one, and variant "gpl" is the extra one. A push builds one ABI of the GPL variant,
+      # for its device tests. A release builds all four.
+      builds:
+        type: string
+        default: >-
+          [{"arch":"arm64","abi":"arm64-v8a"},{"arch":"armv7l","abi":"armeabi-v7a"},{"arch":"x86_64","abi":"x86_64"},
+          {"arch":"x86","abi":"x86"},{"arch":"x86_64","abi":"x86_64","variant":"gpl"}]
 
 jobs:
   natives:
-    name: natives ${{ matrix.abi }}
+    name: natives ${{ matrix.variant }} ${{ matrix.abi }}
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: arm64,  abi: arm64-v8a }
-          - { arch: armv7l, abi: armeabi-v7a }
-          - { arch: x86_64, abi: x86_64 }
-          - { arch: x86,    abi: x86 }
+        include: ${{ fromJSON(inputs.builds) }}
+    env:
+      # The options of buildall.sh, and the name of its prefix folder.
+      BUILD: --arch ${{ matrix.arch }} ${{ matrix.variant == 'gpl' && '--gpl' || '' }}
+      PREFIX: ${{ matrix.arch }}${{ matrix.variant == 'gpl' && '-gpl' || '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -91,8 +100,8 @@ jobs:
         id: prefix
         uses: actions/cache/restore@v6
         with:
-          path: buildscripts/prefix/${{ matrix.arch }}
-          key: prefix-${{ matrix.arch }}-${{ steps.pins.outputs.prefix_id }}-${{ hashFiles('buildscripts/buildall.sh', 'buildscripts/include/path.sh', 'buildscripts/scripts/*.sh', '!buildscripts/scripts/mpv.sh', '!buildscripts/scripts/jni.sh') }}
+          path: buildscripts/prefix/${{ env.PREFIX }}
+          key: prefix-${{ env.PREFIX }}-${{ steps.pins.outputs.prefix_id }}-${{ hashFiles('buildscripts/buildall.sh', 'buildscripts/include/path.sh', 'buildscripts/scripts/*.sh', '!buildscripts/scripts/mpv.sh', '!buildscripts/scripts/jni.sh') }}
 
       # A changed pin changes the key of the prefix cache and rebuilds every library. The compiler cache survives
       # that, so only the files that differ compile again.
@@ -101,8 +110,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ matrix.arch }}-${{ steps.pins.outputs.prefix_id }}-${{ hashFiles('buildscripts/scripts/*.sh') }}
+          key: ccache-${{ env.PREFIX }}-${{ steps.pins.outputs.prefix_id }}-${{ hashFiles('buildscripts/scripts/*.sh') }}
           restore-keys: |
+            ccache-${{ env.PREFIX }}-
             ccache-${{ matrix.arch }}-
 
       - name: Build the dependencies (cache miss)
@@ -112,28 +122,33 @@ jobs:
           CCACHE_DIR: /home/runner/.cache/ccache
           CCACHE_MAXSIZE: 500M
         run: |
-          buildscripts/buildall.sh --arch ${{ matrix.arch }} --deps-only
+          # shellcheck disable=SC2086
+          buildscripts/buildall.sh $BUILD --deps-only
           ccache --show-stats
 
       - name: Save the dependency prefix (cache miss)
         if: steps.prefix.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: buildscripts/prefix/${{ matrix.arch }}
+          path: buildscripts/prefix/${{ env.PREFIX }}
           key: ${{ steps.prefix.outputs.cache-primary-key }}
 
       - name: Build mpv
-        run: buildscripts/buildall.sh --arch ${{ matrix.arch }} -n mpv
+        run: |
+          # shellcheck disable=SC2086
+          buildscripts/buildall.sh $BUILD -n mpv
 
       - name: Build the JNI library and collect the ABI
-        run: buildscripts/buildall.sh --arch ${{ matrix.arch }} -n jni
+        run: |
+          # shellcheck disable=SC2086
+          buildscripts/buildall.sh $BUILD -n jni
 
       - name: Package
-        run: .github/scripts/package-natives.sh ${{ matrix.abi }}
+        run: .github/scripts/package-natives.sh ${{ matrix.variant == 'gpl' && '--gpl' || '' }} ${{ matrix.abi }}
 
       - uses: actions/upload-artifact@v7
         with:
-          name: natives-${{ matrix.abi }}
+          name: natives-${{ matrix.variant == 'gpl' && 'gpl-' || '' }}${{ matrix.abi }}
           path: dist/*
           if-no-files-found: error
           retention-days: 7

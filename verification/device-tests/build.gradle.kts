@@ -4,3 +4,16 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.compose.compiler) apply false
 }
+
+// -PlibmpvKmpGpl=true swaps in the GPL variant of the Android libraries, with the rule that docs/licensing.md gives to apps.
+if (providers.gradleProperty("libmpvKmpGpl").orNull == "true") {
+    val version = providers.gradleProperty("libmpvKmpVersion").get()
+    subprojects {
+        configurations.configureEach {
+            resolutionStrategy.dependencySubstitution {
+                substitute(module("io.github.yuroyami:libmpv-kmp-android-natives"))
+                    .using(module("io.github.yuroyami:libmpv-kmp-android-natives-gpl:$version"))
+            }
+        }
+    }
+}

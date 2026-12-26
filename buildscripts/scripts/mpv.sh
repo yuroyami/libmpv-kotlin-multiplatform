@@ -23,6 +23,7 @@ if [ "$target_os" == "android" ]; then
 		-Diconv=disabled -Dlua=enabled
 		-Dlibmpv=true -Dcplayer=false
 		-Dlibavdevice=disabled -Dmanpage-build=disabled
+		-Dgpl=$([ "$licence" == "gpl" ] && echo true || echo false)
 	)
 else
 	# Every optional feature is off unless named here, so a library this Mac has never reaches the tree.

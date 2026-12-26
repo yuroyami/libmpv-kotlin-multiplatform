@@ -10,6 +10,7 @@ modules:
   - build-plugins/mpv-natives
   - libmpv-kmp
   - libmpv-kmp-android-natives
+  - libmpv-kmp-android-natives-gpl
   - libmpv-kmp-canvas
   - libmpv-kmp-canvas-android-natives
   - libmpv-kmp-compose

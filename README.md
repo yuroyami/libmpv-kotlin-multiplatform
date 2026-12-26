@@ -4,7 +4,7 @@ Prebuilt [mpv](https://mpv.io) for Kotlin Multiplatform: Android, iOS, macOS, an
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.yuroyami/libmpv-kmp?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.yuroyami/libmpv-kmp)
 [![CI](https://img.shields.io/github/actions/workflow/status/yuroyami/libmpv-kotlin-multiplatform/ci.yml?label=CI)](https://github.com/yuroyami/libmpv-kotlin-multiplatform/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-Apache%202.0%20wrapper%2C%20GPL%20and%20LGPL%20binaries-blue)](docs/licensing.md)
+[![License](https://img.shields.io/badge/License-Apache%202.0%20wrapper%2C%20LGPL%20binaries-blue)](docs/licensing.md)
 
 **[Documentation](https://yuroyami.github.io/libmpv-kotlin-multiplatform/)** · [API reference](https://yuroyami.github.io/libmpv-kotlin-multiplatform/api/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
@@ -22,7 +22,7 @@ The native libraries are built in public CI from pinned upstream versions. Each 
 
 | Platform | What carries mpv | Licence | State |
 |---|---|---|---|
-| Android 5.0 and newer | `libmpv-kmp-android-natives`: nine libraries per ABI | GPL-3.0-or-later | Ready |
+| Android 5.0 and newer | `libmpv-kmp-android-natives`: nine libraries per ABI | LGPL-3.0-or-later (GPL up to 0.3.0) | Ready |
 | Desktop JVM on macOS arm64, Linux x64, Linux arm64 and Windows x64 | `libmpv-kmp-<system>-natives`: `mpv_kmp_jni`, one file with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | iOS simulator x86_64, tvOS arm64, tvOS simulator arm64 | the `libmpv-kmp-native` klibs, with mpv linked in | LGPL-3.0-or-later | From the next release. Compiled in CI, not run on a device. `MpvView` shows the video. |
 | macOS arm64, iOS simulator arm64 | the `libmpv-kmp-native` klibs, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
@@ -169,7 +169,7 @@ Nothing else. Every core checks https certificates against the certificate autho
 
 ## Limits
 
-- The Android native libraries are GPL, so an Android app that ships them falls under GPL-3.0-or-later as a whole. The desktop and Apple libraries are LGPL-3.0-or-later and linked statically, so an app that ships them must let its users relink it. [Licensing](docs/licensing.md) explains both.
+- The native libraries are LGPL-3.0-or-later, so an app that ships them must let its users replace them. On Android they are separate files. The desktop and Apple libraries are linked statically, so users must be able to relink the app. On Android, versions up to 0.3.0 are GPL. [Licensing](docs/licensing.md) explains the duties and the GPL variant for Android.
 - The Android native libraries are about 59 MB. Each ABI adds 31 to 41 MB to an APK before compression, so ship an app bundle: each phone then downloads only its own ABI.
 - `libc++_shared.so` comes inside. If another dependency ships one too, the build stops with a merge error. That error protects you, because libmpv crashes at load with an older libc++. If you must choose one, `packaging { jniLibs { pickFirsts += "**/libc++_shared.so" } }` does it, and the copy that wins must come from NDK r29 or newer.
 - Rotation restarts playback, unless the activity declares `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` or the core lives somewhere that outlives the activity.
@@ -180,12 +180,12 @@ Nothing else. Every core checks https certificates against the certificate autho
 
 ## What is inside
 
-The Android build is GPL. The static trees for the other platforms are LGPL builds of the same versions: mpv with `-Dgpl=false`, and FFmpeg without `--enable-gpl`.
+Every platform has an LGPL build of the same versions: mpv with `-Dgpl=false`, and FFmpeg without `--enable-gpl`. `libmpv-kmp-android-natives-gpl` holds a GPL build for Android apps that need [the GPL-only parts](docs/gpl-only-parts.txt).
 
 | Library | Version | License |
 |---|---|---|
-| mpv | 0.42.0 | GPL-2.0-or-later on Android, LGPL-2.1-or-later in the trees |
-| FFmpeg | 9.1, with `--enable-version3`, and with `--enable-gpl` on Android only | GPL-3.0-or-later on Android, LGPL-3.0-or-later in the trees |
+| mpv | 0.42.0 | LGPL-2.1-or-later |
+| FFmpeg | 9.1, with `--enable-version3` | LGPL-3.0-or-later |
 | libass | 0.17.5 | ISC |
 | libplacebo | 7.387.0 | LGPL-2.1-or-later |
 | dav1d | 1.5.5 | BSD-2-Clause |
@@ -212,4 +212,4 @@ You do not have to. Every release page has the native zips, the static trees, an
 
 ## License
 
-The Kotlin code, the JNI code and the build scripts are Apache-2.0. The native libraries keep their own licenses. Together they make the Android natives GPL-3.0-or-later and the desktop and Apple libraries LGPL-3.0-or-later. `MPVLib.kt` and the JNI code come from [mpv-android](https://github.com/mpv-android/mpv-android), which is MIT. [NOTICE](NOTICE) lists everything.
+The Kotlin code, the JNI code and the build scripts are Apache-2.0. The native libraries keep their own licenses. Together they are LGPL-3.0-or-later, and GPL-3.0-or-later in the GPL variant for Android. `MPVLib.kt` and the JNI code come from [mpv-android](https://github.com/mpv-android/mpv-android), which is MIT. [NOTICE](NOTICE) lists everything.

@@ -22,6 +22,18 @@ object AndroidNativeChecks {
     /** The C++ library. The libc++ marker must be in it. */
     const val LIBCXX: String = "libc++_shared.so"
 
+    /**
+     * What each library of a licence must contain. FFmpeg writes its licence into each of its libraries, and mpv its build
+     * options. LGPL and GPL are the two values of a natives module's `licence` setting.
+     */
+    private val LICENCE_MARKERS: Map<String, Pair<String, String>> = mapOf(
+        "LGPL" to ("license: LGPL version 3 or later" to "-Dgpl=false"),
+        "GPL" to ("license: GPL version 3 or later" to "-Dgpl=true"),
+    )
+
+    private val FFMPEG_LIBS: Set<String> =
+        setOf("libavcodec.so", "libavfilter.so", "libavformat.so", "libavutil.so", "libswresample.so", "libswscale.so")
+
     /** The ELF machine and class of each ABI: `e_machine`, then true for 64-bit. */
     private val MACHINES: Map<String, Pair<Int, Boolean>> = mapOf(
         "arm64-v8a" to (183 to true),
@@ -37,7 +49,7 @@ object AndroidNativeChecks {
     /**
      * Every problem in [root] for [abis], as one sentence each. Empty means ready. [jniLib] must export
      * every name in [jniSymbols] (see [JniNames]), and [libcxxMarker] is searched in [LIBCXX]; null skips
-     * the check.
+     * the check. With a [licence], `LGPL` or `GPL`, FFmpeg and mpv must say that they were built under it.
      */
     fun findProblems(
         root: File,
@@ -47,7 +59,9 @@ object AndroidNativeChecks {
         jniLib: String?,
         jniSymbols: Collection<String>,
         libcxxMarker: String?,
+        licence: String? = null,
     ): List<String> {
+        val markers = licence?.let { checkNotNull(LICENCE_MARKERS[it]) { "licence is $it, not one of ${LICENCE_MARKERS.keys}" } }
         val problems = mutableListOf<String>()
         for (abi in abis) {
             val dir = File(root, abi)
@@ -89,6 +103,14 @@ object AndroidNativeChecks {
                 }
                 if (lib == LIBCXX && libcxxMarker != null && !file.readBytes().containsAscii(libcxxMarker)) {
                     problems += "$abi/$lib is an older libc++ than the NDK r29 one mpv needs"
+                }
+                val marker = when (lib) {
+                    in FFMPEG_LIBS -> markers?.first
+                    "libmpv.so" -> markers?.second
+                    else -> null
+                }
+                if (marker != null && !file.readBytes().containsAscii(marker)) {
+                    problems += "$abi/$lib is no $licence build: it does not contain \"$marker\""
                 }
             }
         }

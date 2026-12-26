@@ -2,7 +2,7 @@ site_name: libmpv-kotlin-multiplatform
 site_url: https://yuroyami.github.io/libmpv-kotlin-multiplatform/
 site_description: libmpv for Android as one Maven artifact.
 site_author: yuroyami
-copyright: Apache-2.0 wrapper, GPL binaries
+copyright: Apache-2.0 wrapper, LGPL binaries
 
 repo_name: yuroyami/libmpv-kotlin-multiplatform
 repo_url: https://github.com/yuroyami/libmpv-kotlin-multiplatform

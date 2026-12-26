@@ -49,9 +49,6 @@ A Kotlin/Native program on Windows loads `libmpv-2.dll`. Take it from `bin` in `
 
 ## Licence of the native libraries
 
-| Platform | Licence of the mpv build |
-|---|---|
-| Android | GPL-3.0-or-later |
-| Every other platform | LGPL-3.0-or-later |
+The mpv build is LGPL-3.0-or-later on every platform. A closed-source app can ship it, if its users can replace mpv. On Android the libraries are separate files, so they can. On the desktop JVM and the Apple platforms, users must be able to relink the app against a changed mpv. The App Store makes that hard to offer, so read [Licensing](licensing.md) before you ship an iOS app.
 
-A closed-source app cannot ship the Android libraries. It can ship the others, if its users can relink the app against a changed mpv. The App Store makes that hard to offer, so read [Licensing](licensing.md) before you ship an iOS app.
+For Android there is also a GPL build with a few more FFmpeg filters: [The GPL variant for Android](licensing.md#the-gpl-variant-for-android).

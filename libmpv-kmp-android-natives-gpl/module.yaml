@@ -1,0 +1,42 @@
+# The GPL variant of libmpv-kmp-android-natives: the same nine files, built with the GPL-only parts of mpv and FFmpeg.
+# No module depends on it. An app excludes libmpv-kmp-android-natives and adds this one, which makes the app GPL.
+product: jvm/lib
+
+apply:
+  - //libmpv-kmp.module-template.yaml
+  - //library.module-template.yaml
+
+settings:
+  publishing:
+    pom:
+      name: libmpv-kmp-android-natives-gpl
+      description: "The Android libraries of libmpv-kmp-native with the GPL-only parts of mpv and FFmpeg, for arm64-v8a, armeabi-v7a, x86 and x86_64. Use it in place of libmpv-kmp-android-natives, never beside it. An app that ships it falls under GPL-3.0-or-later."
+      licenses:
+        # mpv with its GPL-only parts, and FFmpeg with --enable-gpl --enable-version3.
+        - name: GNU General Public License v3.0 or later
+          url: https://www.gnu.org/licenses/gpl-3.0.txt
+
+plugins:
+  android-natives:
+    enabled: true
+    nativeLibsDir: libmpv-kmp-native/native-libs-gpl
+    files:
+      - libavcodec.so
+      - libavfilter.so
+      - libavformat.so
+      - libavutil.so
+      - libswresample.so
+      - libswscale.so
+      - libmpv.so
+      - libmpv_kmp_jni.so
+      - libc++_shared.so
+    minApi: 21
+    # Every external fun of the binding must be exported, under the name of its Kotlin package and class.
+    jniLib: libmpv_kmp_jni.so
+    jniSources:
+      - ../libmpv-kmp-native/src@jvmAndAndroid/io/github/yuroyami/libmpv/jni/MpvNative.jvmAndAndroid.kt
+      - ../libmpv-kmp-native/src@android/io/github/yuroyami/libmpv/jni/MpvAndroidNative.kt
+    # The libc++ of NDK r29 and newer has __from_chars_floating_point. An older one crashes libmpv at load.
+    libcxxMarker: from_chars_floating
+    # The build option and the text that FFmpeg and mpv must carry.
+    licence: GPL

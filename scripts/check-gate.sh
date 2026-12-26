@@ -57,7 +57,7 @@ run scan_dashes
 if [ "$TIER" = tier2 ]; then
     run buildscripts/download-deps.sh
     run buildscripts/buildall.sh --arch arm64
-    run env LIBMPV_KMP_ABIS=arm64-v8a ./kotlin "do" checkAndroidNatives
+    run env LIBMPV_KMP_ABIS=arm64-v8a ./kotlin "do" checkAndroidNatives -m libmpv-kmp-android-natives -m libmpv-kmp-canvas-android-natives
     run ./kotlin build -m sample --variant release
     run scripts/run-device-tests.sh
 fi
