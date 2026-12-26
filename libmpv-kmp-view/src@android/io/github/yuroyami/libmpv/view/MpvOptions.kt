@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.view
 
+import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.HwdecMode
 import io.github.yuroyami.libmpv.KeepOpenMode
 import io.github.yuroyami.libmpv.Mpv
@@ -97,8 +98,14 @@ public data class MpvOptions(
      * defines. Throws an [MpvException] that names the option, or the profile, that mpv refuses, and when
      * `mpv_initialize` fails. The caller still owns [mpv] after a failure and closes it.
      */
-    public fun start(mpv: Mpv) {
+    @OptIn(InternalLibmpvKmpApi::class)
+    public fun start(mpv: Mpv): Unit = start(mpv) {}
+
+    /** [start] that runs [configure] after these options and before the core initialises, so [configure] wins. */
+    @InternalLibmpvKmpApi
+    public fun start(mpv: Mpv, configure: (Mpv) -> Unit) {
         val profileFromConfig = applyTo(sinkOf(mpv))
+        configure(mpv)
         mpv.initialize().getOrThrow()
         if (profileFromConfig != null) {
             val applied = mpv.command(MpvCommand.of("apply-profile", profileFromConfig))

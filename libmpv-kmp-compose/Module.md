@@ -1,3 +1,3 @@
 # Module libmpv-kmp-compose
 
-`MpvSurface`, mpv's output in Compose with no View in between, and `MpvPlayer` for apps that want `MpvView`'s conveniences inside a composition.
+`MpvSurface` shows mpv's video in Compose on Android, iOS and the desktop JVM, and `rememberMpv` keeps a core for the life of a composition. On Android, more overloads take the kind of surface, and `MpvPlayer` puts `MpvView` with its conveniences in a composition.

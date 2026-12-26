@@ -4,6 +4,7 @@ import io.github.yuroyami.kitecanvas.surface.KiteGlUIView
 import io.github.yuroyami.kitecanvas.surface.KiteSurfaceUIView
 import io.github.yuroyami.kitecanvas.surface.LayerKind
 import io.github.yuroyami.kitecanvas.surface.pixels.FrameScale
+import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
@@ -37,7 +38,7 @@ import platform.darwin.dispatch_get_main_queue
  * core, which this class does not own. [MpvGlClient] and [MpvPixelClient] describe how the frames reach the screen. The
  * constructor throws [IllegalStateException] when [mpv] is closed or not initialised.
  */
-@OptIn(ExperimentalForeignApi::class)
+@OptIn(ExperimentalForeignApi::class, InternalLibmpvKmpApi::class)
 public class MpvView(
     /** The core whose video shows here. */
     public val mpv: Mpv,

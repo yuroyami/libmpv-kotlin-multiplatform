@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `MpvRenderContext.createOpenGl` and `renderToFramebuffer` are new: mpv draws into a framebuffer of an OpenGL context of the app. The builds for macOS, iOS, Linux and Windows now contain mpv's OpenGL renderer. (#152, #168)
 - `MpvView` on macOS, iOS and the desktop JVM draws with OpenGL, and changes to pixel frames when OpenGL does not start. `MpvViewStats.renderer` names the active renderer. The JVM needs `kitecanvas-surface-natives-<system>` for it. `MpvGlClient` does the same on an OpenGL host of KiteCanvas of your own. (#171, #172, #173)
 - On iOS, `MpvView` turns the video track off while the app is in the background, and on again after it. `decodeInBackground` keeps it on. (#175)
+- `libmpv-kmp-compose` also builds for the desktop JVM, iOS and macOS. `MpvSurface(mpv, modifier, overlay)` and `rememberMpv { core -> }` work in common code. On Android, the `MpvSurface` overload with `vo`, `isOpaque` and `zOrder` now needs its `surfaceType`. (#174)
 - Outside Android, a new core starts with `vo=null`. Before, a file that started before its surface lost its video. (#174)
 - The Windows build decodes with Direct3D 11 through `hwdec=d3d11va-copy`. (#154)
 - The Android artifact no longer ships `libavdevice.so`, which held no devices. It has nine libraries per ABI. An app that names the libraries, for example in a packaging exclusion, drops that name. (#15)

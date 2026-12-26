@@ -1,0 +1,8 @@
+public final class io/github/yuroyami/libmpv/compose/MpvSurface_pixelsKt {
+	public static final fun MpvSurface (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/yuroyami/libmpv/compose/RememberMpv_pixelsKt {
+	public static final fun rememberMpv (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/yuroyami/libmpv/Mpv;
+}
+

@@ -101,3 +101,10 @@ final class io.github.yuroyami.libmpv.view/MpvViewStats { // io.github.yuroyami.
     final fun hashCode(): kotlin/Int // io.github.yuroyami.libmpv.view/MpvViewStats.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.libmpv.view/MpvViewStats.toString|toString(){}[0]
 }
+
+// Targets: [ios]
+final class io.github.yuroyami.libmpv.view/VideoTrackInBackground : kotlin/AutoCloseable { // io.github.yuroyami.libmpv.view/VideoTrackInBackground|null[0]
+    constructor <init>(io.github.yuroyami.libmpv/Mpv) // io.github.yuroyami.libmpv.view/VideoTrackInBackground.<init>|<init>(io.github.yuroyami.libmpv.Mpv){}[0]
+
+    final fun close() // io.github.yuroyami.libmpv.view/VideoTrackInBackground.close|close(){}[0]
+}

@@ -26,6 +26,7 @@ public final class io/github/yuroyami/libmpv/compose/MpvStartup$Starting : io/gi
 }
 
 public final class io/github/yuroyami/libmpv/compose/MpvSurfaceKt {
+	public static final fun MpvSurface (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun MpvSurface-Buj19w4 (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/view/MpvOptions;Landroidx/compose/ui/Modifier;ZILandroidx/compose/runtime/Composer;II)V
 	public static final synthetic fun MpvSurface-OfvnV4Q (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/libmpv/view/SurfaceType;Ljava/lang/String;ZILandroidx/compose/runtime/Composer;II)V
 	public static final fun MpvSurface-_q5UN-c (Lio/github/yuroyami/libmpv/Mpv;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/libmpv/view/SurfaceType;Ljava/lang/String;ZILandroidx/compose/runtime/Composer;II)V
@@ -33,6 +34,7 @@ public final class io/github/yuroyami/libmpv/compose/MpvSurfaceKt {
 
 public final class io/github/yuroyami/libmpv/compose/RememberMpvKt {
 	public static final fun rememberMpv (Lio/github/yuroyami/libmpv/view/MpvOptions;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/libmpv/Mpv;
+	public static final fun rememberMpv (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lio/github/yuroyami/libmpv/Mpv;
 }
 
 public final class io/github/yuroyami/libmpv/compose/RememberMpvStartupKt {

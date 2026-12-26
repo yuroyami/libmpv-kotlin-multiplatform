@@ -3,7 +3,7 @@
 There are three ways to show the video. Which ones exist, and what each one costs, depends on the platform.
 
 - `MpvView` is a native view: an Android View, a UIKit view, an AppKit view or an AWT component.
-- `MpvSurface` hosts a native surface in Compose. It is Android only.
+- `MpvSurface` hosts a native surface in Compose, on Android, iOS and the desktop JVM.
 - `MpvCanvas` draws the video as a plain Compose image. It is experimental.
 
 In the tables, "with a copy" means that the hardware decodes and each frame is then copied into system memory.
@@ -19,16 +19,17 @@ Pick `MpvView` in a View app and `MpvSurface` in a Compose app.
 
 ## iOS
 
-Pick `MpvView` in a UIKit or SwiftUI app and `MpvCanvas` in a Compose app.
+Pick `MpvView` in a UIKit or SwiftUI app and `MpvSurface` in a Compose app. Pick `MpvCanvas` to transform the video in Compose.
 
 | | Hardware decoding | HDR | In Compose | Source |
 |---|---|---|---|---|
-| `MpvView` | With a copy (`videotoolbox-copy`) | SDR only | Not a composable | Not tested on a device |
+| `MpvView` | With a copy (`videotoolbox-copy`) | SDR only | Not a composable | `MpvViewIosTest` on the simulator. Not tested on a device |
+| `MpvSurface` | With a copy (`videotoolbox-copy`) | SDR only | Draw over it | `MpvSurfaceIosTest` on the simulator. Not tested on a device |
 | `MpvCanvas` | With a copy (`videotoolbox-copy`) | SDR only | Clip it, fade it, draw over it, blur it | Core tests on the simulator. Not tested on a device |
 
 ## macOS, in a native app
 
-Pick `MpvView` in an AppKit app and `MpvCanvas` in a Compose app.
+Pick `MpvView` in an AppKit app and `MpvCanvas` in a Compose app. Compose cannot host a native view here, so `MpvSurface` keeps its size and shows no video.
 
 | | Hardware decoding | HDR | In Compose | Source |
 |---|---|---|---|---|
@@ -37,11 +38,12 @@ Pick `MpvView` in an AppKit app and `MpvCanvas` in a Compose app.
 
 ## The desktop JVM
 
-Pick `MpvView` in a Swing or AWT app and `MpvCanvas` in a Compose app.
+Pick `MpvView` in a Swing or AWT app and `MpvSurface` in a Compose app. Pick `MpvCanvas` to transform the video in Compose.
 
 | | Hardware decoding | HDR | In Compose | Source |
 |---|---|---|---|---|
 | `MpvView` | macOS and Windows: with a copy. Linux: none | SDR only | Not a composable. It covers the Swing components that overlap it | `MpvViewJvmTest` |
+| `MpvSurface` | As `MpvView` | SDR only | Only its `overlay` can draw over it | `MpvSurfaceJvmTest` |
 | `MpvCanvas` | macOS and Windows: with a copy. Linux: none | SDR only | Clip it, fade it, draw over it, blur it | `PixelRendererTest`, `MpvCanvasSceneTest` |
 
 Outside Android, `MpvCanvas` draws each frame on the CPU at the size of the video. [The Compose canvas](compose-canvas.md#the-pixel-path) has the measured cost. `MpvView` draws with the GPU where it can: [How MpvView draws](#how-mpvview-draws-outside-android).
@@ -114,6 +116,19 @@ view.playFile(url)
 ```
 
 ## In Compose
+
+`MpvSurface` and `rememberMpv` have the same form in common code for Android, iOS and the desktop JVM:
+
+```kotlin
+val mpv = rememberMpv { core -> core.setOption("keep-open", "yes").getOrThrow() }
+MpvSurface(mpv, Modifier.fillMaxSize()) { Controls(mpv) }
+LaunchedEffect(mpv) { mpv.command(MpvCommands.loadFile(url)) }
+```
+
+- The last argument, `overlay`, is content over the video. The desktop needs it, because the native surface covers other Compose content there.
+- Outside Android, the surface draws as `MpvView` does: [with OpenGL, or with pixel frames](#how-mpvview-draws-outside-android). On the JVM it needs the same `kitecanvas-surface-natives` artifact, and on iOS it turns the video track off in the background.
+
+### More choices on Android
 
 ```kotlin
 val options = MpvOptions(surfaceType = SurfaceType.Texture)

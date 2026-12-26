@@ -1,0 +1,10 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:libmpv-kmp-compose>
+final fun io.github.yuroyami.libmpv.compose/MpvSurface(io.github.yuroyami.libmpv/Mpv, androidx.compose.ui/Modifier?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.yuroyami.libmpv.compose/MpvSurface|MpvSurface(io.github.yuroyami.libmpv.Mpv;androidx.compose.ui.Modifier?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.yuroyami.libmpv.compose/rememberMpv(kotlin/Function1<io.github.yuroyami.libmpv/Mpv, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int): io.github.yuroyami.libmpv/Mpv // io.github.yuroyami.libmpv.compose/rememberMpv|rememberMpv(kotlin.Function1<io.github.yuroyami.libmpv.Mpv,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

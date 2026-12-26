@@ -55,6 +55,7 @@ public final class io/github/yuroyami/libmpv/view/MpvOptions {
 	public final fun getVo-7ZJDUrw ()Ljava/lang/String;
 	public fun hashCode ()I
 	public final fun start (Lio/github/yuroyami/libmpv/Mpv;)V
+	public final fun start (Lio/github/yuroyami/libmpv/Mpv;Lkotlin/jvm/functions/Function1;)V
 	public fun toString ()Ljava/lang/String;
 }
 

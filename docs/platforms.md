@@ -7,18 +7,18 @@ What works on each platform, and which test proves it. "Core tests" are the test
 | Platform | Core and sound | Video in a native view | Video in Compose | Hardware decoding | Custom streams |
 |---|---|---|---|---|---|
 | Android | Device tests on API 21, 28 and 35 | `MpvView`, device tests | `MpvSurface` and `MpvCanvas`, device tests | MediaCodec, tested on a phone | Device tests |
-| JVM on macOS arm64 | Core tests | `MpvView`, tested | `MpvCanvas`, tested | VideoToolbox, tested on a Mac | Core tests |
-| JVM on Linux x64 and arm64 | Core tests | `MpvView`, not tested | `MpvCanvas`, not tested | None | Core tests |
-| JVM on Windows x64 | Core tests | `MpvView`, not tested | `MpvCanvas`, not tested | Direct3D 11 with a copy, not tested on a GPU | Core tests |
+| JVM on macOS arm64 | Core tests | `MpvView`, tested | `MpvSurface` and `MpvCanvas`, tested | VideoToolbox, tested on a Mac | Core tests |
+| JVM on Linux x64 and arm64 | Core tests | `MpvView`, not tested | `MpvSurface` and `MpvCanvas`, not tested | None | Core tests |
+| JVM on Windows x64 | Core tests | `MpvView`, not tested | `MpvSurface` and `MpvCanvas`, not tested | Direct3D 11 with a copy, not tested on a GPU | Core tests |
 | macOS arm64 | Core tests | `MpvView`, tested | `MpvCanvas`, only its renderer is tested | VideoToolbox, tested on a Mac | Core tests |
-| iOS simulator arm64 | Core tests | `MpvView`, tested | `MpvCanvas`, only its renderer is tested | VideoToolbox, not tested | Core tests |
-| iOS arm64 | Compiled only | `MpvView`, compiled only | `MpvCanvas`, compiled only | VideoToolbox, not tested | Compiled only |
+| iOS simulator arm64 | Core tests | `MpvView`, tested | `MpvSurface`, tested. `MpvCanvas`, only its renderer is tested | VideoToolbox, not tested | Core tests |
+| iOS arm64 | Compiled only | `MpvView`, compiled only | `MpvSurface` and `MpvCanvas`, compiled only | VideoToolbox, not tested | Compiled only |
 
 The core tests play to a null audio output, so they prove that sound decodes. They do not prove that a speaker plays it.
 
-The tests behind the other cells: `MpvViewJvmTest`, `MpvViewMacosTest`, `MpvViewIosTest`, `OpenGlRenderTest`, `HardwareDecodingTest`, `MpvCanvasSceneTest` (the JVM), `PixelRendererTest` (macOS and the iOS simulator), `VideoToolboxTest` and `StreamProviderTest`. The Android device tests are in the `android-device-test` folder of each module.
+The tests behind the other cells: `MpvViewJvmTest`, `MpvViewMacosTest`, `MpvViewIosTest`, `MpvSurfaceJvmTest`, `MpvSurfaceIosTest`, `OpenGlRenderTest`, `HardwareDecodingTest`, `MpvCanvasSceneTest` (the JVM), `PixelRendererTest` (macOS and the iOS simulator), `VideoToolboxTest` and `StreamProviderTest`. The Android device tests are in the `android-device-test` folder of each module.
 
-Outside Android, `MpvCanvas` shows pixel frames: mpv draws each frame on the CPU, and the app shows the picture. `MpvView` draws with OpenGL on macOS, iOS and Linux with X11, and shows pixel frames elsewhere: [How MpvView draws](choosing-a-surface.md#how-mpvview-draws-outside-android). A hardware decoder copies each frame back into system memory first. Only iOS can show a VideoToolbox frame through OpenGL ES with no copy, and that was not tested on a device yet.
+Outside Android, `MpvCanvas` shows pixel frames: mpv draws each frame on the CPU, and the app shows the picture. `MpvView` and `MpvSurface` draw with OpenGL on macOS, iOS and Linux with X11, and show pixel frames elsewhere: [How MpvView draws](choosing-a-surface.md#how-mpvview-draws-outside-android). A hardware decoder copies each frame back into system memory first. Only iOS can show a VideoToolbox frame through OpenGL ES with no copy, and that was not tested on a device yet.
 
 There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Macs or Windows arm64. Kotlin/Native has no Linux or Windows target here.
 
@@ -26,7 +26,7 @@ There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Ma
 
 | Your app | Artifact |
 |---|---|
-| Android with Compose | `libmpv-kmp-compose` |
+| Compose on Android, iOS or the desktop | `libmpv-kmp-compose` |
 | Android with views | `libmpv-kmp-view` |
 | iOS with UIKit, macOS with AppKit, or a desktop app with Swing | `libmpv-kmp-view` |
 | Compose Multiplatform on any platform | `libmpv-kmp-canvas` |

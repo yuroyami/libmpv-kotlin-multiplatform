@@ -1,5 +1,6 @@
 package io.github.yuroyami.libmpv.view
 
+import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.Mpv
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -7,7 +8,8 @@ import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 
 /** Turns the video track of [mpv] off while the app is in the background, and the same track on again after it. */
-internal class VideoTrackInBackground(private val mpv: Mpv) : AutoCloseable {
+@InternalLibmpvKmpApi
+public class VideoTrackInBackground(private val mpv: Mpv) : AutoCloseable {
     private val center = NSNotificationCenter.defaultCenter
 
     /** The `vid` to restore, or null while the track is not turned off here. */

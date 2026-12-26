@@ -1,9 +1,14 @@
 # mpv in Compose. The Compose libraries are a floor, not a pin: Gradle raises them to the version the app uses.
-# KiteCanvas's KiteSurface hosts the surface. It is built on Compose Multiplatform 1.13.0, which needs minSdk 24
+# The composables of KiteCanvas host the surface. They are built on Compose Multiplatform 1.13.0, which needs minSdk 24
 # and androidx Compose 1.13.0, so the floor is that version.
 product:
   type: kmp/lib
-  platforms: [ android ]
+  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
+
+# Source folders that the default hierarchy does not have.
+aliases:
+  # The platforms whose surface uses the render API, as in libmpv-kmp-view.
+  - pixels: [ jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //libmpv-kmp.module-template.yaml
@@ -11,15 +16,30 @@ apply:
   - //library.module-template.yaml
   - //compose.module-template.yaml
 
+# Compose Multiplatform, so the common code builds for every platform. On Android it brings androidx Compose, and no
+# components-resources (see compose.module-template.yaml).
 dependencies:
   - //libmpv-kmp-view: exported
-  - $libs.compose.runtime
-  - $libs.compose.ui
-  - $libs.compose.foundation
+  - $libs.compose.mp.runtime
+  - $libs.compose.mp.ui
+  - $libs.compose.mp.foundation
   - $libs.kitecanvas.surface.compose
 
 test-dependencies:
   - $libs.kotlinx.coroutines.test
+
+# The JVM test shows a surface in a real window. Each runtime loads only on its own system.
+test-dependencies@jvm:
+  - //libmpv-kmp-macos-arm64-natives
+  - //libmpv-kmp-linux-x64-natives
+  - //libmpv-kmp-linux-arm64-natives
+  - //libmpv-kmp-windows-x64-natives
+  - $libs.kitecanvas.surface.natives.macos.arm64
+  - $libs.kitecanvas.surface.natives.linux.x64
+  - $libs.skiko.awt.runtime.macos.arm64
+  - $libs.skiko.awt.runtime.linux.x64
+  - $libs.skiko.awt.runtime.linux.arm64
+  - $libs.skiko.awt.runtime.windows.x64
 
 settings:
   android:
@@ -28,7 +48,55 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp-compose
-      description: "libmpv-kotlin-multiplatform in Compose: MpvSurface, mpv's output with no View in between, and MpvPlayer, the View in a composition."
+      description: "libmpv-kotlin-multiplatform in Compose: MpvSurface shows mpv's video on Android, iOS and the desktop JVM. On Android, MpvPlayer puts MpvView in a composition."
+
+# -Xexport-kdoc keeps the KDoc in the native klibs.
+settings@native:
+  kotlin:
+    freeCompilerArgs: [ -Xexport-kdoc ]
+
+# The klib is named "io.github.yuroyami:libmpv-kmp-compose", as a Gradle build would name it. Set per platform: on
+# @native, it would also rename the klibs of shared native code, which must keep their own names.
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-compose, -Xshort-module-name=libmpv-kmp-compose ]
+
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-compose, -Xshort-module-name=libmpv-kmp-compose ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-compose, -Xshort-module-name=libmpv-kmp-compose ]
+
+# Tests compile into their own klib, which needs a different name.
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_compose_test, -Xshort-module-name=libmpv_kmp_compose_test ]
+
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_compose_test, -Xshort-module-name=libmpv_kmp_compose_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_compose_test, -Xshort-module-name=libmpv_kmp_compose_test ]
 
 plugins:
+  dokka:
+    enabled: true
+    moduleName: libmpv-kmp-compose
+    includes: [ Module.md ]
+    # The common folder has the API of every platform. The Android folder adds the overloads and MpvPlayer.
+    platformSourceDirs: [ src@android ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 wrapper, GPL and LGPL native libraries.
+    sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp-compose/src
+  abi-check:
+    enabled: true
+    # The `// Targets:` header of api/<module>.klib.api.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, macosArm64 ]
   android-abi-check: enabled

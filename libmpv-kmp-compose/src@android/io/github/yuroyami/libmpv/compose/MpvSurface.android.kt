@@ -1,3 +1,6 @@
+// The class name of the releases before the common MpvSurface, so compiled callers still find it.
+@file:JvmName("MpvSurfaceKt")
+
 package io.github.yuroyami.libmpv.compose
 
 import androidx.compose.foundation.AndroidExternalSurfaceZOrder
@@ -15,9 +18,15 @@ import io.github.yuroyami.libmpv.view.MpvOptions
 import io.github.yuroyami.libmpv.view.MpvSurfaceClient
 import io.github.yuroyami.libmpv.view.SurfaceType
 
+/** Shows the video on a SurfaceView, with the `gpu` output of mpv. */
 @OptIn(InternalLibmpvKmpApi::class)
+@Composable
+public actual fun MpvSurface(mpv: Mpv, modifier: Modifier, overlay: (@Composable () -> Unit)?) {
+    KiteSurface(remember(mpv) { MpvSurfaceClient(mpv, VideoOutput.Gpu) }, modifier, overlay = overlay)
+}
+
 /**
- * mpv's output in Compose. A KiteCanvas `KiteSurface` hosts the surface, and an [MpvSurfaceClient] gives it to
+ * [MpvSurface] with the choices of Android. A KiteCanvas `KiteSurface` hosts the surface, and an [MpvSurfaceClient] gives it to
  * the core, as in `MpvView`. [surfaceType] is the same choice as [SurfaceType] documents: [SurfaceType.Surface]
  * is a SurfaceView (cheapest, cannot be transformed or sampled), [SurfaceType.Texture] is a TextureView (a real
  * node, one copy per frame). [zOrder] applies to the first only, [isOpaque] to both. A different [mpv] or [vo]
@@ -26,11 +35,12 @@ import io.github.yuroyami.libmpv.view.SurfaceType
  * The overload that takes [MpvOptions] reads [vo] and [surfaceType] from the options that started
  * the core, so they are written once.
  */
+@OptIn(InternalLibmpvKmpApi::class)
 @Composable
 public fun MpvSurface(
     mpv: Mpv,
     modifier: Modifier = Modifier,
-    surfaceType: SurfaceType = SurfaceType.Surface,
+    surfaceType: SurfaceType,
     vo: VideoOutput = VideoOutput.Gpu,
     isOpaque: Boolean = true,
     zOrder: AndroidExternalSurfaceZOrder = AndroidExternalSurfaceZOrder.Behind,

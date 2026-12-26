@@ -1,3 +1,6 @@
+// The class name of the releases before the common rememberMpv, so compiled callers still find it.
+@file:JvmName("RememberMpvKt")
+
 package io.github.yuroyami.libmpv.compose
 
 import android.content.Context
@@ -20,15 +23,23 @@ import io.github.yuroyami.libmpv.view.closeInBackground
 @Composable
 public fun rememberMpv(options: MpvOptions = MpvOptions()): Mpv {
     val context = LocalContext.current.applicationContext
-    return remember { RememberedMpv(context, options) }.mpv
+    return remember { RememberedMpv(context) { core -> options.start(core) } }.mpv
+}
+
+/** Creates the core with the application context and the defaults of [MpvOptions], then runs [configure] and starts it. */
+@OptIn(InternalLibmpvKmpApi::class)
+@Composable
+public actual fun rememberMpv(configure: (Mpv) -> Unit): Mpv {
+    val context = LocalContext.current.applicationContext
+    return remember { RememberedMpv(context) { core -> MpvOptions().start(core, configure) } }.mpv
 }
 
 /** A DisposableEffect never runs for an abandoned composition; a RememberObserver hears about it. */
 @OptIn(InternalLibmpvKmpApi::class)
-private class RememberedMpv(context: Context, options: MpvOptions) : RememberObserver {
+private class RememberedMpv(context: Context, start: (Mpv) -> Unit) : RememberObserver {
     val mpv: Mpv = Mpv.create(context).also { core ->
         try {
-            options.start(core)
+            start(core)
         } catch (t: Throwable) {
             core.close()
             throw t
