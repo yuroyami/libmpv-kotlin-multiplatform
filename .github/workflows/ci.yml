@@ -61,7 +61,7 @@ jobs:
           merge-multiple: true
       - run: |
           mkdir -p buildscripts/prefix
-          for p in macos-arm64 ios-arm64 ios-simulator-arm64 linux-x64 linux-arm64 windows-x64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
+          for p in macos-arm64 ios-arm64 ios-simulator-arm64 ios-simulator-x64 tvos-arm64 tvos-simulator-arm64 linux-x64 linux-arm64 windows-x64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
       # mpv returns no core under a numeric locale other than C. The JVM takes the user's locale, so test a decimal comma.
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p jvm
         env:
@@ -69,6 +69,25 @@ jobs:
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p macosArm64
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosSimulatorArm64
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosArm64
+      # The programs of the Intel simulator only link: this runner has an arm64 simulator.
+      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -p iosX64 -p tvosArm64 -p tvosSimulatorArm64
+      - name: Run the core tests on the tvOS simulator
+        run: |
+          device="$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("tvOS")) | .value[]][0].udid // empty')"
+          if [ -z "$device" ]; then echo "::warning::This runner has no tvOS simulator, so the tvOS core tests did not run."; exit 0; fi
+          xcrun simctl bootstatus "$device" -b
+          count=0
+          for test in build/tasks/*_linkTvosSimulatorArm64TestDebug/*.kexe; do
+            xcrun simctl spawn "$device" "$PWD/$test"
+            count=$((count + 1))
+          done
+          xcrun simctl shutdown "$device"
+          [ "$count" -eq 3 ] || { echo "::error::ran $count test programs, not 3"; exit 1; }
+      # The release links the framework for every Apple platform. Two of them are enough to test the script and swift/.
+      - name: Link the typed framework and play a clip from Swift
+        run: |
+          python3 scripts/apple_frameworks.py --platforms macosArm64,iosSimulatorArm64 --build-type debug --xcframework
+          scripts/check-swift-layer.sh
       # Kotlin/Native cross-compiles for Linux and Windows. The "native core on" jobs run these test programs.
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p linuxX64 -p linuxArm64 -p mingwX64
       - uses: actions/upload-artifact@v7

@@ -1,6 +1,6 @@
 // Klib ABI Dump
-// Targets: [iosArm64, iosSimulatorArm64, linuxArm64, linuxX64, macosArm64, mingwX64]
-// Alias: apple => [iosArm64, iosSimulatorArm64, macosArm64]
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64]
+// Alias: apple => [iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -3416,4 +3416,12 @@ final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (io.github.yuroyami.libmpv/M
 final inline fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/onFail(kotlin/Function1<io.github.yuroyami.libmpv/MpvResult.Fail, kotlin/Unit>): io.github.yuroyami.libmpv/MpvResult<#A> // io.github.yuroyami.libmpv/onFail|onFail@io.github.yuroyami.libmpv.MpvResult<0:0>(kotlin.Function1<io.github.yuroyami.libmpv.MpvResult.Fail,kotlin.Unit>){0§<kotlin.Any?>}[0]
 
 // Targets: [apple]
+final class io.github.yuroyami.libmpv/FlowWatch : kotlin/AutoCloseable { // io.github.yuroyami.libmpv/FlowWatch|null[0]
+    final fun close() // io.github.yuroyami.libmpv/FlowWatch.close|close(){}[0]
+}
+
+// Targets: [apple]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/screenshot(io.github.yuroyami.libmpv/ScreenshotMode = ..., io.github.yuroyami.libmpv/ScreenshotRawFormat = ...): io.github.yuroyami.libmpv/MpvResult<kotlinx.cinterop/CPointer<cnames.structs/CGImage>> // io.github.yuroyami.libmpv/screenshot|screenshot@io.github.yuroyami.libmpv.Mpv(io.github.yuroyami.libmpv.ScreenshotMode;io.github.yuroyami.libmpv.ScreenshotRawFormat){}[0]
+
+// Targets: [apple]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<#A>).io.github.yuroyami.libmpv/watch(kotlin/Function1<#A, kotlin/Unit>, kotlin/Function1<kotlin/Throwable?, kotlin/Unit>): io.github.yuroyami.libmpv/FlowWatch // io.github.yuroyami.libmpv/watch|watch@kotlinx.coroutines.flow.Flow<0:0>(kotlin.Function1<0:0,kotlin.Unit>;kotlin.Function1<kotlin.Throwable?,kotlin.Unit>){0§<kotlin.Any?>}[0]

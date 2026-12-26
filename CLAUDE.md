@@ -148,7 +148,7 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - `ao_audiounit` uses `AVAudioSession`, but mpv names no AVFoundation, so `mpv.sh` adds it to the iOS `mpv.pc`.
 - Exporting `IPHONEOS_DEPLOYMENT_TARGET` makes Apple clang build FFmpeg's host tools for iOS, and macOS kills
   them. The iOS flags carry `-mios-version-min` instead.
-- The iOS trees have no Lua (iOS has no `system()`), so the catalog test skips the Lua properties there.
+- The iOS and tvOS trees have no Lua (neither has `system()`), so the catalog test skips the Lua properties there.
 - Kotlin/Native's `ld` rejects `-pthread`, so the cinterop def drops it from the link line.
 - libstdc++ 8 of the Kotlin/Native Linux sysroots has no `<version>`. `buildscripts/include/compat/libstdcxx8`
   holds a shim for libplacebo.
@@ -179,6 +179,8 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - fontconfig needs Meson 1.11 or newer. Ubuntu's apt Meson is older, so the natives job installs Meson with pipx.
 - libxml2's Windows headers declare every function dllimport unless `LIBXML_STATIC` is defined, and its `.pc`
   does not define it. `libxml2.sh` adds the flag to the `.pc` for the Windows tree.
+- konanc links a framework with a missing klib and crashes at the first call. `scripts/apple_frameworks.py` passes
+  `-Xpartial-linkage-loglevel=ERROR`, and takes the cinterop klib from `build/generated/<module>/<platform>/cinterop`.
 - `mbedtls.sh` builds the library alone and copies what `make install` would. The sample programs need test
   headers that a Python jinja2 script generates, and the macOS runners have no jinja2.
 - `MozillaCaBundle.kt` is generated. Run `scripts/update-ca-bundle.sh` before a release; never edit the file.

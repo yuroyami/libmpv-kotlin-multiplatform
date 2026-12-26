@@ -55,9 +55,52 @@ jobs:
     needs: check-tag
     uses: ./.github/workflows/build-trees.yml
 
+  # The typed Kotlin API as a framework for Swift, for every Apple platform. ci.yml tests two of them on each push.
+  typed-framework:
+    name: typed framework
+    needs: trees
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/JetBrains/Kotlin
+          key: kotlin-desktop-${{ hashFiles('kotlin', 'project.yaml', '*.module-template.yaml', '**/module.yaml', 'libs.versions.toml', 'build-plugins/**/plugin.yaml') }}
+          restore-keys: |
+            kotlin-desktop-
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tree-*
+          path: trees
+          merge-multiple: true
+      # The C frameworks carry the licences that the typed framework repeats.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: framework-*
+          path: frameworks
+      - name: Link the framework and play a clip with it
+        run: |
+          mkdir -p buildscripts/prefix build/apple
+          for platform in macos-arm64 ios-arm64 ios-simulator-arm64 ios-simulator-x64 tvos-arm64 tvos-simulator-arm64; do
+            tar -xzf "trees/libmpv-kmp-tree-$platform.tar.gz" -C buildscripts/prefix
+            tar -xzf "frameworks/framework-$platform/framework.tar.gz" -C build/apple
+          done
+          for platform in macosArm64 iosArm64 iosSimulatorArm64 iosX64 tvosArm64 tvosSimulatorArm64; do
+            ./kotlin build -m libmpv-kmp-view -p "$platform"
+          done
+          python3 scripts/apple_frameworks.py --platforms all --xcframework
+          scripts/check-swift-layer.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shared-typed-xcframework
+          path: dist/LibmpvKmp.xcframework.zip*
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
     name: attach to the release
-    needs: [natives, trees]
+    needs: [natives, trees, typed-framework]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -137,7 +180,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           overwrite_files: false
           name: libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}
-          body: "Native libraries for libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}. The natives jars on Maven Central are assembled from exactly the libmpv-kmp-natives zips. Each libmpv-kmp-symbols zip holds the unstripped copies of the same libraries, with the same build ids, for crash symbolication. Each libmpv-kmp-tree tarball is the static LGPL mpv tree that the desktop and Apple artifacts link. The libmpv-macos, libmpv-linux and libmpv-windows tarballs hold mpv as one shared library for apps in C. Libmpv.xcframework.zip holds it for Xcode. SOURCES.txt and the source tarballs are the source offer for the binaries."
+          body: "Native libraries for libmpv-kotlin-multiplatform ${{ github.event.inputs.tag }}. The natives jars on Maven Central are assembled from exactly the libmpv-kmp-natives zips. Each libmpv-kmp-symbols zip holds the unstripped copies of the same libraries, with the same build ids, for crash symbolication. Each libmpv-kmp-tree tarball is the static LGPL mpv tree that the desktop and Apple artifacts link. The libmpv-macos, libmpv-linux and libmpv-windows tarballs hold mpv as one shared library for apps in C. Libmpv.xcframework.zip holds it for Xcode. LibmpvKmp.xcframework.zip holds the typed Kotlin API and mpv for Swift. SOURCES.txt and the source tarballs are the source offer for the binaries."
           fail_on_unmatched_files: true
           files: |
             dist/*.zip

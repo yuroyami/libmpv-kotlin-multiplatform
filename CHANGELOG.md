@@ -11,9 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On iOS, `MpvView` turns the video track off while the app is in the background, and on again after it. `decodeInBackground` keeps it on. (#175)
 - `libmpv-kmp-compose` also builds for the desktop JVM, iOS and macOS. `MpvSurface(mpv, modifier, overlay)` and `rememberMpv { core -> }` work in common code. On Android, the `MpvSurface` overload with `vo`, `isOpaque` and `zOrder` now needs its `surfaceType`. (#174)
 - `libmpv-kmp-native` and `libmpv-kmp` also build for Kotlin/Native on Linux (`linuxX64` and `linuxArm64`). The core trusts the CA file of the system there. (#162)
+- `libmpv-kmp-native` and `libmpv-kmp` also build for tvOS, the tvOS simulator and the iOS simulator on Intel Macs (`tvosArm64`, `tvosSimulatorArm64`, `iosX64`). `MpvView` builds for them too. (#157, #158, #161)
+- Each release also holds `LibmpvKmp.xcframework.zip`, the typed API for Swift. The Swift package in `swift` adds async sequences, results that throw, and the SwiftUI view `MpvVideo`. (#178, #179)
+- On Apple platforms, `Flow.watch` gives the values of a flow to a callback until you close it. (#179)
 - `libmpv-kmp-native` and `libmpv-kmp` also build for Kotlin/Native on Windows (`mingwX64`). A program there ships `libmpv-2.dll` beside it. (#163)
 - Each release also holds mpv as one shared library with C headers, for macOS arm64, Linux x64 and arm64, and Windows x64, with a pkg-config file and a CMake package. (#159, #183)
-- Each release also holds `Libmpv.xcframework.zip` for macOS, iOS and the iOS simulator, so a Swift app can use the C API of mpv. (#177)
+- Each release also holds `Libmpv.xcframework.zip` for macOS, iOS, tvOS and their simulators, so a Swift app can use the C API of mpv. (#177)
 - Outside Android, a new core starts with `vo=null`. Before, a file that started before its surface lost its video. (#174)
 - The Windows build decodes with Direct3D 11 through `hwdec=d3d11va-copy`. (#154)
 - The Android artifact no longer ships `libavdevice.so`, which held no devices. It has nine libraries per ABI. An app that names the libraries, for example in a packaging exclusion, drops that name. (#15)
@@ -69,7 +72,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Stream providers (`addStreamProtocol`, `MpvStreamProvider`, `MpvStream`) work on the desktop JVM.
 - A desktop app that shrinks its build with ProGuard keeps `MpvNative` and the stream types itself. `docs/getting-started.md` has the rules. The Android artifacts bring the same rules by themselves.
 - `sample-desktop` plays a file in a window, or with `--console` prints each change of the playback state. `sample-ios` is new. Both show the Compose screen of `sample-shared`, which the Android sample shows too. (#185)
-- The JVM jar and the Apple klibs carry mpv, linked from static mpv trees that CI builds for `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. Each release attaches the six trees as `libmpv-kmp-tree-<platform>.tar.gz`.
+- The JVM jar and the Apple klibs carry mpv, linked from static mpv trees that CI builds for `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `ios-simulator-x64`, `tvos-arm64`, `tvos-simulator-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. Each release attaches the six trees as `libmpv-kmp-tree-<platform>.tar.gz`.
 - The trees are LGPL builds: mpv with `-Dgpl=false`, and FFmpeg without `--enable-gpl`. The desktop and Apple libraries are therefore LGPL-3.0-or-later, while the Android natives stay GPL-3.0-or-later. The POM names both licences. `docs/licensing.md` explains what each means for an app.
 - The Linux libraries play audio through a static alsa-lib 1.2.16.1, which reads the system's ALSA configuration and plugins. `BuildInfo.ALSA_LIB` names its version.
 - The Windows library is built with llvm-mingw and links a zlib 1.4 of its own. `BuildInfo.ZLIB` names its version. The DLL needs only Windows system DLLs and the Universal C Runtime.

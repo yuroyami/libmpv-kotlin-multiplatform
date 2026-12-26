@@ -5,7 +5,7 @@ An app that is not in Kotlin can use the same mpv build. Each GitHub release has
 | File | Holds |
 |---|---|
 | `libmpv-macos-arm64.tar.gz`, `libmpv-linux-x64.tar.gz`, `libmpv-linux-arm64.tar.gz`, `libmpv-windows-x64.tar.gz` | One shared library, the C headers, a pkg-config file, a CMake package, the licences and `BUILD-INFO.txt` |
-| `Libmpv.xcframework.zip` | The same library as a framework for macOS arm64, iOS arm64 and the arm64 iOS simulator |
+| `Libmpv.xcframework.zip` | The same library as a framework for macOS arm64, iOS arm64, tvOS arm64, the iOS simulator (arm64 and x86_64) and the tvOS simulator (arm64) |
 
 FFmpeg and the other dependencies are inside the library. It exports the functions of `client.h`, `render.h`, `render_gl.h` and `stream_cb.h`, and nothing else. [mpv's own documentation](https://mpv.io/manual/stable/#embedding-into-other-programs-libmpv) explains the API.
 
@@ -43,9 +43,30 @@ Add the XCFramework to an Xcode project with "Embed & Sign", or name it in a `Pa
 .binaryTarget(name: "Libmpv", path: "Libmpv.xcframework")
 ```
 
-Then `import Libmpv` gives Swift the C API. `verification/swift` is a complete project. CI plays a clip with it on macOS, and compiles it for iOS and the iOS simulator. Nobody has sent an app with this framework to the App Store yet.
+Then `import Libmpv` gives Swift the C API. `verification/swift` is a complete project. CI plays a clip with it on macOS, and compiles it for iOS, tvOS and their simulators. Nobody has sent an app with this framework to the App Store yet.
 
-There is no Swift API on top of the C API yet.
+## The typed API in Swift
+
+`LibmpvKmp.xcframework.zip` on the release page holds the typed Kotlin API of this project, `MpvView` and mpv itself. Use this framework or `Libmpv.xcframework`, not both, because each one holds a whole mpv.
+
+The folder `swift` of the repository is a Swift package over the framework, with the module `LibmpvSwift`. There is no package to add by URL yet: copy the folder, and put the unpacked `LibmpvKmp.xcframework` in it.
+
+```swift
+import LibmpvSwift
+
+let mpv = Mpv.companion.create()
+try mpv.initialize().get()                 // get() throws MpvFailure when the call failed
+let positions = mpv.values(of: MpvProperties.shared.TimePos, as: Double.self)
+try mpv.run("loadfile", url)
+
+for try await seconds in positions { print(seconds ?? 0) }
+```
+
+- `eventStream`, `logStream`, `playbackStream` and `values(of:as:)` are async sequences. Each one listens from the moment you ask for it, so take it before the command that causes the event.
+- `MpvVideo(mpv)` is the SwiftUI view, on macOS, iOS and tvOS. Close the core only after the view is gone.
+- Use `get()` on a result. The exported `getOrThrow` ends the app when the call failed, because Swift cannot catch a Kotlin exception.
+
+`swift/Sources/SwiftUISample` is a small player. CI plays a clip through the package on macOS, and compiles it for the iOS simulator. A person watched the sample play on a Mac. Nobody has run it on a device yet.
 
 ## What an app must do
 
