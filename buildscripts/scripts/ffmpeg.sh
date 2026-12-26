@@ -76,7 +76,7 @@ else
 		macos|ios*) args+=(--enable-{videotoolbox,audiotoolbox}) ;;
 		linux) args+=(--enable-pic) ;;
 		# mbedtls has no .pc to name its Windows libraries, so its configure probe needs them here.
-		windows) args+=(--disable-pthreads --enable-w32threads --extra-libs="-lws2_32 -lbcrypt") ;;
+		windows) args+=(--disable-pthreads --enable-{w32threads,d3d11va,dxva2} --extra-libs="-lws2_32 -lbcrypt") ;;
 	esac
 fi
 ../configure "${args[@]}"

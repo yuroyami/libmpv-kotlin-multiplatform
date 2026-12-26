@@ -6,9 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- The Windows build decodes with Direct3D 11 through `hwdec=d3d11va-copy`. (#154)
 - The Android artifact no longer ships `libavdevice.so`, which held no devices. It has nine libraries per ABI. An app that names the libraries, for example in a packaging exclusion, drops that name. (#15)
 - The native libraries of the desktop JVM have one artifact per system: `libmpv-kmp-macos-arm64-natives`, `libmpv-kmp-linux-x64-natives`, `libmpv-kmp-linux-arm64-natives` and `libmpv-kmp-windows-x64-natives`. A desktop app adds the ones it needs. Without one, the error at the first use names the artifact. (#164)
-- `libmpv-kmp-view` also builds for the desktop JVM, macOS and iOS. `MpvView` is an AWT component on the JVM, and it holds an AppKit or a UIKit view on macOS and iOS. It shows frames that mpv draws on the CPU. `MpvPixelClient` does the same on a KiteCanvas host of your own. The Android API does not change. (#170)
+- `libmpv-kmp-view` also builds for the desktop JVM, macOS and iOS. `MpvView` is an AWT component on the JVM, and it holds an AppKit or a UIKit view on macOS and iOS. `MpvPixelClient` shows frames that mpv draws on the CPU on a KiteCanvas host of your own. The Android API does not change. (#170)
 - Commands answer typed results. Every function of `MpvCommands` returns an `MpvTypedCommand`, and `Mpv.command` and `Mpv.commandAsync` return its type: `loadFile` answers the `Long` id of the playlist entry, `expandText` a `String`, `screenshotRaw` an `MpvRawImage`, and a command without a result `Unit`. An answer of another shape is a `Fail` that names the command, where `expandText` and `expandPath` used to answer an empty string. Code that read the raw node of a catalog command either uses the typed value, or declares the command as `MpvCommand` to get the node as before. `MpvView.playFile` answers the `Long` id and `MpvView.seek` answers `Unit`. (#87)
 - `MpvCommands` gains the arguments it lacked: `arg` of `scriptBinding`, `comment` of `keybind`, `preserveOptions` of `playlistPlayIndex`, `albumArt` of `videoAdd`, and null bounds for `dumpCache`. A test now compares every argument with what mpv lists, not only the names. (#90)
 - `MpvProperties.VideoRotate` reads `no` back as `VideoRotation.No`, where it answered `Degrees(0)`. (#90)

@@ -16,7 +16,7 @@ For an app this means: shipping the Android natives makes the app subject to the
 
 The desktop JNI libraries (macOS, Linux and Windows) and the Apple klibs link a static mpv tree. A static tree is a folder of static libraries for one platform, built by `buildscripts/buildall.sh --platform`. Every tree is an LGPL build:
 
-- mpv is built with `-Dgpl=false`, which leaves out its GPL-only parts.
+- mpv is built with `-Dgpl=false`, which leaves out its GPL-only parts. The OpenGL renderer is not one of them.
 - FFmpeg is built without `--enable-gpl`, and with `--enable-version3` because Mbed TLS needs it. That makes FFmpeg LGPL-3.0-or-later.
 - The other libraries are the ones of the Android build, without the NDK's libc++. The Linux trees leave the NDK's libc++ out and add fontconfig (MIT) and alsa-lib (LGPL-2.1-or-later). The macOS and iOS trees leave fontconfig out, because CoreText is their font provider. The Windows tree adds zlib (zlib licence) and the runtime of llvm-mingw (libc++ and libunwind under Apache-2.0 with the LLVM exception, the MinGW-w64 runtime and winpthreads under permissive licences).
 

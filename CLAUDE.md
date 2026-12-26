@@ -135,10 +135,14 @@ Each line is something that bit someone. Delete a line when it stops being true.
   The Windows DLL also exports mpv's own dllexport functions, which is harmless there.
 - FFmpeg's configure reads an exported `build_suffix` as its own `--build-suffix` and renames every library.
   The build scripts call their folder suffix `dir_suffix` for that reason.
-- mpv's `gl` feature defaults to enabled, not auto, so `--auto-features=disabled` leaves it on. The trees pass
-  `-Dgl=disabled`.
+- mpv's `videotoolbox-gl` is macOS code and does not compile for iOS. On iOS, `ios-gl` alone shows VideoToolbox frames.
+- The trees build mpv's OpenGL renderer with `plain-gl`, which has no window code. macOS has no `videotoolbox-gl`: it needs
+  `gl-cocoa`, whose Swift sources use `MetalLayer`, which mpv compiles only with Vulkan (mpv 0.42.0). So macOS uses
+  `videotoolbox-copy`.
 - `ao_coreaudio` needs the `cfstr_*` helpers of `osdep/utils-mac.c`, which mpv compiles only with cocoa, and cocoa
   needs Swift. `mpv.sh` compiles that one file into the macOS `libmpv.a`.
+- The Windows tree has Direct3D decoding with no Direct3D output, a combination mpv does not build by itself (mpv 0.42.0).
+  `mpv.sh` passes one define and compiles `d3d11_helpers.c` into the Windows `libmpv.a`.
 - `ao_audiounit` uses `AVAudioSession`, but mpv names no AVFoundation, so `mpv.sh` adds it to the iOS `mpv.pc`.
 - Exporting `IPHONEOS_DEPLOYMENT_TARGET` makes Apple clang build FFmpeg's host tools for iOS, and macOS kills
   them. The iOS flags carry `-mios-version-min` instead.
