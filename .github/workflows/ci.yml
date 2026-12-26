@@ -61,7 +61,7 @@ jobs:
           merge-multiple: true
       - run: |
           mkdir -p buildscripts/prefix
-          for p in macos-arm64 ios-arm64 ios-simulator-arm64 linux-x64 linux-arm64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
+          for p in macos-arm64 ios-arm64 ios-simulator-arm64 linux-x64 linux-arm64 windows-x64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
       # mpv returns no core under a numeric locale other than C. The JVM takes the user's locale, so test a decimal comma.
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p jvm
         env:
@@ -69,12 +69,14 @@ jobs:
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p macosArm64
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosSimulatorArm64
       - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p iosArm64
-      # Kotlin/Native cross-compiles for Linux. The job "native core on Linux" runs these test programs.
-      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p linuxX64 -p linuxArm64
+      # Kotlin/Native cross-compiles for Linux and Windows. The "native core on" jobs run these test programs.
+      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p linuxX64 -p linuxArm64 -p mingwX64
       - uses: actions/upload-artifact@v7
         with:
-          name: linux-native-tests
-          path: build/tasks/*_linkLinux*TestDebug/*.kexe
+          name: native-tests
+          path: |
+            build/tasks/*_linkLinux*TestDebug/*.kexe
+            build/tasks/*_linkMingw*TestDebug/*.exe
           if-no-files-found: error
           retention-days: 7
       - name: Check that every native klib binds a tree
@@ -155,7 +157,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: linux-native-tests
+          name: native-tests
           path: tests
       - run: sudo apt-get update && sudo apt-get install -y libasound2t64 libatomic1 libcrypt1 fontconfig-config fonts-dejavu-core
       - name: Run the test programs
@@ -165,6 +167,32 @@ jobs:
           count=0
           for test in tests/*_linkLinux"$TARGET"TestDebug/*.kexe; do
             chmod +x "$test"
+            "$test"
+            count=$((count + 1))
+          done
+          [ "$count" -eq 2 ] || { echo "::error::ran $count test programs, not 2"; exit 1; }
+
+  windows-native:
+    name: native core on Windows
+    needs: desktop
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-tests
+          path: tests
+      - uses: actions/download-artifact@v8
+        with:
+          name: shared-windows-x64
+          path: shared
+      - name: Run the test programs
+        shell: bash
+        run: |
+          tar -xzf shared/libmpv-windows-x64.tar.gz
+          count=0
+          for test in tests/*_linkMingwX64TestDebug/*.exe; do
+            cp libmpv-windows-x64/bin/libmpv-2.dll "$(dirname "$test")/"
             "$test"
             count=$((count + 1))
           done

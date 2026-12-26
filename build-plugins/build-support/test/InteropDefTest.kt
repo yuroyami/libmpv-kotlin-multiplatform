@@ -39,6 +39,18 @@ class InteropDefTest {
     }
 
     @Test
+    fun windowsBindsTheImportLibraryOfTheDll() {
+        val tree = createTempDirectory().toFile()
+        assertEquals(InteropSource.HeadersOnly, interopSource("mingw_x64", tree, "/opt/homebrew"))
+        tree.resolve("lib").mkdirs()
+        tree.resolve("lib/libmpv.dll.a").writeText("")
+        val def = renderInteropDef(headers, renderHelper = HELPER, source = interopSource("mingw_x64", tree, "/opt/homebrew"))
+        common(def)
+        assertTrue("staticLibraries = libmpv.dll.a" in def.lines())
+        assertTrue("libraryPaths = ${tree.resolve("lib").path}" in def.lines())
+    }
+
+    @Test
     fun headersOnlyLinksNothing() {
         val def = renderInteropDef(headers, renderHelper = HELPER, source = InteropSource.HeadersOnly)
         common(def)

@@ -320,4 +320,20 @@ static inline void mpv_kmp_sw_free(mpv_kmp_sw_render *r) {
     free(r);
 }
 
+/* A mutex for the stream callbacks of Kotlin/Native, whose name for pthread_mutex_t differs on Windows. */
+static inline pthread_mutex_t *mpv_kmp_mutex_create(void) {
+    pthread_mutex_t *mutex = (pthread_mutex_t *) malloc(sizeof(pthread_mutex_t));
+    if (mutex) pthread_mutex_init(mutex, NULL);
+    return mutex;
+}
+
+static inline void mpv_kmp_mutex_lock(pthread_mutex_t *mutex) { pthread_mutex_lock(mutex); }
+
+static inline void mpv_kmp_mutex_unlock(pthread_mutex_t *mutex) { pthread_mutex_unlock(mutex); }
+
+static inline void mpv_kmp_mutex_free(pthread_mutex_t *mutex) {
+    pthread_mutex_destroy(mutex);
+    free(mutex);
+}
+
 #endif

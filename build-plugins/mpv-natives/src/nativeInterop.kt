@@ -12,7 +12,7 @@ import java.nio.file.Path
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.writeText
 
-/** Writes the cinterop def of [konanTarget]: a static tree, Homebrew's mpv on macOS (dev mode), or headers only. */
+/** Writes the cinterop def of [konanTarget]: a static tree, the DLL on Windows, Homebrew's mpv on macOS (dev mode), or headers only. */
 @TaskAction
 fun writeMpvInterop(
     konanTarget: String,
@@ -25,6 +25,7 @@ fun writeMpvInterop(
     val source = interopSource(konanTarget, prefixTree.toFile(), homebrewPrefix)
     val kind = when (source) {
         is InteropSource.Prefix -> "the static tree at $prefixTree"
+        is InteropSource.Dll -> "the import library in ${source.libraryPath}"
         is InteropSource.Dev -> "dev mode, Homebrew's mpv in ${source.homebrewPrefix}"
         InteropSource.HeadersOnly -> "headers-only: no prefix tree at $prefixTree, so nothing that uses the klib links"
     }

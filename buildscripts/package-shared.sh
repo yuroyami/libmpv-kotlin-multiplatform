@@ -73,6 +73,9 @@ case "$platform" in
     { echo "LIBRARY $library"; echo EXPORTS; cat "$work/api.txt"; } > "$work/mpv.def"
     $CXX -shared -static -Wl,-Bstatic "${wanted[@]}" "${libs[@]}" "$work/mpv.def" -Wl,--strip-debug \
       -Wl,--out-implib,"$work/libmpv.dll.a" -o "$work/$library"
+    # The mingwX64 library links the DLL, so the tree holds both files. package-tree.sh packs the import library.
+    cp "$work/libmpv.dll.a" "$tree/lib/"
+    cp "$work/$library" "$tree/bin/"
     ;;
 esac
 

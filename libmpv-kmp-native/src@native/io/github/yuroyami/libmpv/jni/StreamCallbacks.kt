@@ -9,6 +9,10 @@ import io.github.yuroyami.libmpv.cinterop.mpv_stream_cb_info
 import io.github.yuroyami.libmpv.stream.MpvStream
 import io.github.yuroyami.libmpv.stream.MpvStreamProvider
 import io.github.yuroyami.libmpv.stream.NativeStreamBuffer
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_mutex_create
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_mutex_free
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_mutex_lock
+import io.github.yuroyami.libmpv.cinterop.mpv_kmp_mutex_unlock
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.CPointer
@@ -22,26 +26,20 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.staticCFunction
 import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.toKString
-import platform.posix.pthread_mutex_destroy
-import platform.posix.pthread_mutex_init
-import platform.posix.pthread_mutex_lock
-import platform.posix.pthread_mutex_t
-import platform.posix.pthread_mutex_unlock
 
 // The Kotlin/Native side of native/jni/stream_cb.cpp: the same owners, locks and answers to mpv.
 
-/** A pthread mutex: mpv calls in from its own threads, where no coroutine lock fits. */
+/** A pthread mutex of `render_sw.h`: mpv calls in from its own threads, where no coroutine lock fits. */
 internal class Mutex {
-    private val mutex = nativeHeap.alloc<pthread_mutex_t>().also { pthread_mutex_init(it.ptr, null) }
+    private val mutex = checkNotNull(mpv_kmp_mutex_create()) { "no memory for a mutex" }
 
     fun <R> withLock(block: () -> R): R {
-        pthread_mutex_lock(mutex.ptr)
-        try { return block() } finally { pthread_mutex_unlock(mutex.ptr) }
+        mpv_kmp_mutex_lock(mutex)
+        try { return block() } finally { mpv_kmp_mutex_unlock(mutex) }
     }
 
     fun free() {
-        pthread_mutex_destroy(mutex.ptr)
-        nativeHeap.free(mutex)
+        mpv_kmp_mutex_free(mutex)
     }
 }
 

@@ -7,12 +7,21 @@ sealed interface InteropSource {
     /** A static tree at `buildscripts/prefix/<platform>/`. cinterop embeds its archives in the klib. */
     data class Prefix(val line: LinkLine) : InteropSource
 
+    /**
+     * mpv as a DLL, through its import library in [libraryPath]. The Windows tree uses another C runtime than Kotlin/Native,
+     * so a program cannot link it statically.
+     */
+    data class Dll(val libraryPath: String) : InteropSource
+
     /** Homebrew's shared mpv, for local work on macOS. A release refuses it. */
     data class Dev(val homebrewPrefix: String) : InteropSource
 
     /** No mpv at all: the klib builds, and nothing that uses it links. */
     data object HeadersOnly : InteropSource
 }
+
+/** The import library of `libmpv-2.dll`, which `buildscripts/package-shared.sh windows-x64` adds to the tree. */
+const val IMPORT_LIBRARY: String = "libmpv.dll.a"
 
 const val INTEROP_SOURCE_MARKER: String = "# libmpv-kmp-source:"
 
@@ -36,6 +45,11 @@ fun renderInteropDef(headersDir: File, source: InteropSource, renderHelper: Stri
             // pthreads are part of libSystem anyway.
             appendLine("linkerOpts = ${source.line.systemFlags.filter { it != "-pthread" }.joinToString(" ")}")
         }
+        is InteropSource.Dll -> {
+            appendLine("$INTEROP_SOURCE_MARKER prefix")
+            appendLine("staticLibraries = $IMPORT_LIBRARY")
+            appendLine("libraryPaths = ${source.libraryPath}")
+        }
         is InteropSource.Dev -> {
             appendLine("$INTEROP_SOURCE_MARKER dev")
             appendLine("linkerOpts = -L${source.homebrewPrefix}/lib -lmpv")
@@ -47,8 +61,10 @@ fun renderInteropDef(headersDir: File, source: InteropSource, renderHelper: Stri
     append(renderHelper)
 }
 
-/** The mpv a Kotlin/Native target binds: the static tree, Homebrew's mpv on macOS, or headers only. */
+/** The mpv a Kotlin/Native target binds: the static tree, the DLL on Windows, Homebrew's mpv on macOS, or headers only. */
 fun interopSource(konanTarget: String, prefixTree: File, homebrewPrefix: String): InteropSource = when {
+    konanTarget == "mingw_x64" ->
+        if (prefixTree.resolve("lib/$IMPORT_LIBRARY").isFile) InteropSource.Dll(prefixTree.resolve("lib").path) else InteropSource.HeadersOnly
     prefixTree.resolve("lib/pkgconfig/mpv.pc").isFile -> InteropSource.Prefix(splitLinkLine(pkgConfigLibs(prefixTree, static = true)))
     konanTarget == "macos_arm64" && File(homebrewPrefix, "lib/pkgconfig/mpv.pc").isFile -> InteropSource.Dev(homebrewPrefix)
     else -> InteropSource.HeadersOnly

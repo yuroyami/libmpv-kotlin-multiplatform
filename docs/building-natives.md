@@ -95,7 +95,7 @@ The platforms are `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `linux-x64`
 ### The tasks
 
 - `link` runs in each desktop natives module, such as `libmpv-kmp-linux-x64-natives`, and links the JNI library of its platform. The output goes into the jar of that module under `libmpv-kmp-native/<platform>/`, beside a `manifest.txt`. The macOS link uses `xcrun clang++`, the Linux links the clang of Kotlin/Native, and the Windows link the llvm-mingw that built its tree.
-- `mpvInteropMacosArm64`, `mpvInteropIosArm64`, `mpvInteropIosSimulatorArm64`, `mpvInteropLinuxX64` and `mpvInteropLinuxArm64` write the cinterop definition of one Kotlin/Native target.
+- `mpvInteropMacosArm64`, `mpvInteropIosArm64`, `mpvInteropIosSimulatorArm64`, `mpvInteropLinuxX64`, `mpvInteropLinuxArm64` and `mpvInteropMingwX64` write the cinterop definition of one Kotlin/Native target.
 - A platform without a tree still builds. Its JNI library is missing, and its klib has the headers only, so an app that uses that klib does not link.
 
 The C++ compiles against the vendored headers in `libmpv-kmp-native/native/include/mpv/`, never against an installed mpv. When `v_mpv` changes, copy `client.h`, `stream_cb.h` and `render.h` again from `buildscripts/deps/mpv/include/mpv/`. The `mpvHeaders` check fails until the copies match.

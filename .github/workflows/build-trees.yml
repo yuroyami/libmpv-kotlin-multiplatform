@@ -108,6 +108,14 @@ jobs:
       - name: Build mpv
         run: buildscripts/buildall.sh --platform ${{ matrix.platform }} -n mpv
 
+      # mpv as one shared library with headers for apps in C, and as a framework for Xcode.
+      # Before the tree is packed: on Windows this adds the import library to the tree.
+      - name: Pack the shared library
+        run: |
+          buildscripts/package-shared.sh ${{ matrix.platform }}
+          # An artifact upload follows links, and a macOS framework has them.
+          if [ -d "build/apple/${{ matrix.platform }}" ]; then tar -C build/apple -czf framework.tar.gz ${{ matrix.platform }}; fi
+
       # The release asset: archives, headers, BUILD-INFO.txt and MANIFEST.txt, in a tarball that keeps the
       # usr and local links, which an artifact upload would follow.
       - name: Pack the tree
@@ -119,13 +127,6 @@ jobs:
           path: dist/libmpv-kmp-tree-${{ matrix.platform }}.tar.gz*
           if-no-files-found: error
           retention-days: 7
-
-      # mpv as one shared library with headers for apps in C, and as a framework for Xcode.
-      - name: Pack the shared library
-        run: |
-          buildscripts/package-shared.sh ${{ matrix.platform }}
-          # An artifact upload follows links, and a macOS framework has them.
-          if [ -d "build/apple/${{ matrix.platform }}" ]; then tar -C build/apple -czf framework.tar.gz ${{ matrix.platform }}; fi
 
       - uses: actions/upload-artifact@v7
         if: ${{ !startsWith(matrix.platform, 'ios-') }}

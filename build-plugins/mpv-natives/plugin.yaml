@@ -47,6 +47,15 @@ tasks:
       prefixTree: ${project.rootDir}/buildscripts/prefix/linux-arm64
       defFile: ${taskOutputDir}/def/mpv.def
 
+  mpvInteropMingwX64:
+    action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeMpvInterop
+      konanTarget: mingw_x64
+      homebrewPrefix: ${pluginSettings.homebrewPrefix}
+      mpvHeaders: ${module.rootDir}/native/include
+      renderHelper: ${module.rootDir}/native/jni/render_sw.h
+      prefixTree: ${project.rootDir}/buildscripts/prefix/windows-x64
+      defFile: ${taskOutputDir}/def/mpv.def
+
   nativeInterop:
     action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.checkNativeInterop
       defFiles:
@@ -55,6 +64,7 @@ tasks:
         - ${tasks.mpvInteropIosSimulatorArm64.action.defFile}
         - ${tasks.mpvInteropLinuxX64.action.defFile}
         - ${tasks.mpvInteropLinuxArm64.action.defFile}
+        - ${tasks.mpvInteropMingwX64.action.defFile}
 
   crossToolchains:
     action: !io.github.yuroyami.libmpv.buildplugins.mpvnatives.writeCrossToolchains
@@ -85,6 +95,8 @@ generated:
       fragment: "@linuxX64"
     - defFile: ${tasks.mpvInteropLinuxArm64.action.defFile}
       fragment: "@linuxArm64"
+    - defFile: ${tasks.mpvInteropMingwX64.action.defFile}
+      fragment: "@mingwX64"
 
 checks:
   # The vendored mpv headers match buildscripts/deps/mpv when that checkout exists.
