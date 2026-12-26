@@ -45,7 +45,7 @@ jobs:
     name: JVM, macOS and iOS core on macOS
     needs: [trees, natives]
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -54,14 +54,16 @@ jobs:
           key: kotlin-desktop-${{ hashFiles('kotlin', 'project.yaml', '*.module-template.yaml', '**/module.yaml', 'libs.versions.toml', 'build-plugins/**/plugin.yaml') }}
           restore-keys: |
             kotlin-desktop-
-      # The JNI library and the Apple klibs link the static trees, never Homebrew's mpv.
+      # The JNI library and the Apple klibs link the static trees, never Homebrew's mpv. The Linux and Windows trees come
+      # later: with them, the JVM tests and the desktop sample also link those JNI libraries, and this runner has no
+      # llvm-mingw.
       - uses: actions/download-artifact@v8
         with:
           pattern: tree-*
           merge-multiple: true
       - run: |
           mkdir -p buildscripts/prefix
-          for p in macos-arm64 ios-arm64 ios-simulator-arm64 ios-simulator-x64 tvos-arm64 tvos-simulator-arm64 linux-x64 linux-arm64 windows-x64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
+          for p in macos-arm64 ios-arm64 ios-simulator-arm64 ios-simulator-x64 tvos-arm64 tvos-simulator-arm64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
       # mpv returns no core under a numeric locale other than C. The JVM takes the user's locale, so test a decimal comma.
       - run: ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p jvm
         env:
@@ -88,8 +90,14 @@ jobs:
         run: |
           python3 scripts/apple_frameworks.py --platforms macosArm64,iosSimulatorArm64 --build-type debug --xcframework
           scripts/check-swift-layer.sh
+      - name: Build the iOS and desktop samples
+        run: |
+          ./kotlin build -m sample-ios -p iosSimulatorArm64
+          ./kotlin build -m sample-desktop
       # Kotlin/Native cross-compiles for Linux and Windows. The "native core on" jobs run these test programs.
-      - run: ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p linuxX64 -p linuxArm64 -p mingwX64
+      - run: |
+          for p in linux-x64 linux-arm64 windows-x64; do tar -xzf "libmpv-kmp-tree-$p.tar.gz" -C buildscripts/prefix; done
+          ./kotlin build -m libmpv-kmp-native -m libmpv-kmp -p linuxX64 -p linuxArm64 -p mingwX64
       - uses: actions/upload-artifact@v7
         with:
           name: native-tests
@@ -103,10 +111,6 @@ jobs:
           # `do` is a command of the kotlin script here, not the shell keyword.
           # shellcheck disable=SC1010
           ./kotlin do checkNativeInterop
-      - name: Build the iOS and desktop samples
-        run: |
-          ./kotlin build -m sample-ios -p iosSimulatorArm64
-          ./kotlin build -m sample-desktop
       - run: ./kotlin check klibAbi -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas
       # The artifacts for the emulator jobs. A publish builds every platform, and only a Mac runs the Apple
       # cinterop, so the Linux emulator jobs take the staged copy from here.
