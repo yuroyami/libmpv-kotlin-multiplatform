@@ -97,23 +97,28 @@ jobs:
           retention-days: 7
 
   linux:
-    name: JVM core on Linux
+    name: JVM core on Linux ${{ matrix.arch }}
     needs: trees
-    runs-on: ubuntu-26.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-26.04 }
+          - { arch: arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
         with:
           path: ~/.cache/JetBrains/Kotlin
-          key: kotlin-linux-${{ hashFiles('kotlin', 'project.yaml', '*.module-template.yaml', '**/module.yaml', 'libs.versions.toml', 'build-plugins/**/plugin.yaml') }}
+          key: kotlin-linux-${{ matrix.arch }}-${{ hashFiles('kotlin', 'project.yaml', '*.module-template.yaml', '**/module.yaml', 'libs.versions.toml', 'build-plugins/**/plugin.yaml') }}
           restore-keys: |
-            kotlin-linux-
-            kotlin-gate-
+            kotlin-linux-${{ matrix.arch }}-
       # The trees job links the Linux library on macOS. This job has no tree, so the build here links nothing.
       - uses: actions/download-artifact@v8
         with:
-          name: jni-linux-x64
+          name: jni-linux-${{ matrix.arch }}
           path: jni
       # The configuration files of the system alsa-lib. LinuxAudioTest replaces the top file with ALSA_CONFIG_PATH.
       # fontconfig's system configuration and DejaVu, which has Latin and Arabic, for SubtitleFontTest.
