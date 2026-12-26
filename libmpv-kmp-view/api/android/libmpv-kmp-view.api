@@ -64,13 +64,12 @@ public final class io/github/yuroyami/libmpv/view/MpvOptions$Companion {
 
 public final class io/github/yuroyami/libmpv/view/MpvSurfaceClient : io/github/yuroyami/kitecanvas/surface/SurfaceClient {
 	public synthetic fun <init> (Lio/github/yuroyami/libmpv/Mpv;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDrawsWithCanvas ()Z
 	public final fun getMpv ()Lio/github/yuroyami/libmpv/Mpv;
 	public fun onSurfaceGone (Landroid/view/Surface;)V
-	public synthetic fun onSurfaceGone (Ljava/lang/Object;)V
-	public fun onSurfaceReady (Landroid/view/Surface;II)V
-	public synthetic fun onSurfaceReady (Ljava/lang/Object;II)V
-	public fun onSurfaceResized (Landroid/view/Surface;II)V
-	public synthetic fun onSurfaceResized (Ljava/lang/Object;II)V
+	public fun onSurfaceReady (Landroid/view/Surface;Lio/github/yuroyami/kitecanvas/surface/SurfaceSize;)V
+	public fun onSurfaceRedrawNeeded (Landroid/view/Surface;)V
+	public fun onSurfaceResized (Landroid/view/Surface;Lio/github/yuroyami/kitecanvas/surface/SurfaceSize;)V
 }
 
 public final class io/github/yuroyami/libmpv/view/MpvView : android/widget/FrameLayout {

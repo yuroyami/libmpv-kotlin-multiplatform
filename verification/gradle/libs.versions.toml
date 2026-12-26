@@ -2,6 +2,8 @@
 # in the repository root. The androidx test versions are the ones the Gradle build used before the
 # move, because they still run on API 21.
 [versions]
+# As in the libs.versions.toml of the library build.
+kitecanvas = "0.4.0"
 kotlin = "2.5.0"
 agp = "9.5.3"
 androidxTestCore = "1.8.0-alpha04"
@@ -16,6 +18,7 @@ composeFloor = "1.13.0"
 activityCompose = "1.14.0-alpha03"
 
 [libraries]
+kitecanvas-pixels-compose = { module = "io.github.yuroyami:kitecanvas-pixels-compose", version.ref = "kitecanvas" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTestCore" }

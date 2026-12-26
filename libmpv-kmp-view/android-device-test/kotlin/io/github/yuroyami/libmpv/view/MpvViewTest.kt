@@ -7,6 +7,7 @@ import android.view.Surface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.yuroyami.kitecanvas.surface.SurfaceSize
 import io.github.yuroyami.libmpv.EndFileReason
 import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
 import io.github.yuroyami.libmpv.KeepOpenMode
@@ -139,7 +140,7 @@ class MpvViewTest {
             withTimeout(20_000) { loaded.await() }
             assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "mpv dropped the video track before the surface came")
 
-            client.onSurfaceReady(surface, 320, 240)
+            client.onSurfaceReady(surface, SurfaceSize(320, 240))
             withTimeout(20_000) { while (mpv.getString("current-vo") != "gpu") delay(50) }
             assertNotNull(mpv[MpvProperties.CurrentTrackVideo].getOrNull(), "the video track is gone after the surface came")
         } finally {
@@ -161,14 +162,14 @@ class MpvViewTest {
         val (leaving, arriving) = textures.map { Surface(it) }
         val client = MpvSurfaceClient(mpv, VideoOutput.Gpu)
         try {
-            client.onSurfaceReady(leaving, 64, 64)
-            client.onSurfaceReady(arriving, 64, 64)
+            client.onSurfaceReady(leaving, SurfaceSize(64, 64))
+            client.onSurfaceReady(arriving, SurfaceSize(64, 64))
             client.onSurfaceGone(leaving)
             assertSame(arriving, mpv.attachedSurface)
             assertEquals("gpu", mpv.getString("vo"))
 
             mpv.close()
-            client.onSurfaceResized(arriving, 32, 32)
+            client.onSurfaceResized(arriving, SurfaceSize(32, 32))
             client.onSurfaceGone(arriving)
         } finally {
             mpv.close()

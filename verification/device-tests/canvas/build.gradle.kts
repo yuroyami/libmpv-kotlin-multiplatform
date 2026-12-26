@@ -61,6 +61,8 @@ kotlin {
                 implementation(libs.androidx.test.ext.junit)
                 // The library keeps Compose UI internal, and the tests use its ImageBitmap directly.
                 implementation(libs.compose.ui)
+                // The same for the LiveImage of the pixel path, which the fallback test reads.
+                implementation(libs.kitecanvas.pixels.compose)
             }
         }
     }

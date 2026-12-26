@@ -7,7 +7,6 @@ public final class io/github/yuroyami/libmpv/canvas/MpvRenderer : java/lang/Auto
 	public static final field $stable I
 	public fun <init> (Lio/github/yuroyami/libmpv/Mpv;)V
 	public fun close ()V
-	public final fun currentFrame ()Landroidx/compose/ui/graphics/ImageBitmap;
 	public final fun getFrameNumber ()Landroidx/compose/runtime/State;
 	public final fun getMpv ()Lio/github/yuroyami/libmpv/Mpv;
 	public final fun getStats ()Lkotlinx/coroutines/flow/StateFlow;
@@ -41,5 +40,9 @@ public final class io/github/yuroyami/libmpv/canvas/MpvRendererStats {
 	public final fun getWidth ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/libmpv/canvas/MpvRenderer_androidKt {
+	public static final fun rememberMpvPainter-8BXIMaA (Lio/github/yuroyami/libmpv/canvas/MpvRenderer;ILandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/graphics/painter/Painter;
 }
 

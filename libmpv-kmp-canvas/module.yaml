@@ -65,6 +65,12 @@ settings:
       name: libmpv-kmp-canvas
       description: "libmpv-kotlin-multiplatform's experimental Compose canvas: mpv drawn as a Compose image that Compose can transform, blur or capture. Android draws through the GPU, the desktop JVM, macOS and iOS through mpv's software renderer. Use the same version as libmpv-kmp."
 
+# GpuImage, which only the Android path uses.
+settings@android:
+  kotlin:
+    optIns:
+      - io.github.yuroyami.kitecanvas.surface.ExperimentalSurfaceApi
+
 # -Xexport-kdoc keeps the KDoc in the native klibs.
 settings@native:
   kotlin:
