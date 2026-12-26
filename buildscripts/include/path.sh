@@ -38,6 +38,16 @@ if [ "${target_os:-android}" == "android" ]; then
 
 	toolchain=$(echo "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/"*)
 	export PATH="$toolchain/bin:$ANDROID_NDK_HOME:$PATH"
+
+	# LIBMPV_KMP_CCACHE=1 compiles through ccache: links with the compilers' names come first on PATH.
+	# The NDK's compilers are scripts that stay the same when its clang changes, so the NDK version identifies them.
+	if [ "${LIBMPV_KMP_CCACHE:-}" == 1 ] && [ -n "$CC" ]; then
+		ccache_bin="$ROOT/build/ccache-bin"
+		mkdir -p "$ccache_bin"
+		for compiler in "$CC" "$CXX"; do ln -sf "$(command -v ccache)" "$ccache_bin/$compiler"; done
+		export PATH="$ccache_bin:$PATH"
+		export CCACHE_COMPILERCHECK="string:ndk$v_ndk" CCACHE_BASEDIR="$ROOT"
+	fi
 fi
 
 # pkg-config must only see the prefix being built

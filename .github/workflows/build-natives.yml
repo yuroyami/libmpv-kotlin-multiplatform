@@ -30,7 +30,7 @@ jobs:
       - name: Install the build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf automake libtool pkg-config ninja-build nasm python3-jinja2 gperf
+          sudo apt-get install -y autoconf automake libtool pkg-config ninja-build nasm python3-jinja2 gperf ccache
           # Ubuntu's meson is 1.3, and fontconfig needs 1.11 or newer.
           pipx install meson
 
@@ -94,9 +94,26 @@ jobs:
           path: buildscripts/prefix/${{ matrix.arch }}
           key: prefix-${{ matrix.arch }}-${{ steps.pins.outputs.prefix_id }}-${{ hashFiles('buildscripts/buildall.sh', 'buildscripts/include/path.sh', 'buildscripts/scripts/*.sh', '!buildscripts/scripts/mpv.sh', '!buildscripts/scripts/jni.sh') }}
 
+      # A changed pin changes the key of the prefix cache and rebuilds every library. The compiler cache survives
+      # that, so only the files that differ compile again.
+      - name: Restore the compiler cache
+        if: steps.prefix.outputs.cache-hit != 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ matrix.arch }}-${{ steps.pins.outputs.prefix_id }}-${{ hashFiles('buildscripts/scripts/*.sh') }}
+          restore-keys: |
+            ccache-${{ matrix.arch }}-
+
       - name: Build the dependencies (cache miss)
         if: steps.prefix.outputs.cache-hit != 'true'
-        run: buildscripts/buildall.sh --arch ${{ matrix.arch }} --deps-only
+        env:
+          LIBMPV_KMP_CCACHE: "1"
+          CCACHE_DIR: /home/runner/.cache/ccache
+          CCACHE_MAXSIZE: 500M
+        run: |
+          buildscripts/buildall.sh --arch ${{ matrix.arch }} --deps-only
+          ccache --show-stats
 
       - name: Save the dependency prefix (cache miss)
         if: steps.prefix.outputs.cache-hit != 'true'
