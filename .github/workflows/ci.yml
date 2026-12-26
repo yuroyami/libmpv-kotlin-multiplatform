@@ -82,12 +82,15 @@ jobs:
           if [ -z "$device" ]; then echo "::warning::This runner has no tvOS simulator, so the tvOS core tests did not run."; exit 0; fi
           xcrun simctl bootstatus "$device" -b
           count=0
+          # Every program runs, so one run shows every failure.
+          failed=""
           for test in build/tasks/*_linkTvosSimulatorArm64TestDebug/*.kexe; do
-            xcrun simctl spawn "$device" "$PWD/$test"
+            xcrun simctl spawn "$device" "$PWD/$test" || failed="$failed $(basename "$test")"
             count=$((count + 1))
           done
           xcrun simctl shutdown "$device"
           [ "$count" -eq 3 ] || { echo "::error::ran $count test programs, not 3"; exit 1; }
+          [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
       # The release links the framework for every Apple platform. Two of them are enough to test the script and swift/.
       - name: Link the typed framework and play a clip from Swift
         run: |
