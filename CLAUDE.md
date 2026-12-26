@@ -115,6 +115,8 @@ Each line is something that bit someone. Delete a line when it stops being true.
   alias of one platform.
 - Every `./kotlin test` names its platforms (`-p jvm`, `-p macosArm64`, `-p iosSimulatorArm64`). `iosArm64` has
   no test runner on a Mac, and the Android tests run in `verification/`.
+- `./kotlin test -p iosSimulatorArm64` starts and stops a simulator for each module, and does not wait until the start is
+  complete. The first video decode then takes over a minute on CI. CI uses `scripts/run-simulator-tests.sh`, which starts one.
 - The copied `abi-check` plugin does the JVM and klib dumps only. `android-abi-check` does the Android dump, because
   `abi-check` needs JVM classes and cannot run on an Android-only module.
 - Android's `jni.h` declares `AttachCurrentThread(JNIEnv **, ...)`, the desktop JDK's `(void **, ...)`. The

@@ -40,6 +40,7 @@ The commands you need most:
 ./kotlin run -m sample-desktop                # the desktop sample, playing silence
 ./kotlin run -m sample-desktop -- <file>      # the desktop sample, playing a file in a window
 ./kotlin build -m sample-ios -p iosSimulatorArm64  # the iOS sample
+scripts/run-simulator-tests.sh ios libmpv-kmp         # the tests of a built module on an iOS simulator
 ./kotlin show modules                         # every module and its platforms
 ```
 
