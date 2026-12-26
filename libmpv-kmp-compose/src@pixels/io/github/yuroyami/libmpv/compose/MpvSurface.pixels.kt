@@ -37,27 +37,32 @@ internal fun MpvSurface(
     // A new core is a new surface: its clients start again with OpenGL.
     key(mpv) {
         PauseInBackground(mpv)
-        var glFailed by remember { mutableStateOf(false) }
-        if (useGl && !glFailed) {
+        var glFailure by remember { mutableStateOf<String?>(null) }
+        if (useGl && glFailure == null) {
             val client = remember { MpvGlClient(mpv).also { onStats { it.stats.value } } }
             LaunchedEffect(client) {
-                client.stats.first { it.failure != null }
-                glFailed = true
+                glFailure = client.stats.first { it.failure != null }.failure
             }
             KiteGlSurface(client, modifier, overlay = overlay)
         } else {
-            PixelSurface(mpv, modifier, overlay, onStats)
+            PixelSurface(mpv, modifier, overlay, glFailure, onStats)
         }
     }
 }
 
 @Composable
-private fun PixelSurface(mpv: Mpv, modifier: Modifier, overlay: (@Composable () -> Unit)?, onStats: (() -> MpvViewStats) -> Unit) {
+private fun PixelSurface(
+    mpv: Mpv,
+    modifier: Modifier,
+    overlay: (@Composable () -> Unit)?,
+    fallbackReason: String?,
+    onStats: (() -> MpvViewStats) -> Unit,
+) {
     // A core takes one renderer at a time. An effect runs after the surface that this one replaces is gone.
     var client by remember { mutableStateOf<MpvPixelClient?>(null) }
     DisposableEffect(Unit) {
         val started = MpvPixelClient(mpv)
-        onStats { started.stats.value }
+        onStats { started.stats.value.copy(fallbackReason = fallbackReason) }
         client = started
         onDispose { started.close() }
     }

@@ -81,6 +81,13 @@ class MpvViewJvmTest {
         showInAWindow(MpvViewRenderer.OpenGl)
     }
 
+    /** A virtual machine, such as the macOS runner of CI, can have no OpenGL. The view must then have fallen back for that reason alone. */
+    private fun rendererHere(wanted: MpvViewRenderer, stats: MpvViewStats): MpvViewRenderer {
+        val noContext = wanted == MpvViewRenderer.OpenGl && stats.fallbackReason?.contains("this system has no OpenGL context") == true
+        if (noContext) println("this machine has no OpenGL, so the view shows pixel frames: ${stats.fallbackReason}")
+        return if (noContext) MpvViewRenderer.Pixels else wanted
+    }
+
     private fun showInAWindow(renderer: MpvViewRenderer) {
         if (GraphicsEnvironment.isHeadless()) return println("skipped: no display")
         playingCore().use { mpv ->
@@ -101,7 +108,7 @@ class MpvViewJvmTest {
                 onEdt { window.add(view); window.validate() }
                 waitUntil("frames after the view came back") { view.stats.value.framesShown > before + 3 }
                 assertEquals(null, view.stats.value.failure)
-                assertEquals(renderer, view.stats.value.renderer, "fell back: ${view.stats.value.fallbackReason}")
+                assertEquals(rendererHere(renderer, view.stats.value), view.stats.value.renderer, "fell back: ${view.stats.value.fallbackReason}")
             } finally {
                 onEdt { window.dispose(); view.close() }
             }

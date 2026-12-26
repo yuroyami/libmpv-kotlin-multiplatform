@@ -74,6 +74,18 @@ class MpvViewMacosTest {
         return layer.sublayers?.firstNotNullOfOrNull { shownBySurface(it as CALayer) }
     }
 
+    /** A virtual machine, such as the macOS runner of CI, can have no OpenGL. The view must then have fallen back for that reason alone. */
+    private fun rendererHere(wanted: MpvViewRenderer, stats: MpvViewStats): MpvViewRenderer {
+        val noContext = wanted == MpvViewRenderer.OpenGl && stats.fallbackReason?.contains("macOS gave no OpenGL") == true
+        if (noContext) println("this machine has no OpenGL, so the view shows pixel frames: ${stats.fallbackReason}")
+        return if (noContext) MpvViewRenderer.Pixels else wanted
+    }
+
+    private fun shown(video: MpvView): Int? {
+        val host = video.view.subviews.single() as NSView
+        return if (host is KiteSurfaceNSView) centre(host.surfaceLayer) else shownBySurface(host.layerTree())
+    }
+
     private fun inAWindow(test: (NSView) -> Unit) {
         NSApplication.sharedApplication
         val window = NSWindow(
@@ -115,11 +127,11 @@ class MpvViewMacosTest {
                 holder.addSubview(video.view)
                 val before = video.stats.value.framesShown
                 waitUntil("the colour of the clip, round $round, ${video.stats.value}") {
-                    video.stats.value.framesShown > before + 3 && shownBySurface(video.view.subviews.single().let { (it as NSView).layerTree() })?.let { TestClip.near(TestClip.ARGB, it) } == true
+                    video.stats.value.framesShown > before + 3 && shown(video)?.let { TestClip.near(TestClip.ARGB, it) } == true
                 }
                 video.view.removeFromSuperview()
             }
-            assertEquals(MpvViewRenderer.OpenGl, video.stats.value.renderer)
+            assertEquals(rendererHere(MpvViewRenderer.OpenGl, video.stats.value), video.stats.value.renderer, "fell back: ${video.stats.value.fallbackReason}")
             assertEquals(null, video.stats.value.failure)
             holder.addSubview(video.view)
             video.close()

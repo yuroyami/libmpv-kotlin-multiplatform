@@ -25,6 +25,8 @@ The tests behind the other cells: `MpvViewJvmTest`, `MpvViewMacosTest`, `MpvView
 
 Outside Android, `MpvCanvas` shows pixel frames: mpv draws each frame on the CPU, and the app shows the picture. `MpvView` and `MpvSurface` draw with OpenGL on macOS, iOS and Linux with X11, and show pixel frames elsewhere: [How MpvView draws](choosing-a-surface.md#how-mpvview-draws-outside-android). A hardware decoder copies each frame back into system memory first. Only iOS can show a VideoToolbox frame through OpenGL ES with no copy, and that was not tested on a device yet.
 
+The macOS machines of CI can have no OpenGL. The tests then check that the view falls back to pixel frames. On a real Mac, the same tests require OpenGL, and they pass on a MacBook Air M2.
+
 Nobody has heard sound on an Apple TV yet. The tvOS build uses the `audiounit` output of mpv, as iOS does.
 
 There is no build for the JVM on Intel Macs or Windows arm64.
