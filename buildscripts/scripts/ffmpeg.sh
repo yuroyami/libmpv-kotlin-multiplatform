@@ -22,7 +22,7 @@ lean=(
 	# to keep the build lean we disable some feature quite aggressively:
 	# - muxers, encoders: mpv-android does not have any way to use these
 	# - devices: no practical use on Android
-	--disable-{muxers,encoders,devices}
+	--disable-{muxers,encoders,devices,avdevice}
 	# useful to taking screenshots
 	--enable-encoder=mjpeg,png
 	# useful for the `dump-cache` command

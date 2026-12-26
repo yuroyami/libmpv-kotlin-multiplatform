@@ -18,7 +18,7 @@ src="libmpv-kmp-native/native-libs/$abi"
 render="libmpv-kmp-canvas/native-libs/$abi"
 [ -d "$src" ] || { echo "::error::$src does not exist; run buildscripts/buildall.sh first" >&2; exit 1; }
 [ -f "$render/libmpv_kmp_render.so" ] || { echo "::error::$render/libmpv_kmp_render.so is missing" >&2; exit 1; }
-for lib in libavcodec libavdevice libavfilter libavformat libavutil libswresample libswscale libmpv libmpv_kmp_jni libc++_shared; do
+for lib in libavcodec libavfilter libavformat libavutil libswresample libswscale libmpv libmpv_kmp_jni libc++_shared; do
   [ -f "$src/$lib.so" ] || { echo "::error::$src/$lib.so is missing" >&2; exit 1; }
 done
 

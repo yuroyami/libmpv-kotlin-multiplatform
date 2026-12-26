@@ -181,7 +181,7 @@ jobs:
       - name: Build the natives jars
         run: ./kotlin build -m libmpv-kmp-android-natives -m libmpv-kmp-canvas-android-natives
 
-      # The core jar holds ten libraries per ABI, and the canvas jar holds one.
+      # The core jar holds nine libraries per ABI, and the canvas jar holds one.
       - name: Check what the natives jars hold
         run: |
           set -euo pipefail
@@ -198,7 +198,7 @@ jobs:
             echo "$jar: $count libraries and $rules"
             cp "$jar" build/ci-artifacts/
           }
-          check_jar libmpv-kmp-android-natives 40 libmpv-kmp-native.pro
+          check_jar libmpv-kmp-android-natives 36 libmpv-kmp-native.pro
           check_jar libmpv-kmp-canvas-android-natives 4 libmpv-kmp-canvas.pro
 
       # The release build runs R8 with the keep rules that the natives jars publish.

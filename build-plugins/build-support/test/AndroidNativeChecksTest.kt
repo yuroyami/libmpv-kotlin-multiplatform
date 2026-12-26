@@ -13,7 +13,7 @@ class AndroidNativeChecksTest {
     /** The settings of libmpv-kmp-android-natives. */
     private object Core {
         val files: List<String> = listOf(
-            "libavcodec.so", "libavdevice.so", "libavfilter.so", "libavformat.so", "libavutil.so",
+            "libavcodec.so", "libavfilter.so", "libavformat.so", "libavutil.so",
             "libswresample.so", "libswscale.so", "libmpv.so", AndroidNativeChecks.JNI_LIB, AndroidNativeChecks.LIBCXX,
         )
         const val MIN_API: Int = 21

@@ -22,7 +22,7 @@ The native libraries are built in public CI from pinned upstream versions. Each 
 
 | Platform | What carries mpv | Licence | State |
 |---|---|---|---|
-| Android 5.0 and newer | `libmpv-kmp-android-natives`: ten libraries per ABI | GPL-3.0-or-later | Ready |
+| Android 5.0 and newer | `libmpv-kmp-android-natives`: nine libraries per ABI | GPL-3.0-or-later | Ready |
 | Desktop JVM on macOS arm64, Linux x64, Linux arm64 and Windows x64 | `libmpv-kmp-<system>-natives`: `mpv_kmp_jni`, one file with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | macOS arm64, iOS simulator arm64 | the `libmpv-kmp-native` klibs, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | iOS arm64 | the same klibs | LGPL-3.0-or-later | Built. A device test needs signing, which CI does not have. |

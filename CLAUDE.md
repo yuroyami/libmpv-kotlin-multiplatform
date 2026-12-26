@@ -46,7 +46,7 @@ Each line is something that bit someone. Delete a line when it stops being true.
 - `LIBMPV_KMP_ABIS=arm64-v8a` is for laptops with one architecture. The publish path never
   sets it, so a publish with a missing ABI fails, on purpose.
 - `verifyExoOnlyApk` and the exoOnly exclusion list live in Synkplay, not here, but they name
-  the ten files of `libmpv-kmp-android-natives`. Adding or renaming a library here means updating
+  the nine files of `libmpv-kmp-android-natives`. Adding or renaming a library here means updating
   that list there.
 - The `mpv-version` property answers `mpv v0.42.0`; `BuildInfo.MPV` is `0.42.0`. The device
   test compares by containment for that reason.

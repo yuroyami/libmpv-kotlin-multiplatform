@@ -22,7 +22,7 @@ if [ "$target_os" == "android" ]; then
 		--default-library shared
 		-Diconv=disabled -Dlua=enabled
 		-Dlibmpv=true -Dcplayer=false
-		-Dmanpage-build=disabled
+		-Dlibavdevice=disabled -Dmanpage-build=disabled
 	)
 else
 	# Every optional feature is off unless named here, so a library this Mac has never reaches the tree.

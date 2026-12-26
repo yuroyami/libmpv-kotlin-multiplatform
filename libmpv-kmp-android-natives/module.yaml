@@ -20,7 +20,6 @@ plugins:
     nativeLibsDir: libmpv-kmp-native/native-libs
     files:
       - libavcodec.so
-      - libavdevice.so
       - libavfilter.so
       - libavformat.so
       - libavutil.so
