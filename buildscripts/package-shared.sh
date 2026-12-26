@@ -49,7 +49,7 @@ done
 # An undefined symbol per function makes the linker take it from libmpv.a.
 wanted=()
 case "$platform" in
-  macos-*|ios-*)
+  macos-*|ios-*|tvos-*)
     while read -r f; do wanted+=("-Wl,-u,_$f"); done < "$work/api.txt"
     sed 's/^/_/' "$work/api.txt" > "$work/exports"
     library="libmpv.$major.dylib"
@@ -81,7 +81,7 @@ esac
 
 # The library exports the C API and nothing else.
 case "$platform" in
-  macos-*|ios-*) nm -gU "$work/$library" | awk '{print $NF}' | sed 's/^_//' ;;
+  macos-*|ios-*|tvos-*) nm -gU "$work/$library" | awk '{print $NF}' | sed 's/^_//' ;;
   linux-*) "$NM" -D --defined-only "$work/$library" 2>/dev/null | awk '{print $NF}' | sed 's/@.*//' ;;
   windows-*) "$(dirname "$NM")/llvm-readobj" --coff-exports "$work/$library" | sed -n 's/^ *Name: //p' ;;
 esac | LC_ALL=C sort -u > "$work/exported.txt"
@@ -110,13 +110,13 @@ licence freetype2 docs/FTL.TXT
 licence fribidi COPYING
 licence unibreak LICENCE
 licence libxml2 Copyright
-case "$platform" in ios-*) ;; *) sed -n '/^\* Copyright (C)/,$p' buildscripts/deps/lua/src/lua.h > "$licences/lua-LICENSE" ;; esac
+case "$platform" in ios-*|tvos-*) ;; *) sed -n '/^\* Copyright (C)/,$p' buildscripts/deps/lua/src/lua.h > "$licences/lua-LICENSE" ;; esac
 case "$platform" in
   linux-*) licence fontconfig COPYING; licence alsa COPYING ;;
   windows-*) licence zlib LICENSE; licence llvm-mingw LICENSE.TXT ;;
 esac
 
-if [[ "$platform" != ios-* ]]; then
+if [[ "$platform" != ios-* && "$platform" != tvos-* ]]; then
   name="libmpv-$platform"
   out="$work/$name"
   mkdir -p "$out/include/mpv" "$out/lib/pkgconfig" "$out/lib/cmake/mpv" dist
@@ -168,17 +168,22 @@ CMAKE
   ls -l "dist/$name.tar.gz"
 fi
 
-if [[ "$platform" == macos-* || "$platform" == ios-* ]]; then
+if [[ "$platform" == macos-* || "$platform" == ios-* || "$platform" == tvos-* ]]; then
   framework="build/apple/$platform/Libmpv.framework"
   rm -rf "$framework"
-  # A macOS framework keeps its files in a version folder. An iOS framework is flat.
+  # A macOS framework keeps its files in a version folder. An iOS or tvOS framework is flat.
   if [[ "$platform" == macos-* ]]; then
     base="$framework/Versions/A" resources="$framework/Versions/A/Resources" plist="$framework/Versions/A/Resources/Info.plist"
     install_name="@rpath/Libmpv.framework/Versions/A/Libmpv" minimum="LSMinimumSystemVersion" sdk=MacOSX version=$MACOSX_DEPLOYMENT_TARGET
   else
     base="$framework" resources="$framework" plist="$framework/Info.plist"
     install_name="@rpath/Libmpv.framework/Libmpv" minimum="MinimumOSVersion" version=15.0
-    sdk=$([ "$platform" == ios-arm64 ] && echo iPhoneOS || echo iPhoneSimulator)
+    case "$platform" in
+      ios-arm64) sdk=iPhoneOS ;;
+      ios-simulator-*) sdk=iPhoneSimulator ;;
+      tvos-arm64) sdk=AppleTVOS ;;
+      tvos-simulator-*) sdk=AppleTVSimulator ;;
+    esac
   fi
   mkdir -p "$base/Headers" "$base/Modules" "$resources"
   cp "$headers"/{client,render,render_gl,stream_cb}.h "$base/Headers/"

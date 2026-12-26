@@ -14,6 +14,9 @@ What works on each platform, and which test proves it. "Core tests" are the test
 | Kotlin/Native on Linux x64 and arm64 | Core tests | None. Draw with `MpvRenderContext` yourself | None | None | Core tests |
 | Kotlin/Native on Windows x64 | Core tests | None. Draw with `MpvRenderContext` yourself | None | None | Core tests |
 | iOS simulator arm64 | Core tests | `MpvView`, tested | `MpvSurface`, tested. `MpvCanvas`, only its renderer is tested | VideoToolbox, not tested | Core tests |
+| iOS simulator x86_64 | Compiled only | `MpvView`, compiled only | None | None | Compiled only |
+| tvOS simulator arm64 | Compiled, and tested when the CI runner has the simulator | `MpvView`, as the core | None | VideoToolbox, not tested | As the core |
+| tvOS arm64 | Compiled only | `MpvView`, compiled only | None | VideoToolbox, not tested | Compiled only |
 | iOS arm64 | Compiled only | `MpvView`, compiled only | `MpvSurface` and `MpvCanvas`, compiled only | VideoToolbox, not tested | Compiled only |
 
 The core tests play to a null audio output, so they prove that sound decodes. They do not prove that a speaker plays it.
@@ -22,7 +25,9 @@ The tests behind the other cells: `MpvViewJvmTest`, `MpvViewMacosTest`, `MpvView
 
 Outside Android, `MpvCanvas` shows pixel frames: mpv draws each frame on the CPU, and the app shows the picture. `MpvView` and `MpvSurface` draw with OpenGL on macOS, iOS and Linux with X11, and show pixel frames elsewhere: [How MpvView draws](choosing-a-surface.md#how-mpvview-draws-outside-android). A hardware decoder copies each frame back into system memory first. Only iOS can show a VideoToolbox frame through OpenGL ES with no copy, and that was not tested on a device yet.
 
-There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Macs or Windows arm64.
+Nobody has heard sound on an Apple TV yet. The tvOS build uses the `audiounit` output of mpv, as iOS does.
+
+There is no build for the JVM on Intel Macs or Windows arm64.
 
 ## Which artifact to add
 
@@ -30,7 +35,7 @@ There is no build for tvOS, the iOS simulator on Intel Macs, the JVM on Intel Ma
 |---|---|
 | Compose on Android, iOS or the desktop | `libmpv-kmp-compose` |
 | Android with views | `libmpv-kmp-view` |
-| iOS with UIKit, macOS with AppKit, or a desktop app with Swing | `libmpv-kmp-view` |
+| iOS or tvOS with UIKit, macOS with AppKit, or a desktop app with Swing | `libmpv-kmp-view` |
 | Compose Multiplatform on any platform | `libmpv-kmp-canvas` |
 | Sound only, or your own renderer | `libmpv-kmp` |
 

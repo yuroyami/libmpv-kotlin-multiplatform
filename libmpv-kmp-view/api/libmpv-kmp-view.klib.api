@@ -1,6 +1,7 @@
 // Klib ABI Dump
-// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
-// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64]
+// Alias: ios => [iosArm64, iosSimulatorArm64, iosX64]
+// Alias: tvos => [tvosArm64, tvosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -56,7 +57,7 @@ final class io.github.yuroyami.libmpv.view/MpvView : kotlin/AutoCloseable { // i
     final val stats // io.github.yuroyami.libmpv.view/MpvView.stats|{}stats[0]
         final fun <get-stats>(): kotlinx.coroutines.flow/StateFlow<io.github.yuroyami.libmpv.view/MpvViewStats> // io.github.yuroyami.libmpv.view/MpvView.stats.<get-stats>|<get-stats>(){}[0]
     final val view // io.github.yuroyami.libmpv.view/MpvView.view|{}view[0]
-        // Targets: [ios]
+        // Targets: [ios, tvos]
         final fun <get-view>(): platform.UIKit/UIView // io.github.yuroyami.libmpv.view/MpvView.view.<get-view>|<get-view>(){}[0]
 
         // Targets: [macosArm64]
@@ -64,7 +65,7 @@ final class io.github.yuroyami.libmpv.view/MpvView : kotlin/AutoCloseable { // i
 
     final fun close() // io.github.yuroyami.libmpv.view/MpvView.close|close(){}[0]
 
-    // Targets: [ios]
+    // Targets: [ios, tvos]
     constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.kitecanvas.surface.pixels/FrameScale = ..., io.github.yuroyami.libmpv.view/MpvViewRenderer = ..., kotlin/Boolean = ...) // io.github.yuroyami.libmpv.view/MpvView.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.kitecanvas.surface.pixels.FrameScale;io.github.yuroyami.libmpv.view.MpvViewRenderer;kotlin.Boolean){}[0]
 
     // Targets: [macosArm64]
@@ -102,7 +103,7 @@ final class io.github.yuroyami.libmpv.view/MpvViewStats { // io.github.yuroyami.
     final fun toString(): kotlin/String // io.github.yuroyami.libmpv.view/MpvViewStats.toString|toString(){}[0]
 }
 
-// Targets: [ios]
+// Targets: [ios, tvos]
 final class io.github.yuroyami.libmpv.view/VideoTrackInBackground : kotlin/AutoCloseable { // io.github.yuroyami.libmpv.view/VideoTrackInBackground|null[0]
     constructor <init>(io.github.yuroyami.libmpv/Mpv) // io.github.yuroyami.libmpv.view/VideoTrackInBackground.<init>|<init>(io.github.yuroyami.libmpv.Mpv){}[0]
 

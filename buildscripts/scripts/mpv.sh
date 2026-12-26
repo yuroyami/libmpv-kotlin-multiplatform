@@ -36,7 +36,7 @@ else
 	)
 	case "$target_os" in
 		macos) opts+=(-Dlua=enabled -Dcoreaudio=enabled) ;;
-		ios*) opts+=(-Daudiounit=enabled -Dios-gl=enabled) ;;
+		ios*|tvos*) opts+=(-Daudiounit=enabled -Dios-gl=enabled) ;;
 		linux) opts+=(-Dlua=enabled -Dalsa=enabled) ;;
 		windows)
 			opts+=(-Dlua=enabled -Dwasapi=enabled -Dwin32-threads=enabled -Dd3d-hwaccel=enabled)
@@ -73,6 +73,6 @@ DESTDIR="$prefix_dir" ninja -C $build install
 # ao_audiounit uses AVAudioSession, but mpv's audiounit dependency names no AVFoundation, so a static
 # link outside Xcode fails. The same holds for ios-gl, which shows a VideoToolbox frame through OpenGL ES with no copy.
 # The frameworks go into mpv.pc, as libplacebo.sh adds its C++ library.
-if [[ "$target_os" == ios* ]]; then
+if [[ "$target_os" == ios* || "$target_os" == tvos* ]]; then
 	${SED:-sed} '/^Libs:/ s|$| -framework AVFoundation -framework OpenGLES -framework CoreVideo|' "$prefix_dir/lib/pkgconfig/mpv.pc" -i
 fi

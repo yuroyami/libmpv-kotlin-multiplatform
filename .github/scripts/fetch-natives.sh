@@ -31,7 +31,7 @@ fetch () {
 }
 
 if [ "${abis[*]}" = trees ]; then
-  for platform in macos-arm64 ios-arm64 ios-simulator-arm64 linux-x64 linux-arm64 windows-x64; do
+  for platform in macos-arm64 ios-arm64 ios-simulator-arm64 ios-simulator-x64 tvos-arm64 tvos-simulator-arm64 linux-x64 linux-arm64 windows-x64; do
     asset="libmpv-kmp-tree-$platform.tar.gz"
     fetch "$asset"
     rm -rf "buildscripts/prefix/$platform"

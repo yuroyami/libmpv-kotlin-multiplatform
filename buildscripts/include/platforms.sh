@@ -36,23 +36,30 @@ loadplatform () {
 		# CoreText is the font provider here, not fontconfig.
 		dep_libass=(freetype2 fribidi harfbuzz unibreak)
 		;;
-	ios-arm64|ios-simulator-arm64)
-		local sdk min
-		if [ "$1" == "ios-arm64" ]; then
-			export target_os=ios
-			sdk=iphoneos min=-mios-version-min=15.0 meson_subsystem=ios
-		else
-			export target_os=ios-simulator
-			sdk=iphonesimulator min=-mios-simulator-version-min=15.0 meson_subsystem=ios-simulator
-		fi
+	ios-arm64|ios-simulator-arm64|ios-simulator-x64|tvos-arm64|tvos-simulator-arm64)
+		local sdk min arch=arm64
+		case "$1" in
+			ios-arm64) target_os=ios sdk=iphoneos min=-mios-version-min=15.0 ;;
+			ios-simulator-*) target_os=ios-simulator sdk=iphonesimulator min=-mios-simulator-version-min=15.0 ;;
+			tvos-arm64) target_os=tvos sdk=appletvos min=-mtvos-version-min=15.0 ;;
+			tvos-simulator-arm64) target_os=tvos-simulator sdk=appletvsimulator min=-mtvos-simulator-version-min=15.0 ;;
+		esac
+		export target_os
+		# Meson has the same names for these systems.
+		meson_subsystem=$target_os
 		export host_triple=aarch64-apple-darwin
-		aim_flags="-arch arm64 -isysroot $(xcrun --sdk $sdk --show-sdk-path) $min"
-		export CC=clang CXX=clang++ AR=ar RANLIB=ranlib NM=nm STRIP=strip
 		meson_system=darwin meson_cpu_family=aarch64 meson_cpu=aarch64
+		if [ "$1" == "ios-simulator-x64" ]; then
+			arch=x86_64
+			export host_triple=x86_64-apple-darwin
+			meson_cpu_family=x86_64 meson_cpu=x86_64
+		fi
+		aim_flags="-arch $arch -isysroot $(xcrun --sdk $sdk --show-sdk-path) $min"
+		export CC=clang CXX=clang++ AR=ar RANLIB=ranlib NM=nm STRIP=strip
 		meson_needs_wrapper=true
 		cxx_aim_flags=$aim_flags
 		link_flags=$aim_flags
-		# iOS has no system(), which Lua's os.execute needs.
+		# iOS and tvOS have no system(), which Lua's os.execute needs.
 		dep_mpv=(ffmpeg libass libplacebo)
 		dep_libass=(freetype2 fribidi harfbuzz unibreak)
 		;;

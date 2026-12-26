@@ -2,20 +2,20 @@
 # providers and the deprecated MPVLib facade. It exports libmpv-kmp-native, so an app names one artifact.
 product:
   type: kmp/lib
-  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
+  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
 
 # Source folders that the default hierarchy does not have.
 aliases:
   # The code that the JVM and Android share: the stream providers.
   - jvmAndAndroid: [ jvm, android ]
   # The tests that start a real core, on every platform this host can run them. Android runs them in verification/.
-  - core: [ jvm, macosArm64, iosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
+  - core: [ jvm, macosArm64, iosSimulatorArm64, iosX64, tvosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
   # The Kotlin/Native platforms among those.
-  - nativeCore: [ macosArm64, iosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
+  - nativeCore: [ macosArm64, iosSimulatorArm64, iosX64, tvosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
   # The Apple platforms among those, for the tests that use Apple's frameworks.
-  - appleCore: [ macosArm64, iosSimulatorArm64 ]
+  - appleCore: [ macosArm64, iosSimulatorArm64, iosX64, tvosSimulatorArm64 ]
   # The platforms that carry Mozilla's CA list, because the system has no file with one.
-  - mozillaCa: [ macosArm64, iosArm64, iosSimulatorArm64, mingwX64 ]
+  - mozillaCa: [ macosArm64, iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64, mingwX64 ]
 
 apply:
   - //libmpv-kmp.module-template.yaml
@@ -49,7 +49,7 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp
-      description: "The typed Kotlin API for libmpv on Android, the desktop JVM, macOS, iOS, Linux and Windows: Mpv, one class per mpv core. It brings libmpv-kmp-native, which holds mpv, FFmpeg, libass, dav1d and their dependencies, prebuilt for each platform. The Android native libraries are GPL, the others LGPL."
+      description: "The typed Kotlin API for libmpv on Android, the desktop JVM, macOS, iOS, tvOS, Linux and Windows: Mpv, one class per mpv core. It brings libmpv-kmp-native, which holds mpv, FFmpeg, libass, dav1d and their dependencies, prebuilt for each platform. The Android native libraries are GPL, the others LGPL."
 
 # -Xexport-kdoc keeps the KDoc in the native klibs.
 settings@native:
@@ -68,6 +68,18 @@ settings@iosArm64:
     freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp, -Xshort-module-name=libmpv-kmp ]
 
 settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp, -Xshort-module-name=libmpv-kmp ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp, -Xshort-module-name=libmpv-kmp ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp, -Xshort-module-name=libmpv-kmp ]
+
+settings@tvosSimulatorArm64:
   kotlin:
     freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp, -Xshort-module-name=libmpv-kmp ]
 
@@ -94,6 +106,18 @@ test-settings@iosArm64:
     freeCompilerArgs: [ -module-name=libmpv_kmp_test, -Xshort-module-name=libmpv_kmp_test ]
 
 test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_test, -Xshort-module-name=libmpv_kmp_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_test, -Xshort-module-name=libmpv_kmp_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_test, -Xshort-module-name=libmpv_kmp_test ]
+
+test-settings@tvosSimulatorArm64:
   kotlin:
     freeCompilerArgs: [ -module-name=libmpv_kmp_test, -Xshort-module-name=libmpv_kmp_test ]
 
@@ -127,5 +151,5 @@ plugins:
   abi-check:
     enabled: true
     # The `// Targets:` header of api/<module>.klib.api.
-    klibPlatforms: [ iosArm64, iosSimulatorArm64, linuxArm64, linuxX64, macosArm64, mingwX64 ]
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64 ]
   android-abi-check: enabled

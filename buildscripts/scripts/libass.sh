@@ -18,7 +18,7 @@ fi
 # DirectWrite. Each platform must find its provider, so a missing one fails the build.
 case "$target_os" in
 	android|linux) provider=(--enable-fontconfig --disable-coretext --disable-directwrite) ;;
-	macos|ios*) provider=(--disable-fontconfig --enable-coretext --disable-directwrite) ;;
+	macos|ios*|tvos*) provider=(--disable-fontconfig --enable-coretext --disable-directwrite) ;;
 	windows) provider=(--disable-fontconfig --disable-coretext --enable-directwrite) ;;
 esac
 

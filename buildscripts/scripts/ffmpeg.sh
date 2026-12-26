@@ -52,7 +52,7 @@ if [ "$target_os" == "android" ]; then
 	)
 else
 	case "$target_os" in
-		macos|ios*) ffmpeg_os=darwin ;;
+		macos|ios*|tvos*) ffmpeg_os=darwin ;;
 		linux) ffmpeg_os=linux ;;
 		windows) ffmpeg_os=mingw32 ;;
 	esac
@@ -73,7 +73,7 @@ else
 		"${lean[@]}"
 	)
 	case "$target_os" in
-		macos|ios*) args+=(--enable-{videotoolbox,audiotoolbox}) ;;
+		macos|ios*|tvos*) args+=(--enable-{videotoolbox,audiotoolbox}) ;;
 		linux) args+=(--enable-pic) ;;
 		# mbedtls has no .pc to name its Windows libraries, so its configure probe needs them here.
 		windows) args+=(--disable-pthreads --enable-{w32threads,d3d11va,dxva2} --extra-libs="-lws2_32 -lbcrypt") ;;

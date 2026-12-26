@@ -54,7 +54,7 @@ Useful flags: `--clean` rebuilds a target's build directory, `-n` skips dependen
 
 `ci.yml` runs one job per ABI on Ubuntu. The prefix (everything below mpv) is cached under a key made of the pins, so a push that touches only Kotlin rebuilds mpv and the JNI library in a few minutes and nothing else. A pin change rebuilds the chain, about half an hour per ABI, in parallel.
 
-`release-natives.yml` builds the same four ABIs and the six trees on demand. It attaches `libmpv-kmp-natives-<abi>.zip`, `libmpv-kmp-tree-<platform>.tar.gz`, their `.sha256` files, and the mpv, FFmpeg and alsa-lib source tarballs to the GitHub release for the tag. `publish.yml` downloads the zips and the trees, verifies them, assembles the natives jars from the zips and links the desktop and Apple libraries from the trees. So the jars on Maven Central are made of the files anyone can inspect on the release page.
+`release-natives.yml` builds the same four ABIs and the nine trees on demand. It attaches `libmpv-kmp-natives-<abi>.zip`, `libmpv-kmp-tree-<platform>.tar.gz`, their `.sha256` files, and the mpv, FFmpeg and alsa-lib source tarballs to the GitHub release for the tag. `publish.yml` downloads the zips and the trees, verifies them, assembles the natives jars from the zips and links the desktop and Apple libraries from the trees. So the jars on Maven Central are made of the files anyone can inspect on the release page.
 
 `.github/scripts/fetch-natives.sh <tag>` puts a release's libraries into `libmpv-kmp-native/native-libs/` on any machine, which is the quickest way to work on the Kotlin side without building anything. That works from `v0.4.0` on. Older releases ship `libmpvkt-natives-<abi>.zip` with JNI symbols for the old package, so `checkAndroidNatives` refuses them for the current tree.
 
@@ -81,21 +81,21 @@ cd buildscripts
 ./buildall.sh --platform macos-arm64        # dependencies, then mpv
 ```
 
-The platforms are `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. Build one tree at a time; each takes between ten minutes and an hour the first time.
+The platforms are `macos-arm64`, `ios-arm64`, `ios-simulator-arm64`, `ios-simulator-x64`, `tvos-arm64`, `tvos-simulator-arm64`, `linux-x64`, `linux-arm64` and `windows-x64`. Build one tree at a time; each takes between ten minutes and an hour the first time.
 
-- **macOS and iOS** use Xcode's clang. The iOS trees have no Lua, because iOS has no `system()`.
+- **macOS, iOS and tvOS** use Xcode's clang. The iOS and tvOS trees have no Lua, because those systems have no `system()`.
 - **Linux** uses the clang and the glibc sysroots of Kotlin/Native. `./kotlin do crossToolchains` downloads them when they are missing and writes `buildscripts/prefix/linux-*/toolchain.env`, which `buildall.sh` reads.
 - **Linux audio** goes through a static alsa-lib. It reads the configuration from `/usr/share/alsa` and the plugins from `/usr/lib/<multiarch>/alsa-lib` at run time, the Debian and Ubuntu layout, so PulseAudio and PipeWire play through their ALSA plugins.
 - **Windows** uses llvm-mingw (`tool_llvm_mingw` in `depinfo.sh`), which `download-deps.sh` fetches into `buildscripts/deps/llvm-mingw`. The Windows tree also builds zlib, because llvm-mingw has none.
 
-`buildscripts/package-tree.sh <platform>` packs a tree into `dist/libmpv-kmp-tree-<platform>.tar.gz`, with a `BUILD-INFO.txt` and a `MANIFEST.txt` that lists every file under `lib/`. `.github/scripts/fetch-natives.sh <tag> trees` unpacks a release's six trees into `buildscripts/prefix/`, and `./kotlin do checkTrees` checks them against their manifests.
+`buildscripts/package-tree.sh <platform>` packs a tree into `dist/libmpv-kmp-tree-<platform>.tar.gz`, with a `BUILD-INFO.txt` and a `MANIFEST.txt` that lists every file under `lib/`. `.github/scripts/fetch-natives.sh <tag> trees` unpacks a release's nine trees into `buildscripts/prefix/`, and `./kotlin do checkTrees` checks them against their manifests.
 
-`buildscripts/package-shared.sh <platform>` links a tree into one shared library that exports mpv's C API, and packs it with the headers. On Apple platforms it also writes a framework, and `buildscripts/package-xcframework.sh` packs the three frameworks. `scripts/check-shared-library.sh` and `scripts/check-xcframework.sh` play a clip with the results. [mpv for C and Swift](c-and-swift.md) describes the files.
+`buildscripts/package-shared.sh <platform>` links a tree into one shared library that exports mpv's C API, and packs it with the headers. On Apple platforms it also writes a framework, and `buildscripts/package-xcframework.sh` packs the frameworks. `scripts/check-shared-library.sh` and `scripts/check-xcframework.sh` play a clip with the results. [mpv for C and Swift](c-and-swift.md) describes the files.
 
 ### The tasks
 
 - `link` runs in each desktop natives module, such as `libmpv-kmp-linux-x64-natives`, and links the JNI library of its platform. The output goes into the jar of that module under `libmpv-kmp-native/<platform>/`, beside a `manifest.txt`. The macOS link uses `xcrun clang++`, the Linux links the clang of Kotlin/Native, and the Windows link the llvm-mingw that built its tree.
-- `mpvInteropMacosArm64`, `mpvInteropIosArm64`, `mpvInteropIosSimulatorArm64`, `mpvInteropLinuxX64`, `mpvInteropLinuxArm64` and `mpvInteropMingwX64` write the cinterop definition of one Kotlin/Native target.
+- `mpvInteropMacosArm64`, `mpvInteropIosArm64`, `mpvInteropIosSimulatorArm64`, `mpvInteropIosX64`, `mpvInteropTvosArm64`, `mpvInteropTvosSimulatorArm64`, `mpvInteropLinuxX64`, `mpvInteropLinuxArm64` and `mpvInteropMingwX64` write the cinterop definition of one Kotlin/Native target.
 - A platform without a tree still builds. Its JNI library is missing, and its klib has the headers only, so an app that uses that klib does not link.
 
 The C++ compiles against the vendored headers in `libmpv-kmp-native/native/include/mpv/`, never against an installed mpv. When `v_mpv` changes, copy `client.h`, `stream_cb.h` and `render.h` again from `buildscripts/deps/mpv/include/mpv/`. The `mpvHeaders` check fails until the copies match.
@@ -106,7 +106,7 @@ On an arm64 Mac without a tree, the macOS JNI library and the macOS klib link Ho
 
 ### The release checks
 
-- `./kotlin do checkTrees` fails unless all six trees are present and each matches its `MANIFEST.txt`, with no shared library under `lib/`.
+- `./kotlin do checkTrees` fails unless all nine trees are present and each matches its `MANIFEST.txt`, with no shared library under `lib/`.
 - `./kotlin do checkDesktopJni` fails unless all four desktop platforms have a library linked from a tree. It also fails when a Linux or macOS library exports a symbol beside the JNI functions.
 - `./kotlin do checkNativeInterop` fails unless every Apple definition binds a tree.
 

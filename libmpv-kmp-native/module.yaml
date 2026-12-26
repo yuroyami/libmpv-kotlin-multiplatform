@@ -2,18 +2,18 @@
 # libraries ride libmpv-kmp-android-natives, a plain jar that AGP unpacks into the APK.
 product:
   type: kmp/lib
-  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
+  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
 
 # Source folders that the default hierarchy does not have.
 aliases:
   # The JNI binding that the JVM and Android share.
   - jvmAndAndroid: [ jvm, android ]
   # The tests that start a real core, on every platform this host can run them. Android runs them in verification/.
-  - core: [ jvm, macosArm64, iosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
+  - core: [ jvm, macosArm64, iosSimulatorArm64, iosX64, tvosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
   # The Kotlin/Native platforms among those.
-  - nativeCore: [ macosArm64, iosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
+  - nativeCore: [ macosArm64, iosSimulatorArm64, iosX64, tvosSimulatorArm64, linuxX64, linuxArm64, mingwX64 ]
   # The Apple platforms among those, for the tests that use Apple's frameworks.
-  - appleCore: [ macosArm64, iosSimulatorArm64 ]
+  - appleCore: [ macosArm64, iosSimulatorArm64, iosX64, tvosSimulatorArm64 ]
 
 apply:
   - //libmpv-kmp.module-template.yaml
@@ -41,7 +41,7 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp-native
-      description: "The native half of libmpv-kotlin-multiplatform: mpv, FFmpeg, libass, libplacebo, dav1d and their dependencies, prebuilt for the four Android ABIs with 16 KB page alignment, and linked into the macOS, iOS and Linux klibs, with MpvNative, the raw binding. The Windows klib loads libmpv-2.dll. The JVM needs one more artifact for its system, such as libmpv-kmp-macos-arm64-natives. The Android native libraries are GPL, the others LGPL."
+      description: "The native half of libmpv-kotlin-multiplatform: mpv, FFmpeg, libass, libplacebo, dav1d and their dependencies, prebuilt for the four Android ABIs with 16 KB page alignment, and linked into the macOS, iOS, tvOS and Linux klibs, with MpvNative, the raw binding. The Windows klib loads libmpv-2.dll. The JVM needs one more artifact for its system, such as libmpv-kmp-macos-arm64-natives. The Android native libraries are GPL, the others LGPL."
 
 # -Xexport-kdoc keeps the KDoc in the native klibs.
 settings@native:
@@ -60,6 +60,18 @@ settings@iosArm64:
     freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-native, -Xshort-module-name=libmpv-kmp-native ]
 
 settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-native, -Xshort-module-name=libmpv-kmp-native ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-native, -Xshort-module-name=libmpv-kmp-native ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-native, -Xshort-module-name=libmpv-kmp-native ]
+
+settings@tvosSimulatorArm64:
   kotlin:
     freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-native, -Xshort-module-name=libmpv-kmp-native ]
 
@@ -86,6 +98,18 @@ test-settings@iosArm64:
     freeCompilerArgs: [ -module-name=libmpv_kmp_native_test, -Xshort-module-name=libmpv_kmp_native_test ]
 
 test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_native_test, -Xshort-module-name=libmpv_kmp_native_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_native_test, -Xshort-module-name=libmpv_kmp_native_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_native_test, -Xshort-module-name=libmpv_kmp_native_test ]
+
+test-settings@tvosSimulatorArm64:
   kotlin:
     freeCompilerArgs: [ -module-name=libmpv_kmp_native_test, -Xshort-module-name=libmpv_kmp_native_test ]
 
@@ -117,7 +141,7 @@ plugins:
   abi-check:
     enabled: true
     # The `// Targets:` header of api/<module>.klib.api.
-    klibPlatforms: [ iosArm64, iosSimulatorArm64, linuxArm64, linuxX64, macosArm64, mingwX64 ]
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64 ]
   android-abi-check: enabled
   build-info:
     enabled: true

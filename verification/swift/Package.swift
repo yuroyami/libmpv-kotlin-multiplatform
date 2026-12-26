@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "LibmpvCheck",
-    platforms: [.macOS(.v12), .iOS(.v15)],
+    platforms: [.macOS(.v12), .iOS(.v15), .tvOS(.v15)],
     products: [.library(name: "Player", targets: ["Player"])],
     targets: [
         .binaryTarget(name: "Libmpv", path: "Libmpv.xcframework"),

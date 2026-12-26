@@ -1,14 +1,16 @@
 # MpvView on every platform, with no Compose here. On Android it lets mpv draw into a system surface, and the module also
-# holds the typed MpvOptions and MpvSurfaceClient, the mpv side of a surface. On the desktop JVM, macOS and iOS it shows
+# holds the typed MpvOptions and MpvSurfaceClient, the mpv side of a surface. On the desktop JVM, macOS, iOS and tvOS it shows
 # OpenGL frames, or pixel frames of mpv's software renderer, on a KiteCanvas host view.
 product:
   type: kmp/lib
-  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
+  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64 ]
 
 # Source folders that the default hierarchy does not have.
 aliases:
   # The platforms whose views use the render API: OpenGL, and pixel frames as the fallback.
-  - pixels: [ jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
+  - pixels: [ jvm, macosArm64, iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64 ]
+  # The platforms with UIKit.
+  - uikit: [ iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64 ]
 
 apply:
   - //libmpv-kmp.module-template.yaml
@@ -64,6 +66,18 @@ settings@iosSimulatorArm64:
   kotlin:
     freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
 
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
+
+settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
+
 # Tests compile into their own klib, which needs a different name.
 
 test-settings@macosArm64:
@@ -78,12 +92,24 @@ test-settings@iosSimulatorArm64:
   kotlin:
     freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
 
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
+
+test-settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
+
 plugins:
   dokka:
     enabled: true
     moduleName: libmpv-kmp-view
     includes: [ Module.md ]
-    # The views of macOS and iOS have the same API. Their klibs do not build in the Linux docs job.
+    # The views of macOS, iOS and tvOS have the same API. Their klibs do not build in the Linux docs job.
     platformSourceDirs: [ src@android, src@pixels, src@jvm ]
     customStyleSheets: [ ../docs/api-theme/kite.css ]
     templatesDir: ../dokka-templates
@@ -92,5 +118,5 @@ plugins:
   abi-check:
     enabled: true
     # The `// Targets:` header of api/<module>.klib.api.
-    klibPlatforms: [ iosArm64, iosSimulatorArm64, macosArm64 ]
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64 ]
   android-abi-check: enabled
