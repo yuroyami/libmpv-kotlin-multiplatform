@@ -1,6 +1,6 @@
 # libmpv-kotlin-multiplatform
 
-Prebuilt [mpv](https://mpv.io) for Android. One dependency gives you libmpv, FFmpeg, libass, dav1d and the rest, compiled for all four Android ABIs, with a Kotlin API where every property, command and event has a type. The same API also builds for the desktop JVM, macOS and iOS.
+Prebuilt [mpv](https://mpv.io) for Kotlin Multiplatform: Android, iOS, macOS, and the desktop JVM on macOS, Linux and Windows. One dependency gives you libmpv, FFmpeg, libass, dav1d and the rest, already compiled, with a Kotlin API where every property, command and event has a type. Android shows video through the GPU. The other platforms show it in a native view or in a Compose canvas, drawn on the CPU for now.
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.yuroyami/libmpv-kmp?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.yuroyami/libmpv-kmp)
 [![CI](https://img.shields.io/github/actions/workflow/status/yuroyami/libmpv-kotlin-multiplatform/ci.yml?label=CI)](https://github.com/yuroyami/libmpv-kotlin-multiplatform/actions/workflows/ci.yml)
@@ -13,7 +13,7 @@ Prebuilt [mpv](https://mpv.io) for Android. One dependency gives you libmpv, FFm
 - mpv 0.42.0 and FFmpeg 9.1, built for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`, aligned to 16 KB pages.
 - Subtitles through libass with the system fonts, AV1 through dav1d, DASH through libxml2, https through Mbed TLS with certificate checks on, scripts through Lua 5.2, and hardware decoding through MediaCodec.
 - A Kotlin API with a type for every property, command and event. Errors come back as values, and events arrive as flows.
-- Three ways to show the video: an Android View that also works in XML layouts, Compose surfaces, and an experimental Compose canvas.
+- Three ways to show the video: a native view on every platform (Android, UIKit, AppKit, AWT and Swing), Compose surfaces on Android, and an experimental Compose canvas on every platform.
 - `Mpv` and the typed API in common Kotlin code, for Android, the desktop JVM, macOS and iOS.
 
 The native libraries are built in public CI from pinned upstream versions. Each GitHub release carries the exact zips and static trees that the Maven Central artifacts are made from.
@@ -23,10 +23,11 @@ The native libraries are built in public CI from pinned upstream versions. Each 
 | Platform | What carries mpv | Licence | State |
 |---|---|---|---|
 | Android 5.0 and newer | `libmpv-kmp-android-natives`: ten libraries per ABI | GPL-3.0-or-later | Ready |
-| Desktop JVM on macOS arm64, Linux x64 and Windows x64 | `mpv_kmp_jni` inside the `libmpv-kmp-native` jar, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
-| Desktop JVM on Linux arm64 | the same jar | LGPL-3.0-or-later | Built, not tested on a device |
+| Desktop JVM on macOS arm64, Linux x64, Linux arm64 and Windows x64 | `mpv_kmp_jni` inside the `libmpv-kmp-native` jar, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | macOS arm64, iOS simulator arm64 | the `libmpv-kmp-native` klibs, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | iOS arm64 | the same klibs | LGPL-3.0-or-later | Built. A device test needs signing, which CI does not have. |
+
+[Platforms](docs/platforms.md) lists the features of each platform and the test behind each one.
 
 The desktop and Apple artifacts link a static tree: a folder of static libraries for one platform, built in CI and attached to the release. Releases up to 0.3.0 carry no mpv outside Android. In a checkout on an arm64 Mac without trees, the JVM and macOS targets run against Homebrew's mpv (`brew install mpv`).
 
@@ -49,13 +50,13 @@ dependencies:
   - io.github.yuroyami:libmpv-kmp-compose:0.4.0
 ```
 
-In a Kotlin Multiplatform module, `libmpv-kmp` goes in the common dependencies (`commonMain`, or `dependencies:` in a toolchain module). The view and Compose artifacts are Android only, so they go in the Android dependencies (`androidMain`, or `dependencies@android:`). The canvas artifact builds for Android, the desktop JVM, macOS and iOS, so it can go in the common dependencies.
+In a Kotlin Multiplatform module, `libmpv-kmp` goes in the common dependencies (`commonMain`, or `dependencies:` in a toolchain module). The Compose artifact is Android only, so it goes in the Android dependencies (`androidMain`, or `dependencies@android:`). The view and canvas artifacts build for Android, the desktop JVM, macOS and iOS, so they can go in the common dependencies.
 
 Versions 0.3.0 and older are not on Maven Central. They stay in the old repository at `https://yuroyami.github.io/maven`.
 
 | Artifact | What it gives you | Min SDK |
 |---|---|---|
-| `libmpv-kmp-view` | `MpvView`, an Android View, and `MpvOptions` | 21 |
+| `libmpv-kmp-view` | `MpvView`, a native view, and `MpvOptions` on Android | 21 |
 | `libmpv-kmp-compose` | `MpvSurface` and `MpvPlayer`, for Compose | 24 |
 | `libmpv-kmp-canvas` | `MpvCanvas`, the experimental Compose canvas | 26 |
 | `libmpv-kmp` | `Mpv` on its own, for apps that handle the surface themselves | 21 |
@@ -146,7 +147,7 @@ mpv.playback.collect { state -> showStatus(state.status, state.positionSeconds) 
 | Follow playback | `playback.collect { it.status }` |
 | Receive mpv's log | `requestLogMessages(MpvLogLevel.Info)`, then `logs.collect { }` |
 | Rewrite a URL before it opens | `hook("on_load") { }` |
-| Feed mpv your own bytes (Android and the JVM) | `addStreamProtocol("content", ContentResolverStreamProvider(context))` |
+| Feed mpv your own bytes | `addStreamProtocol("content", ContentResolverStreamProvider(context))` |
 | Ask what is inside | `BuildInfo.MPV`, `BuildInfo.FFMPEG`, `BuildInfo.ABIS` |
 
 `Mpv.create(context)`, `attachSurface`, `detachSurface`, `attachedSurface` and `addStreamProtocol` are extension functions. Outside the package `io.github.yuroyami.libmpv`, each one needs an import, for example `import io.github.yuroyami.libmpv.create`.
@@ -170,8 +171,7 @@ Nothing else. Every core checks https certificates against the certificate autho
 - `libc++_shared.so` comes inside. If another dependency ships one too, the build stops with a merge error. That error protects you, because libmpv crashes at load with an older libc++. If you must choose one, `packaging { jniLibs { pickFirsts += "**/libc++_shared.so" } }` does it, and the copy that wins must come from NDK r29 or newer.
 - Rotation restarts playback, unless the activity declares `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` or the core lives somewhere that outlives the activity.
 - The deprecated `MPVLib` allows one core per process. `Mpv` has no such limit.
-- Video shows on Android only for now. On the desktop JVM, macOS and iOS, start the core with `vo=null`: audio, properties, commands, events and the playback state work as on Android.
-- Stream providers (`addStreamProtocol`) work on Android and the desktop JVM, not on macOS or iOS.
+- On the desktop JVM, macOS and iOS, `MpvView` and `MpvCanvas` show frames that mpv draws on the CPU. mpv does not draw with the GPU there yet. `MpvSurface` is Android only.
 - For an https URL with an IP address instead of a host name, only the certificate chain is checked, not the name. FFmpeg gives Mbed TLS no name for an IP address.
 - On Linux, the JNI library needs `libatomic.so.1`, `libz.so.1` and `libstdc++.so.6` from the system. Most desktop distributions have them; on Debian and Ubuntu, a minimal install may need the `libatomic1` package. Audio goes through ALSA and reads the system's ALSA configuration and plugins, so PulseAudio and PipeWire work through their ALSA plugins.
 

@@ -23,7 +23,7 @@ mpv.close()
 
 `mpv.screenshotPixels()` returns the current frame as a KiteCanvas `PixelBuffer` on every platform, with no copy. `screenshot()` turns it into the image type of the platform: a `Bitmap` on Android, a `BufferedImage` on the desktop JVM, and a `CGImage` on macOS and iOS, which the caller releases with `CGImageRelease`.
 
-`Mpv.create()` takes no context and works on every platform. On Android it works once `Mpv.create(context)` has run in the process. On the desktop JVM, macOS and iOS, open the core with `vo=null`, because those platforms have no video output yet.
+`Mpv.create()` takes no context and works on every platform. On Android it works once `Mpv.create(context)` has run in the process. On the desktop JVM, macOS and iOS, open the core with `vo=null`. `MpvView` and `MpvCanvas` set the video output they need.
 
 ## Reading and writing properties
 
@@ -81,7 +81,29 @@ mpv.command(MpvCommands.seek(90.0, SeekMode.Absolute, SeekPrecision.Exact))
 val result = mpv.commandAsync(MpvCommands.screenshotRaw())
 ```
 
-`MpvCommands` names every command with the arguments the mpv manual lists. Anything not in the catalog goes through `mpv.command(MpvCommand.of("some-command", "arg"))`.
+The type of a command says what mpv answers, and `command` and `commandAsync` return that type:
+
+| Command | Result |
+|---|---|
+| `loadFile` | `Long`, the id of the playlist entry, the one `StartFile` and `EndFile` carry |
+| `loadList` | `MpvLoadedList` |
+| `loadScript` | `Long`, the client id of the script |
+| `expandText`, `expandPath`, `escapeAss` | `String` |
+| `screenshot` | `String?`, the path of the file |
+| `screenshotRaw` | `MpvRawImage` |
+| `osdOverlay` | `MpvOverlayBounds?`, the box of the text when `computeBounds` is on |
+| every other command | `Unit` |
+
+An answer of another shape is a `Fail` with `MpvError.PROPERTY_FORMAT`, and its `detail` names the command.
+
+`MpvCommands` holds 71 commands. It covers every argument mpv gives them, except the `legacy` ones that mpv keeps for old scripts. Some choices of a flag are not named either, such as `osd` for a screenshot. Everything else goes through the raw call, which answers an `MpvNode`:
+
+```kotlin
+mpv.command(MpvCommand.of("some-command", "arg"))
+mpv.command(MpvCommand.named("some-command", "name" to "arg"))
+// With a decoder, a command of your own is typed too:
+val path: MpvResult<String> = mpv.command(MpvTypedCommand(MpvCommand.of("normalize-path", "a/../b"), MpvCodecs.Str))
+```
 
 ## Events
 
@@ -140,7 +162,7 @@ mpv.command(MpvCommands.loadFile("content://media/external/video/media/42"))
 
 `ContentResolverStreamProvider` ships with the library and is Android only. Any other source is an `MpvStreamProvider` of your own: `open` returns an `MpvStream` with `read`, `seek`, `size` and `close`.
 
-`addStreamProtocol` works on Android and the desktop JVM, not on macOS or iOS. It is an extension: import `io.github.yuroyami.libmpv.addStreamProtocol`.
+`addStreamProtocol` works on every platform. `read` gets an `MpvStreamBuffer`, which is `java.nio.ByteBuffer` on Android and the JVM. Common code fills it with `put(bytes, offset, length)`. The function is an extension: import `io.github.yuroyami.libmpv.addStreamProtocol`.
 
 ## The window
 

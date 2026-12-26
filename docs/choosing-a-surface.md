@@ -1,8 +1,72 @@
 # Choosing a surface
 
-mpv draws into an Android surface either way. What differs is what Android does with the pixels afterwards, and that decides power, latency, what you can draw over the video, and what content is allowed at all.
+There are three ways to show the video. Which ones exist, and what each one costs, depends on the platform.
 
-## The two choices
+- `MpvView` is a native view: an Android View, a UIKit view, an AppKit view or an AWT component.
+- `MpvSurface` hosts a native surface in Compose. It is Android only.
+- `MpvCanvas` draws the video as a plain Compose image. It is experimental.
+
+In the tables, "with a copy" means that the hardware decodes and each frame is then copied into system memory.
+
+## Android
+
+Pick `MpvView` in a View app and `MpvSurface` in a Compose app.
+
+| | Hardware decoding | HDR | In Compose | Source |
+|---|---|---|---|---|
+| `MpvView`, `MpvSurface` | With no copy or with a copy | mpv tone-maps to SDR | Draw over it. Clip and fade only with `SurfaceType.Texture` | Device tests. HDR is not tested |
+| `MpvCanvas` | With a copy | mpv tone-maps to SDR | Clip it, fade it, draw over it, blur it | Device tests, run on an Android 15 phone. HDR is not tested |
+
+## iOS
+
+Pick `MpvView` in a UIKit or SwiftUI app and `MpvCanvas` in a Compose app.
+
+| | Hardware decoding | HDR | In Compose | Source |
+|---|---|---|---|---|
+| `MpvView` | With a copy (`videotoolbox-copy`) | SDR only | Not a composable | Not tested on a device |
+| `MpvCanvas` | With a copy (`videotoolbox-copy`) | SDR only | Clip it, fade it, draw over it, blur it | Core tests on the simulator. Not tested on a device |
+
+## macOS, in a native app
+
+Pick `MpvView` in an AppKit app and `MpvCanvas` in a Compose app.
+
+| | Hardware decoding | HDR | In Compose | Source |
+|---|---|---|---|---|
+| `MpvView` | With a copy (`videotoolbox-copy`) | SDR only | Not a composable | `MpvViewMacosTest`, `VideoToolboxTest` |
+| `MpvCanvas` | With a copy (`videotoolbox-copy`) | SDR only | Clip it, fade it, draw over it, blur it | `PixelRendererTest`, `VideoToolboxTest` |
+
+## The desktop JVM
+
+Pick `MpvView` in a Swing or AWT app and `MpvCanvas` in a Compose app.
+
+| | Hardware decoding | HDR | In Compose | Source |
+|---|---|---|---|---|
+| `MpvView` | macOS: with a copy. Linux and Windows: none | SDR only | Not a composable. It covers the Swing components that overlap it | `MpvViewJvmTest` |
+| `MpvCanvas` | macOS: with a copy. Linux and Windows: none | SDR only | Clip it, fade it, draw over it, blur it | `PixelRendererTest`, `MpvCanvasSceneTest` |
+
+Outside Android, both ways draw each frame on the CPU at the size of the video. [The Compose canvas](compose-canvas.md#the-pixel-path) has the measured cost.
+
+## MpvView outside Android
+
+`MpvView` takes a core that is already initialised, and it does not own the core. Create it and use it on the main thread, which is the event thread in AWT.
+
+```kotlin
+val mpv = Mpv.create()
+mpv.initialize().getOrThrow()
+
+frame.add(MpvView(mpv))                  // AWT and Swing: the view is the component
+parent.addSubview(MpvView(mpv).view)     // UIKit and AppKit: add its `view`
+
+mpv.command(MpvCommands.loadFile(path))
+```
+
+Call `close()` on the view, then on the core. The view skips the frames while it is not in a window, and the picture comes back with it. `stats` counts the frames and says why the renderer stopped, if it did.
+
+For a KiteCanvas host of your own, set an `MpvPixelClient` as its client.
+
+## The two surfaces of Android
+
+mpv draws into an Android surface either way. What differs is what Android does with the pixels afterwards, and that decides power, latency, what you can draw over the video, and what content is allowed at all.
 
 | | `SurfaceType.Surface` (SurfaceView) | `SurfaceType.Texture` (TextureView) |
 |---|---|---|
@@ -22,7 +86,7 @@ Use `Surface` unless you transform, blur, animate, list or capture the video. Th
 
 A full-screen player with controls beside the video wants `Surface`, and so do picture-in-picture and TV. A video in a scrolling list, a video that shrinks into a corner, or a player with a frosted panel over the picture wants `Texture`.
 
-## In a View
+## In an Android View
 
 ```kotlin
 val view = MpvView(context)

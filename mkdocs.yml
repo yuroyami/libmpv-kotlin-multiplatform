@@ -66,9 +66,11 @@ plugins:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Platforms: platforms.md
   - The typed API: typed-api.md
   - Choosing a surface: choosing-a-surface.md
   - The Compose canvas: compose-canvas.md
+  - Packaging a desktop app: desktop-packaging.md
   - Building the natives: building-natives.md
   - Releasing: releasing.md
   - Licensing: licensing.md
