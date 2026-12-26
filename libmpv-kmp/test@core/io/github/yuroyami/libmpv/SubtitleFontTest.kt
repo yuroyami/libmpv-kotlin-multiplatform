@@ -5,6 +5,7 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onSubscription
@@ -40,12 +41,14 @@ class SubtitleFontTest {
             // The lines of libass and the subtitle renderer, for the failure message.
             val assLines = mutableListOf<String>()
             var lineCount = 0
+            val picked = CompletableDeferred<Unit>()
             mpv.requestLogMessages(MpvLogLevel.Verbose).getOrThrow()
             // runBlocking runs every coroutine here on one thread, so the lists need no lock.
             val logging = launch {
                 mpv.logs.collect { line ->
                     lineCount++
                     if ("fontselect" in line.text) fontLines += line.text.trim()
+                    if (isPick(line.text.trim())) picked.complete(Unit)
                     if ("ass" in line.prefix || "font" in line.text) assLines += "${line.prefix}: ${line.text.trim()}"
                 }
             }
@@ -57,12 +60,16 @@ class SubtitleFontTest {
             mpv.command(MpvCommand.of("loadfile", image)).getOrThrow()
             // The first run on Android builds fontconfig's cache of /system/fonts, which takes a while.
             val end = withTimeoutOrNull(60_000) { ended.await() } ?: fail("the picture never ended")
+            // mpv delivers log lines only when no event waits, so EndFile can come before the lines of the picture.
+            withTimeoutOrNull(10_000) { picked.await() }
+            // The Arabic pick comes after the Latin one.
+            delay(500)
             logging.cancel()
             val lines = fontLines.toList()
             val failures = lines.filter { "failed to find any fallback" in it }
             assertTrue(failures.isEmpty(), "libass found no font for some characters: $failures")
             assertTrue(
-                lines.any { it.startsWith("fontselect: (") && "->" in it },
+                lines.any(::isPick),
                 "libass picked no font at all. The file ended with $end after $lineCount log lines. " +
                     "The subtitle and font lines were: ${assLines.take(40)}",
             )
@@ -70,6 +77,8 @@ class SubtitleFontTest {
             mpv.close()
         }
     }
+
+    private fun isPick(line: String): Boolean = line.startsWith("fontselect: (") && "->" in line
 
     private companion object {
         /** One line of Latin and Arabic text for the whole picture, in a font no system has, so libass falls back. */
