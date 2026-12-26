@@ -92,7 +92,7 @@ mpv.initialize().getOrThrow()
 mpv.command(MpvCommands.loadFile("/path/to/music.flac")).getOrThrow()
 ```
 
-`sample-desktop` is a complete program: `./kotlin run -m sample-desktop -- <file>` plays a file and prints every change of the playback state.
+`sample-desktop` is a complete program. `./kotlin run -m sample-desktop -- <file>` plays a file in a window. With `--console` before the file, it opens no window and prints every change of the playback state. `sample-ios` shows the same screen on iOS.
 
 ### Where the JVM finds the native library
 

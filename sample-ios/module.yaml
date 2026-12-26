@@ -1,0 +1,11 @@
+# The iOS sample: the screen of sample-shared in a SwiftUI app. Not published.
+# Build it with `./kotlin build -m sample-ios -p iosSimulatorArm64`, or open module.xcodeproj in Xcode.
+product:
+  type: ios/app
+  platforms: [ iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //libmpv-kmp.module-template.yaml
+
+dependencies:
+  - //sample-shared

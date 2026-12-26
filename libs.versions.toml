@@ -35,6 +35,7 @@ kitecanvas-pixels-compose = { module = "io.github.yuroyami:kitecanvas-pixels-com
 kitecanvas-surface-compose = { module = "io.github.yuroyami:kitecanvas-surface-compose", version.ref = "kitecanvas" }
 compose-mp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 compose-mp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+compose-mp-desktop = { module = "org.jetbrains.compose.desktop:desktop-jvm", version.ref = "composeMultiplatform" }
 compose-mp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 # The Skia native runtimes of the JVM canvas tests. Skiko loads the one of the host.
 skiko-awt-runtime-macos-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-arm64", version.ref = "skiko" }

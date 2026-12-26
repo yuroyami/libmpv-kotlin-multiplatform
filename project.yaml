@@ -21,6 +21,8 @@ modules:
   - libmpv-kmp-windows-x64-natives
   - sample
   - sample-desktop
+  - sample-ios
+  - sample-shared
 
 plugins:
   - //build-plugins/abi-check

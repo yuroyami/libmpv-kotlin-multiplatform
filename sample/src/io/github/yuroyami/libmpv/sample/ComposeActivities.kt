@@ -29,6 +29,7 @@ import io.github.yuroyami.libmpv.MpvCommands
 import io.github.yuroyami.libmpv.compose.MpvPlayer
 import io.github.yuroyami.libmpv.compose.MpvSurface
 import io.github.yuroyami.libmpv.compose.rememberMpv
+import io.github.yuroyami.libmpv.sample.shared.SampleApp
 import io.github.yuroyami.libmpv.view.SurfaceType
 
 /** mpv in Compose with no View in between, and a switch between the two surface types. */
@@ -52,6 +53,15 @@ class ComposeActivity : ComponentActivity() {
                 )
             }
         }
+    }
+}
+
+/** The common screen of `sample-shared`, which the iOS and desktop samples show too. */
+class SharedActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
+        setContent { SampleApp(SampleOptions.DEFAULT_URL) }
     }
 }
 

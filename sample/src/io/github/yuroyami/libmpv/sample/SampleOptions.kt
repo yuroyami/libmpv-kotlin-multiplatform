@@ -6,7 +6,7 @@ import io.github.yuroyami.libmpv.view.SurfaceType
 
 /** The options every sample screen starts from. Only the surface type differs between them. */
 object SampleOptions {
-    const val DEFAULT_URL: String = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    const val DEFAULT_URL: String = "https://media.w3.org/2010/05/sintel/trailer.mp4"
 
     fun forApp(context: Context, surfaceType: SurfaceType = SurfaceType.Surface): MpvOptions = MpvOptions(
         configDir = context.filesDir,

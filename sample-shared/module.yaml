@@ -1,0 +1,22 @@
+# The Compose screen of the samples on Android, iOS and the desktop. Not published.
+product:
+  type: kmp/lib
+  platforms: [ android, jvm, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //libmpv-kmp.module-template.yaml
+  - //android.module-template.yaml
+  - //compose.module-template.yaml
+
+dependencies:
+  - //libmpv-kmp-compose: exported
+  - //libmpv-kmp-canvas
+  - $libs.compose.mp.runtime: exported
+  - $libs.compose.mp.ui: exported
+  - $libs.compose.mp.foundation: exported
+
+settings:
+  android:
+    namespace: io.github.yuroyami.libmpv.sample.shared
+    # The canvas module needs 26.
+    minSdk: 26

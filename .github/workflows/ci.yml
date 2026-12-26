@@ -45,7 +45,7 @@ jobs:
     name: JVM, macOS and iOS core on macOS
     needs: [trees, natives]
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -74,6 +74,10 @@ jobs:
           # `do` is a command of the kotlin script here, not the shell keyword.
           # shellcheck disable=SC1010
           ./kotlin do checkNativeInterop
+      - name: Build the iOS and desktop samples
+        run: |
+          ./kotlin build -m sample-ios -p iosSimulatorArm64
+          ./kotlin build -m sample-desktop
       - run: ./kotlin check klibAbi -m libmpv-kmp-native -m libmpv-kmp -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas
       # The artifacts for the emulator jobs. A publish builds every platform, and only a Mac runs the Apple
       # cinterop, so the Linux emulator jobs take the staged copy from here.

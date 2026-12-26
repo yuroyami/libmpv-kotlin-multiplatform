@@ -80,6 +80,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private companion object {
-        const val DEFAULT_URL = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        const val DEFAULT_URL = "https://media.w3.org/2010/05/sintel/trailer.mp4"
     }
 }

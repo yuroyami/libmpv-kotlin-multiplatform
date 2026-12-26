@@ -38,6 +38,8 @@ The commands you need most:
 ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -p jvm         # the core tests on the JVM
 ./kotlin test -m libmpv-kmp-native -m libmpv-kmp -p macosArm64  # the core tests on macOS
 ./kotlin run -m sample-desktop                # the desktop sample, playing silence
+./kotlin run -m sample-desktop -- <file>      # the desktop sample, playing a file in a window
+./kotlin build -m sample-ios -p iosSimulatorArm64  # the iOS sample
 ./kotlin show modules                         # every module and its platforms
 ```
 

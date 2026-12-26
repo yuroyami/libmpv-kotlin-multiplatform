@@ -1,9 +1,11 @@
 package io.github.yuroyami.libmpv.sample.desktop
 
+import androidx.compose.ui.window.singleWindowApplication
 import io.github.yuroyami.libmpv.Mpv
 import io.github.yuroyami.libmpv.MpvCommands
 import io.github.yuroyami.libmpv.MpvPlaybackState
 import io.github.yuroyami.libmpv.getOrThrow
+import io.github.yuroyami.libmpv.sample.shared.SampleApp
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -11,12 +13,16 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 
-fun main(args: Array<String>): Unit = runBlocking {
-    val file = args.firstOrNull() ?: silence().absolutePath
+fun main(args: Array<String>) {
+    val file = args.firstOrNull { it != "--console" }
+    if (file == null || "--console" in args) return playInTheConsole(file ?: silence().absolutePath)
+    singleWindowApplication(title = "libmpv-kotlin-multiplatform sample") { SampleApp(file) }
+}
+
+private fun playInTheConsole(file: String): Unit = runBlocking {
     val mpv = Mpv.create()
     try {
-        // No window yet on the desktop. keep-open=yes holds the file at its end, which the playback reports as Ended.
-        mpv.setOption("vo", "null").getOrThrow()
+        // keep-open=yes holds the file at its end, which the playback reports as Ended.
         mpv.setOption("keep-open", "yes").getOrThrow()
         mpv.setOption("idle", "yes").getOrThrow()
         mpv.initialize().getOrThrow()

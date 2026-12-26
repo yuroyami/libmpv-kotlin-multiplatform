@@ -35,6 +35,7 @@ class LauncherActivity : Activity() {
             "MpvView on a TextureView" to TextureActivity::class.java,
             "MpvSurface in Compose" to ComposeActivity::class.java,
             "MpvPlayer in Compose" to ComposePlayerActivity::class.java,
+            "The screen of the iOS and desktop samples" to SharedActivity::class.java,
             "MpvCanvas: the video as a Compose image" to CanvasActivity::class.java,
         )
     }

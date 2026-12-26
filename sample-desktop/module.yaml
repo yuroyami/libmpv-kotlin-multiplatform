@@ -1,13 +1,24 @@
-# The desktop sample: plays a file with no window and prints every change of the playback state.
-# Run it with `./kotlin run -m sample-desktop -- [file]`. Without a file it plays two seconds of silence.
+# The desktop sample. `./kotlin run -m sample-desktop -- <file>` plays a file in a window, on the screen of sample-shared.
+# `--console` before the file plays it with no window and prints every change of the playback state. With no file it
+# plays two seconds of silence that way.
 # Not published.
 product: jvm/app
 
 apply:
   - //libmpv-kmp.module-template.yaml
+  - //compose.module-template.yaml
 
 dependencies:
   - //libmpv-kmp
+  - //sample-shared
+  - $libs.compose.mp.desktop
+  # The OpenGL host of KiteCanvas, and Skia for Compose. Compose picks the ones of the system.
+  - $libs.kitecanvas.surface.natives.macos.arm64
+  - $libs.kitecanvas.surface.natives.linux.x64
+  - $libs.skiko.awt.runtime.macos.arm64
+  - $libs.skiko.awt.runtime.linux.x64
+  - $libs.skiko.awt.runtime.linux.arm64
+  - $libs.skiko.awt.runtime.windows.x64
   # An app of your own needs only the natives of the systems it runs on.
   - //libmpv-kmp-macos-arm64-natives
   - //libmpv-kmp-linux-x64-natives

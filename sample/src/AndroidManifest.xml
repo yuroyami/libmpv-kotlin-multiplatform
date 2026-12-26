@@ -42,6 +42,12 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
 
         <activity
+            android:name=".SharedActivity"
+            android:exported="true"
+            android:process=":shared"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+
+        <activity
             android:name=".CanvasActivity"
             android:exported="true"
             android:process=":canvas"
