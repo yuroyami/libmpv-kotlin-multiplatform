@@ -23,7 +23,7 @@ dependencies:
 
 Versions 0.3.0 and older are not on Maven Central. They stay in the old repository at `https://yuroyami.github.io/maven`.
 
-Minimum SDK 21, and 26 for `libmpv-kmp-canvas`. The app needs compile SDK 35 or newer, and Kotlin targeting JVM 11 or newer. Gradle does not check the compile SDK for you. Every artifact also builds for the desktop JVM, macOS and iOS: see the last section. `libmpv-kmp` builds for Kotlin/Native on Linux and Windows too.
+Minimum SDK 21, and 26 for `libmpv-kmp-canvas`. The app needs compile SDK 35 or newer, and Kotlin targeting JVM 11 or newer. Gradle does not check the compile SDK for you. [Platforms](platforms.md) lists the other platforms of each artifact.
 
 An app that plays network streams declares `<uses-permission android:name="android.permission.INTERNET" />`; the library declares no permission of its own. Rotation recreates an activity, and a recreated activity closes its core, so playback starts over. Declare `android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"` on the player activity, as the sample does, or keep the core somewhere that outlives the activity.
 
@@ -76,57 +76,16 @@ To trust other authorities, set `tls-ca-file` to your own PEM file before `initi
 
 `mpv.getString("mpv-version")` and `mpv.getString("ffmpeg-version")` say what is running. `BuildInfo` says the same before `create`.
 
-## The desktop JVM, macOS and iOS
+## The first steps on each platform
 
-`libmpv-kmp` and `libmpv-kmp-native` also build for the desktop JVM and for `macosArm64`, `iosArm64` and `iosSimulatorArm64`. In a Kotlin Multiplatform project, declare `libmpv-kmp` in `commonMain.dependencies`, or under `dependencies:` in a toolchain module.
+The core API is the same everywhere. The dependency, the way to show video and the files to ship differ:
 
-From the next release on, the JVM jar and the Apple klibs carry mpv, linked from LGPL static trees ([Licensing](licensing.md)). Releases up to 0.3.0 carry none. The README's Platforms table says which platforms CI tests.
+- [Android](android.md)
+- [iOS, tvOS and macOS](apple.md)
+- [The desktop JVM](desktop-jvm.md)
+- [Kotlin/Native on Linux and Windows](kotlin-native.md)
+- [C and Swift](c-and-swift.md)
 
-Create a core with `Mpv.create()`, which takes no context. On Android, call `Mpv.create(context)` once first. Until then, `Mpv.create()` throws an `IllegalStateException` that says so.
+Outside Android, `Mpv.create()` takes no context. On Android, call `Mpv.create(context)` once first. Until then, `Mpv.create()` throws an `IllegalStateException` that says so.
 
-mpv cannot open a window of its own on these platforms, so the core starts with `vo=null`. Show the video with `MpvView` from `libmpv-kmp-view`, or in Compose with `MpvSurface` from `libmpv-kmp-compose` or `MpvCanvas` from `libmpv-kmp-canvas`. [Choosing a surface](choosing-a-surface.md) compares them. The file can start before its surface. Audio, properties, commands, events, the playback state and stream providers work as on Android.
-
-```kotlin
-val mpv = Mpv.create()
-mpv.initialize().getOrThrow()
-mpv.command(MpvCommands.loadFile("/path/to/music.flac")).getOrThrow()
-```
-
-`sample-desktop` is a complete program. `./kotlin run -m sample-desktop -- <file>` plays a file in a window. With `--console` before the file, it opens no window and prints every change of the playback state. `sample-ios` shows the same screen on iOS.
-
-### Where the JVM finds the native library
-
-The JNI library is `mpv_kmp_jni`. On the JVM, the library tries three places, in this order:
-
-1. The file that the system property `libmpv-kmp.jni.path` names, for example `-Dlibmpv-kmp.jni.path=/opt/app/libmpv_kmp_jni.so`.
-2. `System.loadLibrary("mpv_kmp_jni")`, which searches `java.library.path`. Use this when a packager ships its own copy.
-3. The copy of a natives artifact on the class path, under `libmpv-kmp-native/<platform>/`. The library extracts it to a temporary folder first.
-
-`libmpv-kmp` does not bring a natives artifact by itself, so your app does not carry the libraries of systems it never runs on. Add the ones you need, in the version of `libmpv-kmp`:
-
-| System | Artifact | Size of the jar |
-|---|---|---|
-| macOS on Apple silicon | `io.github.yuroyami:libmpv-kmp-macos-arm64-natives` | 13 MB |
-| Linux x64 | `io.github.yuroyami:libmpv-kmp-linux-x64-natives` | 16 MB |
-| Linux arm64 | `io.github.yuroyami:libmpv-kmp-linux-arm64-natives` | 13 MB |
-| Windows x64 | `io.github.yuroyami:libmpv-kmp-windows-x64-natives` | 15 MB |
-
-Without one, the first use of mpv fails with an error that names the artifact for the system. On a system without an artifact, an Intel Mac for example, the error names the platform and both overrides.
-
-On Linux, the library needs `libatomic.so.1`, `libz.so.1` and `libstdc++.so.6` from the system; a minimal Debian or Ubuntu install may need the `libatomic1` package. Audio goes through ALSA, with the system's ALSA configuration, so PulseAudio and PipeWire play through their ALSA plugins. On Windows, the library needs only system DLLs, and the Universal C Runtime that Windows 10 and newer include.
-
-### A shrunk desktop release build
-
-The C++ code finds `MpvNative` and the stream types by name. Compose Desktop shrinks a release build with ProGuard by default, so keep them with these rules. They are the rules that the Android artifacts bring by themselves:
-
-```
--keepclasseswithmembernames,includedescriptorclasses class io.github.yuroyami.libmpv.jni.MpvNative { native <methods>; }
--keep interface io.github.yuroyami.libmpv.stream.MpvStreamProvider { *; }
--keep interface io.github.yuroyami.libmpv.stream.MpvStream { *; }
--keep class * implements io.github.yuroyami.libmpv.stream.MpvStream { public <methods>; }
--keep class * implements io.github.yuroyami.libmpv.stream.MpvStreamProvider { public <methods>; }
-```
-
-### The numeric locale
-
-mpv refuses to create a core unless the C numeric locale is `C`. A desktop JVM starts with the user's locale, which writes numbers with a decimal comma in German or French, for example. `Mpv.create()` therefore sets the numeric locale to `C` for the whole process before every core. Native code of your own that formats numbers through C sees that change.
+In a Kotlin Multiplatform project, declare `libmpv-kmp` in `commonMain.dependencies`, or under `dependencies:` in a toolchain module. Releases up to 0.3.0 work on Android only.

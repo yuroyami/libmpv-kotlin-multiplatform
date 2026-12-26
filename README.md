@@ -13,8 +13,8 @@ Prebuilt [mpv](https://mpv.io) for Kotlin Multiplatform: Android, iOS, macOS, an
 - mpv 0.42.0 and FFmpeg 9.1, built for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`, aligned to 16 KB pages.
 - Subtitles through libass with the system fonts, AV1 through dav1d, DASH through libxml2, https through Mbed TLS with certificate checks on, scripts through Lua 5.2, and hardware decoding through MediaCodec.
 - A Kotlin API with a type for every property, command and event. Errors come back as values, and events arrive as flows.
-- Three ways to show the video: a native view on every platform (Android, UIKit, AppKit, AWT and Swing), Compose surfaces on Android, and an experimental Compose canvas on every platform.
-- `Mpv` and the typed API in common Kotlin code, for Android, the desktop JVM, macOS, iOS, and Kotlin/Native on Linux and Windows.
+- Three ways to show the video: a native view on every platform (Android, UIKit, AppKit, AWT and Swing), `MpvSurface` for Compose on Android, iOS and the desktop JVM, and an experimental Compose canvas on every platform.
+- `Mpv` and the typed API in common Kotlin code, for Android, the desktop JVM, macOS, iOS, tvOS, and Kotlin/Native on Linux and Windows.
 
 The native libraries are built in public CI from pinned upstream versions. Each GitHub release carries the exact zips and static trees that the Maven Central artifacts are made from.
 
@@ -28,7 +28,7 @@ The native libraries are built in public CI from pinned upstream versions. Each 
 | macOS arm64, iOS simulator arm64 | the `libmpv-kmp-native` klibs, with mpv linked in | LGPL-3.0-or-later | Ready from the next release. CI runs the core tests on each. |
 | iOS arm64 | the same klibs | LGPL-3.0-or-later | Built. A device test needs signing, which CI does not have. |
 
-[Platforms](docs/platforms.md) lists the features of each platform and the test behind each one.
+[Platforms](docs/platforms.md) lists the features of each platform and the test behind each one. The first steps are on one page per platform: [Android](docs/android.md), [iOS, tvOS and macOS](docs/apple.md), [the desktop JVM](docs/desktop-jvm.md), [Kotlin/Native on Linux and Windows](docs/kotlin-native.md), and [C and Swift](docs/c-and-swift.md).
 
 The desktop and Apple artifacts link a static tree: a folder of static libraries for one platform, built in CI and attached to the release. Releases up to 0.3.0 carry no mpv outside Android. In a checkout on an arm64 Mac without trees, the JVM and macOS targets run against Homebrew's mpv (`brew install mpv`).
 

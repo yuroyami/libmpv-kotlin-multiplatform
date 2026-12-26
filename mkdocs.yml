@@ -67,11 +67,15 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Platforms: platforms.md
+  - Android: android.md
+  - iOS, tvOS and macOS: apple.md
+  - The desktop JVM: desktop-jvm.md
+  - Kotlin/Native on Linux and Windows: kotlin-native.md
+  - mpv for C and Swift: c-and-swift.md
   - The typed API: typed-api.md
   - Choosing a surface: choosing-a-surface.md
   - The Compose canvas: compose-canvas.md
   - Packaging a desktop app: desktop-packaging.md
-  - mpv for C and Swift: c-and-swift.md
   - Building the natives: building-natives.md
   - Releasing: releasing.md
   - Licensing: licensing.md

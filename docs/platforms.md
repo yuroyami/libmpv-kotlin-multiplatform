@@ -39,11 +39,21 @@ There is no build for the JVM on Intel Macs or Windows arm64.
 | Compose Multiplatform on any platform | `libmpv-kmp-canvas` |
 | Sound only, or your own renderer | `libmpv-kmp` |
 
-A desktop JVM app also adds the natives artifact of each system it runs on: [Where the JVM finds the native library](getting-started.md#where-the-jvm-finds-the-native-library).
+Then follow the page of your platform: [Android](android.md), [iOS, tvOS and macOS](apple.md), [the desktop JVM](desktop-jvm.md), [Kotlin/Native on Linux and Windows](kotlin-native.md), or [C and Swift](c-and-swift.md).
 
-A Kotlin/Native program on Linux loads these libraries from the system: glibc with `libcrypt.so.1`, `libstdc++.so.6`, `libatomic.so.1`, `libgcc_s.so.1` and `libz.so.1`. On Ubuntu, `libcrypt1`, `libstdc++6`, `libatomic1` and `zlib1g` hold them. mpv is inside the program. An https stream needs the CA file of the system, which `ca-certificates` installs.
+## Size
 
-A Kotlin/Native program on Windows loads `libmpv-2.dll`. Take it from `bin` in `libmpv-windows-x64.tar.gz` on the release page of the same version, and ship it beside the program: [mpv for C and Swift](c-and-swift.md).
+The files that carry mpv, from a build of December 2026. An app grows by less than a klib, because the linker leaves out the code that the app does not use.
+
+| File | Size |
+|---|---|
+| Android, one ABI (arm64-v8a), compressed | 15 MB |
+| Natives jar for the JVM: macOS arm64, Linux arm64, Linux x64, Windows x64 | 13, 15, 16 and 16 MB |
+| The mpv klib of one Apple target | 58 to 61 MB |
+| The mpv klib of `linuxArm64` and `linuxX64` | 66 and 70 MB |
+| Shared library for C, one platform | 12 to 16 MB |
+| `Libmpv.xcframework.zip`, all six Apple platforms | 74 MB |
+| `LibmpvKmp.xcframework.zip`, all six Apple platforms | 90 MB |
 
 [Choosing a surface](choosing-a-surface.md) compares the ways to show video. [Getting started](getting-started.md) has the first steps.
 
