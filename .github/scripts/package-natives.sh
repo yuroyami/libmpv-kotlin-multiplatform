@@ -56,16 +56,16 @@ version="$(sed -n 's/^    version:[[:space:]]*//p' library.module-template.yaml 
 
 # docs/gpl-only-parts.txt comes from this file: scripts/gpl-only-parts.sh.
 case "$abi" in
-  arm64-v8a) suffix=-arm64 ;;
-  armeabi-v7a) suffix= ;;
-  x86_64) suffix=-x64 ;;
-  x86) suffix=-x86 ;;
+  arm64-v8a) prefix=arm64 suffix=-arm64 ;;
+  armeabi-v7a) prefix=armv7l suffix= ;;
+  x86_64) prefix=x86_64 suffix=-x64 ;;
+  x86) prefix=x86 suffix=-x86 ;;
 esac
 {
-  sed -n 's/^#define CONFIG_\([A-Z0-9_]*\) 1$/ffmpeg \1/p' "buildscripts/deps/ffmpeg/_build$suffix$variant/config_components.h"
+  sed -n 's/^#define CONFIG_\([A-Z0-9_]*\) 1$/ffmpeg \1/p' "buildscripts/prefix/$prefix$variant/share/ffmpeg/config_components.h"
   sed -n 's/^#define HAVE_\([A-Z0-9_]*\) 1$/mpv \1/p' "buildscripts/deps/mpv/_build$suffix$variant/config.h"
 } | tr '[:upper:]' '[:lower:]' | LC_ALL=C sort > "$work/COMPONENTS.txt"
-grep -q '^ffmpeg ' "$work/COMPONENTS.txt" && grep -q '^mpv ' "$work/COMPONENTS.txt" || { echo "::error::no component list from the build folders" >&2; exit 1; }
+grep -q '^ffmpeg ' "$work/COMPONENTS.txt" && grep -q '^mpv ' "$work/COMPONENTS.txt" || { echo "::error::no component list from the prefix of FFmpeg and the build folder of mpv" >&2; exit 1; }
 
 find "$work" -exec touch -t 200001010000 {} +
 out="$PWD/dist/libmpv-kmp-natives$variant-$abi.zip"

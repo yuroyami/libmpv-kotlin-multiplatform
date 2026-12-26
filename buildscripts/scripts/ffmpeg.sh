@@ -85,3 +85,5 @@ fi
 
 make -j$cores
 make DESTDIR="$prefix_dir" install
+# package-natives.sh lists the parts of this build from here. CI caches the prefix, not the build folder.
+cp config_components.h "$prefix_dir/share/ffmpeg/"
