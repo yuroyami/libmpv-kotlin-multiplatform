@@ -22,6 +22,7 @@ import java.nio.channels.FileChannel
 public class ContentResolverStreamProvider(context: Context) : MpvStreamProvider {
     private val resolver = context.applicationContext.contentResolver
 
+    /** Opens [uri] for reading, or answers null when the content provider has no such file. */
     override fun open(uri: String): MpvStream? {
         val descriptor = runCatching { resolver.openFileDescriptor(Uri.parse(uri), "r") }.getOrNull() ?: return null
         return runCatching { DescriptorStream(descriptor) }.getOrElse { descriptor.close(); null }

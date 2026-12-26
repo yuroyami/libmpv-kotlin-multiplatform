@@ -57,6 +57,7 @@ public class Mpv private constructor(
     private val parent: Mpv? = null,
 ) : AutoCloseable {
 
+    /** The name of this client in mpv, for example for `script-message-to`. */
     public val clientName: String = MpvNative.clientName(handle)
 
     private val closing = atomic(false)
@@ -132,7 +133,9 @@ public class Mpv private constructor(
         }
     }
 
+    /** True once [initialize] has worked. */
     public val isInitialized: Boolean get() = initialized
+    /** True once [close] has started. */
     public val isClosed: Boolean get() = closing.value
 
     // ---- lifecycle ----
@@ -216,6 +219,7 @@ public class Mpv private constructor(
 
     // ---- properties ----
 
+    /** Reads a property. */
     public operator fun <T> get(property: MpvReadable<T>): MpvResult<T> = getNode(property.name).flatDecode(property)
 
     /**
@@ -224,18 +228,23 @@ public class Mpv private constructor(
      */
     public operator fun <T> set(property: MpvWritable<T>, value: T): MpvResult<Unit> = setNode(property.name, property.encode(value))
 
+    /** Reads the property [name] with the type mpv gives it. [get] is the typed way. */
     public fun getNode(name: String): MpvResult<MpvNode> {
         val (error, node) = NodeCodec.decodeEnvelope(gate.call { MpvNative.getPropertyNode(handle, name) })
         return if (error < 0) MpvResult.Fail(MpvError.of(error), name) else MpvResult.Ok(node)
     }
 
+    /** Sets the property [name]. [set] is the typed way. */
     public fun setNode(name: String, node: MpvNode): MpvResult<Unit> {
         val bytes = NodeCodec.encode(node)
         return gate.call { unitResult(MpvNative.setPropertyNode(handle, name, bytes), name) }
     }
 
+    /** Reads the property [name] as text, or null when it has no value. */
     public fun getString(name: String): String? = gate.call { MpvNative.getPropertyString(handle, name) }
+    /** Reads the property [name] as text for a reader, for example `00:01:23` for a time. */
     public fun getOsdString(name: String): String? = gate.call { MpvNative.getPropertyOsdString(handle, name) }
+    /** Sets the property [name] from text. */
     public fun setString(name: String, value: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.setPropertyString(handle, name, value), name) }
     /** Deletes property [name]. mpv runs this as its `del` command, so an unknown name fails with [MpvError.COMMAND]. */
     public fun delete(name: String): MpvResult<Unit> = gate.call { unitResult(MpvNative.delProperty(handle, name), name) }
@@ -355,12 +364,17 @@ public class Mpv private constructor(
 
     // ---- commands ----
 
+    /** Runs [cmd] and answers mpv's raw result. */
     public fun command(cmd: MpvCommand): MpvResult<MpvNode> {
         val bytes = NodeCodec.encode(cmd.toNode())
         val (error, node) = NodeCodec.decodeEnvelope(gate.call { MpvNative.commandNode(handle, bytes) })
         return if (error < 0) MpvResult.Fail(MpvError.of(error), cmd.toString()) else MpvResult.Ok(node)
     }
 
+    /** Runs [cmd] and answers its result as a Kotlin value. An answer of another shape is a [MpvResult.Fail] that names the command. */
+    public fun <T> command(cmd: MpvTypedCommand<T>): MpvResult<T> = cmd.decode(command(cmd as MpvCommand))
+
+    /** Runs a command from plain strings and drops its result. */
     public fun command(vararg args: String): MpvResult<Unit> {
         val argv = arrayOf(*args)
         return gate.call { unitResult(MpvNative.command(handle, argv)) }
@@ -371,10 +385,6 @@ public class Mpv private constructor(
      * allows it. A core that shuts down first gives a [MpvResult.Fail].
      */
     public suspend fun commandAsync(cmd: MpvCommand): MpvResult<MpvNode> {
-    /** Runs [cmd] and answers its result as a Kotlin value. An answer of another shape is a [MpvResult.Fail] that names the command. */
-    public fun <T> command(cmd: MpvTypedCommand<T>): MpvResult<T> = cmd.decode(command(cmd as MpvCommand))
-
-    /** Runs a command from plain strings and drops its result. */
         val bytes = NodeCodec.encode(cmd.toNode())
         val reply = when (val r = await(cmd.toString(), abortable = true) { id -> MpvNative.commandNodeAsync(handle, id, bytes) }) {
             is MpvResult.Fail -> return r
@@ -383,8 +393,12 @@ public class Mpv private constructor(
         return if (reply.error.isError) MpvResult.Fail(reply.error, cmd.toString()) else MpvResult.Ok(reply.result)
     }
 
+    /** [commandAsync] with the result as a Kotlin value, decoded as [command] decodes it. */
+    public suspend fun <T> commandAsync(cmd: MpvTypedCommand<T>): MpvResult<T> = cmd.decode(commandAsync(cmd as MpvCommand))
+
     // ---- events, logs, hooks, streams ----
 
+    /** Asks for the log lines of [minLevel] and more important ones. */
     public fun requestLogMessages(minLevel: MpvLogLevel): MpvResult<Unit> =
         gate.call { unitResult(MpvNative.requestLogMessages(handle, minLevel.mpvName)) }
 
@@ -393,9 +407,6 @@ public class Mpv private constructor(
         val id = replyIds.getAndIncrement()
         val r = gate.call {
             hooks[id] = handler
-    /** [commandAsync] with the result as a Kotlin value, decoded as [command] decodes it. */
-    public suspend fun <T> commandAsync(cmd: MpvTypedCommand<T>): MpvResult<T> = cmd.decode(commandAsync(cmd as MpvCommand))
-
             MpvNative.hookAdd(handle, id, name, priority)
         }
         if (r < 0) hooks.remove(id)
@@ -612,6 +623,7 @@ public class Mpv private constructor(
         events.tryEmit(event)
     }
 
+    /** Creates cores. */
     public companion object {
         /**
          * A new core. Nothing runs until [initialize]. On Android, create the first core with

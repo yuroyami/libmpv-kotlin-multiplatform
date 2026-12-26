@@ -72,14 +72,23 @@ class BuildInfoSourceTest {
             |    public const val MPV: String = "0.41.0"
             |    /** The FFmpeg release, without the leading n. */
             |    public const val FFMPEG: String = "9.0.1"
+            |    /** libass, which draws the subtitles. */
             |    public const val LIBASS: String = "0.17.5"
+            |    /** libplacebo, the GPU renderer behind `vo=gpu-next`. */
             |    public const val LIBPLACEBO: String = "7.360.1"
+            |    /** dav1d, the AV1 decoder. */
             |    public const val DAV1D: String = "1.5.4"
+            |    /** Mbed TLS, for https and other TLS connections. */
             |    public const val MBEDTLS: String = "3.6.7"
+            |    /** HarfBuzz, which shapes the subtitle text. */
             |    public const val HARFBUZZ: String = "14.4.0"
+            |    /** FreeType, which reads the fonts. */
             |    public const val FREETYPE: String = "2.14.3"
+            |    /** FriBidi, for text that runs from right to left. */
             |    public const val FRIBIDI: String = "1.0.16"
+            |    /** libunibreak, which finds the line breaks. */
             |    public const val LIBUNIBREAK: String = "7.0"
+            |    /** Lua, for scripts. The iOS builds have none. */
             |    public const val LUA: String = "5.2.4"
             |    /** libxml2: FFmpeg's DASH demuxer, and fontconfig's configuration parser. */
             |    public const val LIBXML2: String = "2.15.4"

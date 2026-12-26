@@ -30,6 +30,7 @@ public data class MpvOptions(
     val configDir: File? = null,
     /** `gpu-shader-cache-dir` and `icc-cache-dir`. Compiled shaders survive restarts; first play is faster with it. */
     val cacheDir: File? = null,
+    /** The kind of Android surface that shows the video. */
     val surfaceType: SurfaceType = SurfaceType.Surface,
     /**
      * The `vo` set when a surface is attached. The core starts with `vo=null`, which always opens, so a file
@@ -160,6 +161,7 @@ public data class MpvOptions(
         return deferredProfile
     }
 
+    /** Options for other ways to show the video. */
     public companion object {
         /** Options for the Compose canvas renderer: `vo=libmpv`, and no window context. */
         public fun forCanvas(): MpvOptions = MpvOptions(vo = VideoOutput.Libmpv)

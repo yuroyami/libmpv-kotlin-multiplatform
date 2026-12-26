@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.yuroyami.kitecanvas.pixels.ExperimentalKiteCanvasApi
 import io.github.yuroyami.libmpv.HwdecMode
 import io.github.yuroyami.libmpv.KeepOpenMode
 import io.github.yuroyami.libmpv.Mpv
@@ -310,6 +311,7 @@ class MpvRendererTest {
     }
 
     /** When the GPU path cannot start, the renderer draws pixel frames of the software renderer instead. */
+    @OptIn(ExperimentalKiteCanvasApi::class)
     @Test
     fun aGpuThatCannotStartFallsBackToPixelFrames(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

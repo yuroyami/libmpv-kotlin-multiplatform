@@ -15,5 +15,6 @@ public object MpvAndroidNative {
 
     /** A global reference to [surface], as the `int64` mpv's `wid` option takes. Release it with [releaseSurfaceHandle]. */
     public external fun surfaceHandle(surface: Surface): Long
+    /** Releases the reference that [surfaceHandle] holds. mpv must not use the surface any more. */
     public external fun releaseSurfaceHandle(surfaceHandle: Long)
 }

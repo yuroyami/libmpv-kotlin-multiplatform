@@ -2,6 +2,7 @@ package io.github.yuroyami.libmpv
 
 /** A value mpv writes as one of a fixed set of strings. Every enum in the catalogs implements it. */
 public interface MpvChoice {
+    /** The name of the value in mpv. */
     public val mpvName: String
 }
 
@@ -13,6 +14,7 @@ public fun interface MpvDecoder<out T> {
 
 /** Turns a Kotlin value into the node mpv takes. */
 public fun interface MpvEncoder<in T> {
+    /** The node that mpv stores for [value]. */
     public fun encode(value: T): MpvNode
 }
 
@@ -25,10 +27,11 @@ public interface MpvCodec<T> : MpvDecoder<T>, MpvEncoder<T> {
 
 /** The name of an mpv property or option. */
 public interface MpvKey {
+    /** The name of the property in mpv. */
     public val name: String
 }
 
-/** A key that [Mpv.get], [Mpv.getAsync], [Mpv.observe] and [Mpv.observeResult] take. */
+/** A key that [Mpv.get], [Mpv.getAsync] and [Mpv.observe] take. */
 public interface MpvReadable<out T> : MpvKey, MpvDecoder<T>
 
 /** A key that [Mpv.set] and [Mpv.setAsync] take. */
@@ -46,31 +49,41 @@ public sealed class MpvProperty<T>(override val name: String) : MpvCodec<T>, Mpv
     protected fun mismatch(expected: String, node: MpvNode): Nothing =
         throw IllegalArgumentException("$name: expected $expected, mpv answered ${node::class.simpleName}($node)")
 
+    /** An option that is on or off. */
     public class Flag(name: String) : MpvProperty<Boolean>(name) {
         override fun encode(value: Boolean): MpvNode = MpvNode.Flag(value)
         override fun decode(node: MpvNode): Boolean = node.asBoolean() ?: mismatch("Boolean", node)
     }
 
+    /** An option with a whole number. */
     public class Int64(name: String) : MpvProperty<Long>(name) {
         override fun encode(value: Long): MpvNode = MpvNode.Int64(value)
         override fun decode(node: MpvNode): Long = node.asLong() ?: mismatch("Long", node)
     }
 
+    /** An option with a decimal number. */
     public class Dbl(name: String) : MpvProperty<Double>(name) {
         override fun encode(value: Double): MpvNode = MpvNode.Dbl(value)
         override fun decode(node: MpvNode): Double = node.asDouble() ?: mismatch("Double", node)
     }
 
+    /** An option with a text. */
     public class Str(name: String) : MpvProperty<String>(name) {
         override fun encode(value: String): MpvNode = MpvNode.Str(value)
         override fun decode(node: MpvNode): String = node.asString() ?: mismatch("String", node)
     }
 
+    /** An option whose value is a node, for a type this library does not name. */
     public class Node(name: String) : MpvProperty<MpvNode>(name) {
         override fun encode(value: MpvNode): MpvNode = value
         override fun decode(node: MpvNode): MpvNode = node
     }
 
+    /**
+     * An option with a fixed set of [values].
+     *
+     * @property values Every value of the option.
+     */
     public class Choice<E>(name: String, public val values: List<E>) : MpvProperty<E>(name) where E : Enum<E>, E : MpvChoice {
         override fun encode(value: E): MpvNode = MpvNode.Str(value.mpvName)
         override fun decode(node: MpvNode): E {
@@ -79,17 +92,20 @@ public sealed class MpvProperty<T>(override val name: String) : MpvCodec<T>, Mpv
         }
     }
 
+    /** An option that [codec] converts. */
     public class Typed<T>(name: String, private val codec: MpvCodec<T>) : MpvProperty<T>(name) {
         override fun encode(value: T): MpvNode = codec.encode(value)
         override fun decode(node: MpvNode): T = decodeNamed(name, codec, node)
     }
 
+    /** A short text for logs. */
     override fun toString(): String = "MpvProperty($name)"
 }
 
 /** A property that mpv only reports, such as `track-list`. [Mpv.set] and [Mpv.setOption] do not take it. */
 public class MpvReadOnlyProperty<T>(override val name: String, private val decoder: MpvDecoder<T>) : MpvReadable<T> {
     override fun decode(node: MpvNode): T = decodeNamed(name, decoder, node)
+    /** A short text for logs. */
     override fun toString(): String = "MpvReadOnlyProperty($name)"
 }
 
@@ -100,21 +116,28 @@ public class MpvReadOnlyProperty<T>(override val name: String, private val decod
 public class MpvRuntimeProperty<T>(override val name: String, private val codec: MpvCodec<T>) : MpvReadable<T>, MpvWritable<T> {
     override fun encode(value: T): MpvNode = codec.encode(value)
     override fun decode(node: MpvNode): T = decodeNamed(name, codec, node)
+    /** A short text for logs. */
     override fun toString(): String = "MpvRuntimeProperty($name)"
 }
 
 /** An option that mpv applies but has no value to read back, such as `profile`. [Mpv.get] does not take it. */
 public class MpvWriteOnlyProperty<T>(override val name: String, private val encoder: MpvEncoder<T>) : MpvOption<T> {
     override fun encode(value: T): MpvNode = encoder.encode(value)
+    /** A short text for logs. */
     override fun toString(): String = "MpvWriteOnlyProperty($name)"
 }
 
 /** The codecs of mpv's plain node types, for keys an app declares itself. */
 public object MpvCodecs {
+    /** A boolean. */
     public val Flag: MpvCodec<Boolean> = codec(MpvNode::Flag) { it.asBoolean() ?: mismatch("Boolean", it) }
+    /** A whole number. */
     public val Int64: MpvCodec<Long> = codec(MpvNode::Int64) { it.asLong() ?: mismatch("Long", it) }
+    /** A decimal number. */
     public val Dbl: MpvCodec<Double> = codec(MpvNode::Dbl) { it.asDouble() ?: mismatch("Double", it) }
+    /** A text. */
     public val Str: MpvCodec<String> = codec(MpvNode::Str) { it.asString() ?: mismatch("String", it) }
+    /** The node itself. */
     public val Node: MpvCodec<MpvNode> = codec({ it }) { it }
 
     /** One of [values], written as its [MpvChoice.mpvName]. */

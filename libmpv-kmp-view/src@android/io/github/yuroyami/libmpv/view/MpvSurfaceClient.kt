@@ -38,6 +38,7 @@ public class MpvSurfaceClient(
 
     private val frameRate = FrameRateHint(mpv)
 
+    /** The host calls this when the surface can be drawn on. */
     override fun onSurfaceReady(surface: Surface, size: SurfaceSize) {
         if (!mpv.isClosed) frameRate.start(surface)
         calls.post {
@@ -48,6 +49,7 @@ public class MpvSurfaceClient(
         }
     }
 
+    /** The host calls this when the surface has a new size. */
     override fun onSurfaceResized(surface: Surface, size: SurfaceSize) {
         calls.post {
             ifOpen { if (mpv.attachedSurface === surface) mpv.set(MpvProperties.AndroidSurfaceSize, "${size.widthPx}x${size.heightPx}") }
@@ -55,6 +57,7 @@ public class MpvSurfaceClient(
     }
 
     // detachSurface sets vo to null before it returns, so mpv stops drawing before the host releases the surface.
+    /** The host calls this before the surface goes away. */
     override fun onSurfaceGone(surface: Surface) {
         frameRate.stop(surface)
         val detached = calls.runWithin(GONE_TIMEOUT_MS) {

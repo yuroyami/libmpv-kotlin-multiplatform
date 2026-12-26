@@ -27,6 +27,7 @@ import io.github.yuroyami.libmpv.InternalLibmpvKmpApi
  */
 public class MpvView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
 
+    /** The core of this view, or null before [initialize] and after [destroy]. */
     public var mpv: Mpv? = null
         private set
 
@@ -96,6 +97,7 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
         old.closeInBackground()
     }
 
+    /** True while playback is paused. */
     public var paused: Boolean
         get() = core()[MpvProperties.Pause].getOrNull() ?: false
         set(value) { core()[MpvProperties.Pause] = value }
@@ -105,37 +107,48 @@ public class MpvView @JvmOverloads constructor(context: Context, attrs: Attribut
         get() = core()[MpvProperties.TimePos].getOrNull()
         set(value) { if (value != null) core()[MpvProperties.TimePos] = value }
 
+    /** The length of the file in seconds, or null while it is not known. */
     public val duration: Double? get() = core()[MpvProperties.Duration].getOrNull()
 
+    /** The playback speed. 1.0 is normal. */
     public var speed: Double
         get() = core()[MpvProperties.Speed].getOrNull() ?: 1.0
         set(value) { core()[MpvProperties.Speed] = value }
 
+    /** The volume in percent. 100 is the original level. */
     public var volume: Double
         get() = core()[MpvProperties.Volume].getOrNull() ?: 100.0
         set(value) { core()[MpvProperties.Volume] = value }
 
+    /** True while the sound is muted. */
     public var muted: Boolean
         get() = core()[MpvProperties.Mute].getOrNull() ?: false
         set(value) { core()[MpvProperties.Mute] = value }
 
+    /** The audio track to play. */
     public var audioTrack: TrackSelection
         get() = core()[MpvProperties.Aid].getOrNull() ?: TrackSelection.Auto
         set(value) { core()[MpvProperties.Aid] = value }
 
+    /** The subtitle track to show. */
     public var subtitleTrack: TrackSelection
         get() = core()[MpvProperties.Sid].getOrNull() ?: TrackSelection.Auto
         set(value) { core()[MpvProperties.Sid] = value }
 
+    /** The tracks of the file, or an empty list before one is loaded. */
     public val tracks: List<MpvTrack> get() = core()[MpvProperties.TrackList].getOrNull().orEmpty()
+    /** The chapters of the file, or an empty list. */
     public val chapters: List<MpvChapter> get() = core()[MpvProperties.ChapterList].getOrNull().orEmpty()
+    /** The hardware decoder in use, or `no`. */
     public val hwdecActive: String get() = core()[MpvProperties.HwdecCurrent].getOrNull() ?: "no"
+    /** The playback state of the core, or null before the view has one. */
     public val playback: StateFlow<MpvPlaybackState>? get() = mpv?.playback
 
     /** Seeks by [seconds], or to them, as [mode] says. */
     public fun seek(seconds: Double, mode: SeekMode = SeekMode.Relative, precision: SeekPrecision = SeekPrecision.Exact): MpvResult<Unit> =
         core().command(MpvCommands.seek(seconds, mode, precision))
 
+    /** A picture of the current frame. */
     public fun screenshot(): MpvResult<Bitmap> = core().screenshot()
 
     /**

@@ -63,7 +63,7 @@ fun runDokka(
         classpath = jvmClasspath,
         includes = settings.includes.map { it.absolutePathString() },
         sourceLinks = sourceLinks(settings, moduleSourceDir),
-        reportUndocumented = false,
+        reportUndocumented = true,
     )
     val platforms = settings.platformSourceDirs.map { name ->
         // ModuleSources lists only some platform folders, so take the folder next to `src`.
@@ -86,7 +86,7 @@ fun runDokka(
             },
             includes = emptyList(),
             sourceLinks = sourceLinks(settings, dir),
-            reportUndocumented = false,
+            reportUndocumented = true,
         )
     }
     val configuration = DokkaConfiguration(
@@ -109,7 +109,7 @@ private fun sourceLinks(settings: DokkaSettings, dir: Path): List<SourceLink> {
 }
 
 private fun analysisPlatform(platform: String): String = when {
-    platform in setOf("jvm", "android", "jvmAndAndroid") -> "jvm"
+    platform in setOf("jvm", "android", "jvmAndAndroid", "pixels") -> "jvm"
     platform == "js" -> "js"
     platform.startsWith("wasm") -> "wasm"
     else -> "native"

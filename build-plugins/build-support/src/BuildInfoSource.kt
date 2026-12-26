@@ -30,14 +30,23 @@ object BuildInfoSource {
             |    public const val MPV: String = "${pin("mpv")}"
             |    /** The FFmpeg release, without the leading n. */
             |    public const val FFMPEG: String = "${pin("ffmpeg")}"
+            |    /** libass, which draws the subtitles. */
             |    public const val LIBASS: String = "${pin("libass")}"
+            |    /** libplacebo, the GPU renderer behind `vo=gpu-next`. */
             |    public const val LIBPLACEBO: String = "${pin("libplacebo")}"
+            |    /** dav1d, the AV1 decoder. */
             |    public const val DAV1D: String = "${pin("dav1d")}"
+            |    /** Mbed TLS, for https and other TLS connections. */
             |    public const val MBEDTLS: String = "${pin("mbedtls")}"
+            |    /** HarfBuzz, which shapes the subtitle text. */
             |    public const val HARFBUZZ: String = "${pin("harfbuzz")}"
+            |    /** FreeType, which reads the fonts. */
             |    public const val FREETYPE: String = "${pin("freetype")}"
+            |    /** FriBidi, for text that runs from right to left. */
             |    public const val FRIBIDI: String = "${pin("fribidi")}"
+            |    /** libunibreak, which finds the line breaks. */
             |    public const val LIBUNIBREAK: String = "${pin("unibreak")}"
+            |    /** Lua, for scripts. The iOS builds have none. */
             |    public const val LUA: String = "${pin("lua")}"
             |    /** libxml2: FFmpeg's DASH demuxer, and fontconfig's configuration parser. */
             |    public const val LIBXML2: String = "${pin("libxml2")}"
