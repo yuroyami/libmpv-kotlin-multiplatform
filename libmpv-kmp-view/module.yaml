@@ -1,7 +1,14 @@
-# MpvView, the typed MpvOptions and MpvSurfaceClient, the mpv side of a surface. No Compose here.
+# MpvView on every platform, with no Compose here. On Android it lets mpv draw into a system surface, and the module also
+# holds the typed MpvOptions and MpvSurfaceClient, the mpv side of a surface. On the desktop JVM, macOS and iOS it shows
+# pixel frames of mpv's software renderer on a KiteCanvas host view.
 product:
   type: kmp/lib
-  platforms: [ android ]
+  platforms: [ android, jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
+
+# Source folders that the default hierarchy does not have.
+aliases:
+  # The platforms that show pixel frames.
+  - pixels: [ jvm, macosArm64, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //libmpv-kmp.module-template.yaml
@@ -12,6 +19,10 @@ dependencies:
   - //libmpv-kmp: exported
   - $libs.kitecanvas.surface: exported
 
+# FrameScale of this artifact is in the public API of the views.
+dependencies@pixels:
+  - $libs.kitecanvas.surface.pixels: exported
+
 test-dependencies:
   - $libs.kotlinx.coroutines.test
 
@@ -21,7 +32,55 @@ settings:
   publishing:
     pom:
       name: libmpv-kmp-view
-      description: "libmpv-kotlin-multiplatform's Android View: MpvView, which shows mpv's output on a SurfaceView or a TextureView, and MpvOptions."
+      description: "libmpv-kotlin-multiplatform's native views: MpvView for Android, UIKit, AppKit, and AWT or Swing. Android draws on a SurfaceView or a TextureView, the others show frames of mpv's software renderer."
+
+# -Xexport-kdoc keeps the KDoc in the native klibs.
+settings@native:
+  kotlin:
+    freeCompilerArgs: [ -Xexport-kdoc ]
+
+# The klib is named "io.github.yuroyami:libmpv-kmp-view", as a Gradle build would name it. Set per platform: on
+# @native, it would also rename the klibs of shared native code, which must keep their own names.
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
+
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:libmpv-kmp-view, -Xshort-module-name=libmpv-kmp-view ]
+
+# Tests compile into their own klib, which needs a different name.
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
+
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=libmpv_kmp_view_test, -Xshort-module-name=libmpv_kmp_view_test ]
 
 plugins:
+  dokka:
+    enabled: true
+    moduleName: libmpv-kmp-view
+    includes: [ Module.md ]
+    # The views of macOS and iOS have the same API. Their klibs do not build in the Linux docs job.
+    platformSourceDirs: [ src@android, src@pixels, src@jvm ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 wrapper, GPL and LGPL native libraries.
+    sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp-view/src
+  abi-check:
+    enabled: true
+    # The `// Targets:` header of api/<module>.klib.api.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, macosArm64 ]
   android-abi-check: enabled

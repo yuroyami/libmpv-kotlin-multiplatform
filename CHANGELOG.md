@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- `libmpv-kmp-view` also builds for the desktop JVM, macOS and iOS. `MpvView` is an AWT component on the JVM, and it holds an AppKit or a UIKit view on macOS and iOS. It shows frames that mpv draws on the CPU. `MpvPixelClient` does the same on a KiteCanvas host of your own. The Android API does not change. (#170)
 - Commands answer typed results. Every function of `MpvCommands` returns an `MpvTypedCommand`, and `Mpv.command` and `Mpv.commandAsync` return its type: `loadFile` answers the `Long` id of the playlist entry, `expandText` a `String`, `screenshotRaw` an `MpvRawImage`, and a command without a result `Unit`. An answer of another shape is a `Fail` that names the command, where `expandText` and `expandPath` used to answer an empty string. Code that read the raw node of a catalog command either uses the typed value, or declares the command as `MpvCommand` to get the node as before. `MpvView.playFile` answers the `Long` id and `MpvView.seek` answers `Unit`. (#87)
 - `MpvCommands` gains the arguments it lacked: `arg` of `scriptBinding`, `comment` of `keybind`, `preserveOptions` of `playlistPlayIndex`, `albumArt` of `videoAdd`, and null bounds for `dumpCache`. A test now compares every argument with what mpv lists, not only the names. (#90)
 - `MpvProperties.VideoRotate` reads `no` back as `VideoRotation.No`, where it answered `Degrees(0)`. (#90)
@@ -52,7 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `addStreamProtocol` (Android and the JVM).
 - `screenshot` and `thumbnail` stay Android extensions, but their JVM class changes from `MpvExtrasKt` to `MpvBitmapsKt`. Java callers update the class name.
 - `Mpv.screenshotPixels` is new on every platform. It returns the current frame as a KiteCanvas `PixelBuffer` that wraps mpv's bytes with no copy, and `bgr0` frames come back opaque. `libmpv-kmp` brings `kitecanvas-pixels` 0.1.0 for it. `screenshot` now also exists on the desktop JVM (a `BufferedImage`) and on macOS and iOS (a `CGImage` that the caller releases). On Android it keeps its signature, and KiteCanvas copies the frame into the `Bitmap`.
-- `libmpv-kmp-native` and `libmpv-kmp` now also build for `macosArm64`, `iosArm64` and `iosSimulatorArm64`. On the desktop JVM, the JNI library `mpv_kmp_jni` ships inside the `libmpv-kmp-native` jar for macOS arm64, Linux x64 and arm64, and Windows x64. These platforms have no video output yet.
+- `libmpv-kmp-native` and `libmpv-kmp` now also build for `macosArm64`, `iosArm64` and `iosSimulatorArm64`. On the desktop JVM, the JNI library `mpv_kmp_jni` ships inside the `libmpv-kmp-native` jar for macOS arm64, Linux x64 and arm64, and Windows x64. They show video through `MpvView` and `MpvCanvas`.
 - Stream providers (`addStreamProtocol`, `MpvStreamProvider`, `MpvStream`) work on the desktop JVM.
 - A desktop app that shrinks its build with ProGuard keeps `MpvNative` and the stream types itself. `docs/getting-started.md` has the rules. The Android artifacts bring the same rules by themselves.
 - `sample-desktop` is a small JVM program that plays a file and prints each change of the playback state.

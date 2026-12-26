@@ -2220,6 +2220,20 @@ final class io.github.yuroyami.libmpv/SeekableRange { // io.github.yuroyami.libm
     final fun toString(): kotlin/String // io.github.yuroyami.libmpv/SeekableRange.toString|toString(){}[0]
 }
 
+final class io.github.yuroyami.libmpv/SoftwareRenderLoop : kotlin/AutoCloseable { // io.github.yuroyami.libmpv/SoftwareRenderLoop|null[0]
+    constructor <init>(io.github.yuroyami.libmpv/Mpv, io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink) // io.github.yuroyami.libmpv/SoftwareRenderLoop.<init>|<init>(io.github.yuroyami.libmpv.Mpv;io.github.yuroyami.libmpv.SoftwareRenderLoop.Sink){}[0]
+
+    final fun close() // io.github.yuroyami.libmpv/SoftwareRenderLoop.close|close(){}[0]
+    final fun setVisible(kotlin/Boolean) // io.github.yuroyami.libmpv/SoftwareRenderLoop.setVisible|setVisible(kotlin.Boolean){}[0]
+
+    abstract interface Sink { // io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink|null[0]
+        abstract fun onClosed() // io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink.onClosed|onClosed(){}[0]
+        abstract fun onFailure(kotlin/String) // io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink.onFailure|onFailure(kotlin.String){}[0]
+        abstract fun onFrame(io.github.yuroyami.libmpv/MpvRenderContext, kotlin/Int, kotlin/Int) // io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink.onFrame|onFrame(io.github.yuroyami.libmpv.MpvRenderContext;kotlin.Int;kotlin.Int){}[0]
+        open fun onFrameSkipped() // io.github.yuroyami.libmpv/SoftwareRenderLoop.Sink.onFrameSkipped|onFrameSkipped(){}[0]
+    }
+}
+
 final class io.github.yuroyami.libmpv/VideoFrameInfo { // io.github.yuroyami.libmpv/VideoFrameInfo|null[0]
     constructor <init>(kotlin/String?, kotlin/Boolean?, kotlin/Boolean?, kotlin/Boolean?) // io.github.yuroyami.libmpv/VideoFrameInfo.<init>|<init>(kotlin.String?;kotlin.Boolean?;kotlin.Boolean?;kotlin.Boolean?){}[0]
 
@@ -2389,20 +2403,6 @@ final value class io.github.yuroyami.libmpv/VideoOutput { // io.github.yuroyami.
     }
 }
 
-sealed class <#A: kotlin/Any?> io.github.yuroyami.libmpv/MpvProperty : io.github.yuroyami.libmpv/MpvCodec<#A>, io.github.yuroyami.libmpv/MpvOption<#A>, io.github.yuroyami.libmpv/MpvReadable<#A> { // io.github.yuroyami.libmpv/MpvProperty|null[0]
-    open val name // io.github.yuroyami.libmpv/MpvProperty.name|{}name[0]
-        open fun <get-name>(): kotlin/String // io.github.yuroyami.libmpv/MpvProperty.name.<get-name>|<get-name>(){}[0]
-
-    final fun mismatch(kotlin/String, io.github.yuroyami.libmpv/MpvNode): kotlin/Nothing // io.github.yuroyami.libmpv/MpvProperty.mismatch|mismatch(kotlin.String;io.github.yuroyami.libmpv.MpvNode){}[0]
-    open fun toString(): kotlin/String // io.github.yuroyami.libmpv/MpvProperty.toString|toString(){}[0]
-
-    final class <#A1: io.github.yuroyami.libmpv/MpvChoice & kotlin/Enum<#A1>> Choice : io.github.yuroyami.libmpv/MpvProperty<#A1> { // io.github.yuroyami.libmpv/MpvProperty.Choice|null[0]
-        constructor <init>(kotlin/String, kotlin.collections/List<#A1>) // io.github.yuroyami.libmpv/MpvProperty.Choice.<init>|<init>(kotlin.String;kotlin.collections.List<1:0>){}[0]
-
-        final val values // io.github.yuroyami.libmpv/MpvProperty.Choice.values|{}values[0]
-            final fun <get-values>(): kotlin.collections/List<#A1> // io.github.yuroyami.libmpv/MpvProperty.Choice.values.<get-values>|<get-values>(){}[0]
-
-        final fun decode(io.github.yuroyami.libmpv/MpvNode): #A1 // io.github.yuroyami.libmpv/MpvProperty.Choice.decode|decode(io.github.yuroyami.libmpv.MpvNode){}[0]
 open class io.github.yuroyami.libmpv/MpvCommand { // io.github.yuroyami.libmpv/MpvCommand|null[0]
     constructor <init>(kotlin.collections/List<io.github.yuroyami.libmpv/MpvNode>) // io.github.yuroyami.libmpv/MpvCommand.<init>|<init>(kotlin.collections.List<io.github.yuroyami.libmpv.MpvNode>){}[0]
 
@@ -2418,6 +2418,20 @@ open class io.github.yuroyami.libmpv/MpvCommand { // io.github.yuroyami.libmpv/M
     }
 }
 
+sealed class <#A: kotlin/Any?> io.github.yuroyami.libmpv/MpvProperty : io.github.yuroyami.libmpv/MpvCodec<#A>, io.github.yuroyami.libmpv/MpvOption<#A>, io.github.yuroyami.libmpv/MpvReadable<#A> { // io.github.yuroyami.libmpv/MpvProperty|null[0]
+    open val name // io.github.yuroyami.libmpv/MpvProperty.name|{}name[0]
+        open fun <get-name>(): kotlin/String // io.github.yuroyami.libmpv/MpvProperty.name.<get-name>|<get-name>(){}[0]
+
+    final fun mismatch(kotlin/String, io.github.yuroyami.libmpv/MpvNode): kotlin/Nothing // io.github.yuroyami.libmpv/MpvProperty.mismatch|mismatch(kotlin.String;io.github.yuroyami.libmpv.MpvNode){}[0]
+    open fun toString(): kotlin/String // io.github.yuroyami.libmpv/MpvProperty.toString|toString(){}[0]
+
+    final class <#A1: io.github.yuroyami.libmpv/MpvChoice & kotlin/Enum<#A1>> Choice : io.github.yuroyami.libmpv/MpvProperty<#A1> { // io.github.yuroyami.libmpv/MpvProperty.Choice|null[0]
+        constructor <init>(kotlin/String, kotlin.collections/List<#A1>) // io.github.yuroyami.libmpv/MpvProperty.Choice.<init>|<init>(kotlin.String;kotlin.collections.List<1:0>){}[0]
+
+        final val values // io.github.yuroyami.libmpv/MpvProperty.Choice.values|{}values[0]
+            final fun <get-values>(): kotlin.collections/List<#A1> // io.github.yuroyami.libmpv/MpvProperty.Choice.values.<get-values>|<get-values>(){}[0]
+
+        final fun decode(io.github.yuroyami.libmpv/MpvNode): #A1 // io.github.yuroyami.libmpv/MpvProperty.Choice.decode|decode(io.github.yuroyami.libmpv.MpvNode){}[0]
         final fun encode(#A1): io.github.yuroyami.libmpv/MpvNode // io.github.yuroyami.libmpv/MpvProperty.Choice.encode|encode(1:0){}[0]
     }
 
@@ -3382,6 +3396,7 @@ final object io.github.yuroyami.libmpv/StringMapCodec : io.github.yuroyami.libmp
 final val io.github.yuroyami.libmpv/isOk // io.github.yuroyami.libmpv/isOk|@io.github.yuroyami.libmpv.MpvResult<*>{}isOk[0]
     final fun (io.github.yuroyami.libmpv/MpvResult<*>).<get-isOk>(): kotlin/Boolean // io.github.yuroyami.libmpv/isOk.<get-isOk>|<get-isOk>@io.github.yuroyami.libmpv.MpvResult<*>(){}[0]
 
+final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/addStreamProtocol(kotlin/String, io.github.yuroyami.libmpv.stream/MpvStreamProvider): io.github.yuroyami.libmpv/MpvResult<kotlin/Unit> // io.github.yuroyami.libmpv/addStreamProtocol|addStreamProtocol@io.github.yuroyami.libmpv.Mpv(kotlin.String;io.github.yuroyami.libmpv.stream.MpvStreamProvider){}[0]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/expandPath(kotlin/String): io.github.yuroyami.libmpv/MpvResult<kotlin/String> // io.github.yuroyami.libmpv/expandPath|expandPath@io.github.yuroyami.libmpv.Mpv(kotlin.String){}[0]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/expandText(kotlin/String): io.github.yuroyami.libmpv/MpvResult<kotlin/String> // io.github.yuroyami.libmpv/expandText|expandText@io.github.yuroyami.libmpv.Mpv(kotlin.String){}[0]
 final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/screenshot(io.github.yuroyami.libmpv/ScreenshotMode = ..., io.github.yuroyami.libmpv/ScreenshotRawFormat = ...): io.github.yuroyami.libmpv/MpvResult<kotlinx.cinterop/CPointer<cnames.structs/CGImage>> // io.github.yuroyami.libmpv/screenshot|screenshot@io.github.yuroyami.libmpv.Mpv(io.github.yuroyami.libmpv.ScreenshotMode;io.github.yuroyami.libmpv.ScreenshotRawFormat){}[0]
@@ -3396,5 +3411,4 @@ final fun (io.github.yuroyami.libmpv/MpvNode).io.github.yuroyami.libmpv/asString
 final fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/getOrNull(): #A? // io.github.yuroyami.libmpv/getOrNull|getOrNull@io.github.yuroyami.libmpv.MpvResult<0:0>(){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/getOrThrow(): #A // io.github.yuroyami.libmpv/getOrThrow|getOrThrow@io.github.yuroyami.libmpv.MpvResult<0:0>(){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/map(kotlin/Function1<#A, #B>): io.github.yuroyami.libmpv/MpvResult<#B> // io.github.yuroyami.libmpv/map|map@io.github.yuroyami.libmpv.MpvResult<0:0>(kotlin.Function1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-final fun (io.github.yuroyami.libmpv/Mpv).io.github.yuroyami.libmpv/addStreamProtocol(kotlin/String, io.github.yuroyami.libmpv.stream/MpvStreamProvider): io.github.yuroyami.libmpv/MpvResult<kotlin/Unit> // io.github.yuroyami.libmpv/addStreamProtocol|addStreamProtocol@io.github.yuroyami.libmpv.Mpv(kotlin.String;io.github.yuroyami.libmpv.stream.MpvStreamProvider){}[0]
 final inline fun <#A: kotlin/Any?> (io.github.yuroyami.libmpv/MpvResult<#A>).io.github.yuroyami.libmpv/onFail(kotlin/Function1<io.github.yuroyami.libmpv/MpvResult.Fail, kotlin/Unit>): io.github.yuroyami.libmpv/MpvResult<#A> // io.github.yuroyami.libmpv/onFail|onFail@io.github.yuroyami.libmpv.MpvResult<0:0>(kotlin.Function1<io.github.yuroyami.libmpv.MpvResult.Fail,kotlin.Unit>){0§<kotlin.Any?>}[0]

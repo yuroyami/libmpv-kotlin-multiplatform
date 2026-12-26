@@ -2272,6 +2272,23 @@ public final class io/github/yuroyami/libmpv/SettingsNamesCodec : io/github/yuro
 	public fun encode (Ljava/lang/String;)Lio/github/yuroyami/libmpv/MpvNode;
 }
 
+public final class io/github/yuroyami/libmpv/SoftwareRenderLoop : java/lang/AutoCloseable {
+	public fun <init> (Lio/github/yuroyami/libmpv/Mpv;Lio/github/yuroyami/libmpv/SoftwareRenderLoop$Sink;)V
+	public fun close ()V
+	public final fun setVisible (Z)V
+}
+
+public abstract interface class io/github/yuroyami/libmpv/SoftwareRenderLoop$Sink {
+	public abstract fun onClosed ()V
+	public abstract fun onFailure (Ljava/lang/String;)V
+	public abstract fun onFrame (Lio/github/yuroyami/libmpv/MpvRenderContext;II)V
+	public fun onFrameSkipped ()V
+}
+
+public final class io/github/yuroyami/libmpv/SoftwareRenderLoop$Sink$DefaultImpls {
+	public static fun onFrameSkipped (Lio/github/yuroyami/libmpv/SoftwareRenderLoop$Sink;)V
+}
+
 public final class io/github/yuroyami/libmpv/StringListCodec : io/github/yuroyami/libmpv/MpvCodec {
 	public static final field INSTANCE Lio/github/yuroyami/libmpv/StringListCodec;
 	public synthetic fun decode (Lio/github/yuroyami/libmpv/MpvNode;)Ljava/lang/Object;

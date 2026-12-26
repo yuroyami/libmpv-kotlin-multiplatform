@@ -10,7 +10,7 @@ Open work lives in GitHub Issues. There is no private planning file.
 - **A claim carries the strength of its evidence.** A green host test says nothing about a device. The device tests and the sample on a real phone are the proof that the libraries load and play.
 - **No em dashes and no en dashes in any file.** The gate scans for them.
 - **No new dependency without asking first**: not a library, not a toolchain plugin, not a GitHub Action, not a change of an upstream pin.
-- **Explicit API mode is on.** Every public declaration has KDoc. Each module commits a dump of its Android API in `api/android/`. A public API change updates the dump in the same commit: run `./kotlin build -p android`, then `./kotlin do updateAndroidAbi`. `libmpv-kmp-native` and `libmpv-kmp` also commit a JVM dump in `api/jvm/` and a klib dump in `api/<module>.klib.api`. Update them with `./kotlin do updateAbi -m <module>` and `./kotlin do updateKlibAbi -m <module>`. Build the JVM and the three Apple targets first. Review a change to `libmpv-kmp/api/android/libmpv-kmp.api` with care: `MPVLib` keeps the 0.1.0 signatures.
+- **Explicit API mode is on.** Every public declaration has KDoc. Each module commits a dump of its Android API in `api/android/`. A public API change updates the dump in the same commit: run `./kotlin build -p android`, then `./kotlin do updateAndroidAbi`. `libmpv-kmp-native`, `libmpv-kmp`, `libmpv-kmp-view` and `libmpv-kmp-canvas` also commit a JVM dump in `api/jvm/` and a klib dump in `api/<module>.klib.api`. Update them with `./kotlin do updateAbi -m <module>` and `./kotlin do updateKlibAbi -m <module>`. Build the JVM and the three Apple targets first. Review a change to `libmpv-kmp/api/android/libmpv-kmp.api` with care: `MPVLib` keeps the 0.1.0 signatures.
 - **The pins are the truth.** `buildscripts/include/depinfo.sh` is the only place a version is written. README tables, `BuildInfo` and CHANGELOG follow it. After a pin change, `./kotlin do updateBuildInfo` rewrites `BuildInfo`.
 - **When the tree contradicts an issue or a document, stop and say so.** Do not improvise the document back into truth.
 
@@ -24,7 +24,7 @@ The repository builds with the Kotlin toolchain. The `./kotlin` script (`kotlin.
 - To work on the Kotlin side without compiling anything native, download a release's libraries into place: `.github/scripts/fetch-natives.sh v0.3.0`.
 - For the JVM and macOS targets on an arm64 Mac: the trees of a release, with `.github/scripts/fetch-natives.sh v<version> trees`, or `brew install mpv`. The build links Homebrew's mpv when no static mpv tree exists (dev mode, see `docs/building-natives.md`).
 
-`libmpv-kmp-native` and `libmpv-kmp` build for `android`, `jvm`, `macosArm64`, `iosArm64` and `iosSimulatorArm64`. The other modules are Android only. Pass `-p` to every build and test command, so a command builds only the platforms it needs. A Kotlin/Native build of all three Apple targets is the heaviest job in the repository; run it alone.
+`libmpv-kmp-native`, `libmpv-kmp`, `libmpv-kmp-view` and `libmpv-kmp-canvas` build for `android`, `jvm`, `macosArm64`, `iosArm64` and `iosSimulatorArm64`. The other library modules are Android only. Pass `-p` to every build and test command, so a command builds only the platforms it needs. A Kotlin/Native build of all three Apple targets is the heaviest job in the repository; run it alone.
 
 The commands you need most:
 
