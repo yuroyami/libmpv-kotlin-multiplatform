@@ -183,6 +183,16 @@ jobs:
             fi
           done
 
+      # Three projects outside the build use the staged artifacts and play a clip, with an empty Gradle cache.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Build the consumer projects
+        run: |
+          command -v gpg > /dev/null || brew install gnupg
+          scripts/check-consumers.sh
+
       # The same publication into the runner's ~/.m2 first, so an unsigned file stops the run
       # before anything reaches the portal.
       - name: Publish locally and refuse unsigned files

@@ -1,0 +1,2 @@
+# A Kotlin Toolchain app that uses the staged artifacts. scripts/check-consumers.sh writes module.yaml and runs it.
+modules: []

@@ -1,0 +1,16 @@
+# scripts/check-consumers.sh writes module.yaml from this file. Maven Local is the staged folder in that run.
+product: jvm/app
+
+repositories:
+  - url: mavenLocal
+
+dependencies:
+  - io.github.yuroyami:libmpv-kmp:@VERSION@
+  - io.github.yuroyami:libmpv-kmp-@NATIVES@-natives:@VERSION@
+
+settings:
+  kotlin:
+    version: 2.5.0
+  jvm:
+    jdk:
+      version: 25
