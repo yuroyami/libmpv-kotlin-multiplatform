@@ -94,8 +94,8 @@ plugins:
     sourceLinkUrl: https://github.com/yuroyami/libmpv-kotlin-multiplatform/blob/main/libmpv-kmp/src
     # `./kotlin do dokkaSite` merges the pages of these modules into build/dokka/html.
     siteName: libmpv-kotlin-multiplatform
-    siteModules: [ libmpv-kmp, libmpv-kmp-native, libmpv-kmp-canvas ]
-    siteIncludes: [ ../libmpv-kmp-native/Module.md, ../libmpv-kmp-canvas/Module.md ]
+    siteModules: [ libmpv-kmp, libmpv-kmp-native, libmpv-kmp-view, libmpv-kmp-compose, libmpv-kmp-canvas ]
+    siteIncludes: [ ../libmpv-kmp-native/Module.md, ../libmpv-kmp-view/Module.md, ../libmpv-kmp-compose/Module.md, ../libmpv-kmp-canvas/Module.md ]
   abi-check:
     enabled: true
     # The `// Targets:` header of api/<module>.klib.api.
