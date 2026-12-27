@@ -164,6 +164,14 @@ jobs:
         env:
           JAVA_TOOL_OPTIONS: -Dlibmpv-kmp.jni.path=${{ github.workspace }}/jni/libmpv_kmp_jni.so
           ALSA_CONFIG_PATH: ${{ runner.temp }}/asound.conf
+      # A virtual X11 display, with Mesa's software driver for OpenGL. Skia of Compose needs libegl1 and libfontconfig1. The view test reads the picture from the screen.
+      - run: |
+          sudo apt-get install -y xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libegl1 libfontconfig1
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./kotlin test -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p jvm
+        env:
+          JAVA_TOOL_OPTIONS: -Dlibmpv-kmp.jni.path=${{ github.workspace }}/jni/libmpv_kmp_jni.so
+          LIBMPV_KMP_REQUIRE_OPENGL: true
+          LIBMPV_KMP_READ_SCREEN: true
 
   linux-native:
     name: native core on Linux ${{ matrix.arch }}
@@ -236,6 +244,11 @@ jobs:
       - run: ./kotlin.bat test -m libmpv-kmp-native -m libmpv-kmp -p jvm
         env:
           JAVA_TOOL_OPTIONS: -Dlibmpv-kmp.jni.path=${{ github.workspace }}\jni\mpv_kmp_jni.dll
+      # Windows has no OpenGL host, so the views show pixel frames. The view test reads the picture from the screen.
+      - run: ./kotlin.bat test -m libmpv-kmp-view -m libmpv-kmp-compose -m libmpv-kmp-canvas -p jvm
+        env:
+          JAVA_TOOL_OPTIONS: -Dlibmpv-kmp.jni.path=${{ github.workspace }}\jni\mpv_kmp_jni.dll
+          LIBMPV_KMP_READ_SCREEN: true
 
   natives:
     uses: ./.github/workflows/build-natives.yml

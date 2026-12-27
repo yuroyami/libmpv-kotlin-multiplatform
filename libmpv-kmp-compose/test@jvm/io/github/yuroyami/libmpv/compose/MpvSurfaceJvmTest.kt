@@ -18,6 +18,7 @@ import java.awt.GraphicsEnvironment
 import javax.swing.JFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -55,12 +56,19 @@ class MpvSurfaceJvmTest {
     /** A virtual machine, such as the macOS runner of CI, can have no OpenGL. The view must then have fallen back for that reason alone. */
     private fun rendererHere(wanted: MpvViewRenderer, stats: MpvViewStats): MpvViewRenderer {
         val noContext = wanted == MpvViewRenderer.OpenGl && stats.fallbackReason?.contains("this system has no OpenGL context") == true
+        if (noContext) assertFalse(openGlRequired, stats.fallbackReason.orEmpty())
         if (noContext) println("this machine has no OpenGL, so the view shows pixel frames: ${stats.fallbackReason}")
         return if (noContext) MpvViewRenderer.Pixels else wanted
     }
 
+    /** CI sets this where a software driver draws OpenGL, so a missing context fails the test there. */
+    private val openGlRequired = System.getenv("LIBMPV_KMP_REQUIRE_OPENGL") == "true"
+
     private fun attachesAndDetaches(useGl: Boolean, renderer: MpvViewRenderer) {
-        if (GraphicsEnvironment.isHeadless()) return println("skipped: no display")
+        if (GraphicsEnvironment.isHeadless()) {
+            assertFalse(openGlRequired, "no display")
+            return println("skipped: no display")
+        }
         var composed by mutableStateOf(true)
         var shown by mutableStateOf(true)
         var stats: (() -> MpvViewStats)? = null
@@ -109,7 +117,10 @@ class MpvSurfaceJvmTest {
 
     @Test
     fun openGlAttachesAndDetachesWithTheComposable() {
-        if (!GraphicsEnvironment.isHeadless() && !hasGlSurface) return println("skipped: no OpenGL host")
+        if (!GraphicsEnvironment.isHeadless() && !hasGlSurface) {
+            assertFalse(openGlRequired, "no OpenGL host")
+            return println("skipped: no OpenGL host")
+        }
         attachesAndDetaches(useGl = true, MpvViewRenderer.OpenGl)
     }
 

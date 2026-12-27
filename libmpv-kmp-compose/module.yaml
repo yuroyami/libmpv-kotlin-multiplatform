@@ -36,6 +36,7 @@ test-dependencies@jvm:
   - //libmpv-kmp-windows-x64-natives
   - $libs.kitecanvas.surface.natives.macos.arm64
   - $libs.kitecanvas.surface.natives.linux.x64
+  - $libs.kitecanvas.surface.natives.linux.arm64
   - $libs.skiko.awt.runtime.macos.arm64
   - $libs.skiko.awt.runtime.linux.x64
   - $libs.skiko.awt.runtime.linux.arm64

@@ -10,10 +10,13 @@ import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.Graphics
 import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
+import java.awt.Robot
 import java.awt.image.BufferedImage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -77,19 +80,42 @@ class MpvViewJvmTest {
 
     @Test
     fun theViewShowsOpenGlFramesInAWindowAndAfterItComesBack() {
-        if (GraphicsEnvironment.isHeadless() || !AwtGlClient.isSupported()) return println("skipped: no OpenGL host")
+        if (GraphicsEnvironment.isHeadless() || !AwtGlClient.isSupported()) {
+            assertFalse(openGlRequired, "no OpenGL host")
+            return println("skipped: no OpenGL host")
+        }
         showInAWindow(MpvViewRenderer.OpenGl)
     }
 
     /** A virtual machine, such as the macOS runner of CI, can have no OpenGL. The view must then have fallen back for that reason alone. */
     private fun rendererHere(wanted: MpvViewRenderer, stats: MpvViewStats): MpvViewRenderer {
         val noContext = wanted == MpvViewRenderer.OpenGl && stats.fallbackReason?.contains("this system has no OpenGL context") == true
+        if (noContext) assertFalse(openGlRequired, stats.fallbackReason.orEmpty())
         if (noContext) println("this machine has no OpenGL, so the view shows pixel frames: ${stats.fallbackReason}")
         return if (noContext) MpvViewRenderer.Pixels else wanted
     }
 
+    /** CI sets this where a software driver draws OpenGL, so a missing context fails the test there. */
+    private val openGlRequired = System.getenv("LIBMPV_KMP_REQUIRE_OPENGL") == "true"
+
+    /** CI sets this where the test may read the screen. macOS asks the user for a permission first. */
+    private val screenReadable = System.getenv("LIBMPV_KMP_READ_SCREEN") == "true"
+
+    /** Waits until the centre of [view] on the screen has the colour of the clip. */
+    private fun waitForTheClipOnTheScreen(view: MpvView) {
+        if (!screenReadable) return
+        val robot = Robot()
+        waitUntil("the colour of the clip on the screen") {
+            val centre = onEdt { view.locationOnScreen.apply { translate(view.width / 2, view.height / 2) } }
+            TestClip.near(TestClip.ARGB, robot.createScreenCapture(Rectangle(centre.x, centre.y, 1, 1)).getRGB(0, 0))
+        }
+    }
+
     private fun showInAWindow(renderer: MpvViewRenderer) {
-        if (GraphicsEnvironment.isHeadless()) return println("skipped: no display")
+        if (GraphicsEnvironment.isHeadless()) {
+            assertFalse(openGlRequired || screenReadable, "no display")
+            return println("skipped: no display")
+        }
         playingCore().use { mpv ->
             val view = onEdt { MpvView(mpv, renderer = renderer) }
             val window = onEdt {
@@ -103,10 +129,12 @@ class MpvViewJvmTest {
             }
             try {
                 waitUntil("three frames") { view.stats.value.framesShown >= 3 }
+                waitForTheClipOnTheScreen(view)
                 onEdt { window.remove(view) }
                 val before = view.stats.value.framesShown
                 onEdt { window.add(view); window.validate() }
                 waitUntil("frames after the view came back") { view.stats.value.framesShown > before + 3 }
+                waitForTheClipOnTheScreen(view)
                 assertEquals(null, view.stats.value.failure)
                 assertEquals(rendererHere(renderer, view.stats.value), view.stats.value.renderer, "fell back: ${view.stats.value.fallbackReason}")
             } finally {

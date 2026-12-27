@@ -15,6 +15,7 @@ dependencies:
   # The OpenGL host of KiteCanvas, and Skia for Compose. Compose picks the ones of the system.
   - $libs.kitecanvas.surface.natives.macos.arm64
   - $libs.kitecanvas.surface.natives.linux.x64
+  - $libs.kitecanvas.surface.natives.linux.arm64
   - $libs.skiko.awt.runtime.macos.arm64
   - $libs.skiko.awt.runtime.linux.x64
   - $libs.skiko.awt.runtime.linux.arm64

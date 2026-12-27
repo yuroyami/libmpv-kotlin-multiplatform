@@ -37,6 +37,7 @@ test-dependencies@jvm:
   # The OpenGL host of KiteCanvas for the two systems that have one.
   - $libs.kitecanvas.surface.natives.macos.arm64
   - $libs.kitecanvas.surface.natives.linux.x64
+  - $libs.kitecanvas.surface.natives.linux.arm64
 
 settings:
   android:
